@@ -89,7 +89,7 @@
             <div class="grid grid-cols-2 border-b border-slate-100 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-900/40">
                 <button type="button" id="loginRoleStudentBtn" onclick="setLoginRole('student')"
                     class="py-3.5 text-sm font-bold border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 bg-white dark:bg-slate-800 transition flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-user-graduate"></i> 學生練習登入
+                    <i class="fa-solid fa-user-graduate"></i> 使用者（學生）登入
                 </button>
                 <button type="button" id="loginRoleAdminBtn" onclick="setLoginRole('admin')"
                     class="py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition flex items-center justify-center gap-2">
@@ -99,27 +99,27 @@
 
             <!-- 登入表單 -->
             <form onsubmit="handleLoginSubmit(event)" class="p-6 sm:p-8 space-y-5">
-                <div id="studentAccountGroup">
-                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-2">
-                        學生帳號（請輸入英文名字）
-                    </label>
-                    <div class="relative">
-                        <i class="fa-solid fa-signature text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="loginAccountInput" autocomplete="off"
-                            placeholder="例如：Alice、Kevin、Chloe..."
-                            class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
-                    </div>
-                    <p class="text-[11px] text-slate-400 mt-1.5">系統將以您的英文名字自動記錄每日練習字數與正確率</p>
-                </div>
-
                 <div id="adminAccountBanner" class="hidden p-3.5 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200/70 dark:border-amber-800/40 flex items-center gap-3">
                     <div class="w-9 h-9 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 flex items-center justify-center flex-shrink-0">
                         <i class="fa-solid fa-chalkboard-user"></i>
                     </div>
                     <div class="text-xs">
-                        <div class="font-bold text-amber-900 dark:text-amber-200">優華老師管理後台模式</div>
-                        <div class="text-amber-700/80 dark:text-amber-300/80">可管理所有單字庫、移動單字及檢視全班學習成果</div>
+                        <div class="font-bold text-amber-900 dark:text-amber-200">優華老師管理後台驗證</div>
+                        <div class="text-amber-700/80 dark:text-amber-300/80">請輸入管理者專屬 Email 帳號與通行密碼</div>
                     </div>
+                </div>
+
+                <div id="studentAccountGroup">
+                    <label id="loginAccountLabel" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-2">
+                        學生帳號（請輸入英文名字）
+                    </label>
+                    <div class="relative">
+                        <i id="loginAccountIcon" class="fa-solid fa-signature text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="loginAccountInput" autocomplete="off" required
+                            placeholder="例如：Alice、Kevin、Chloe..."
+                            class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                    </div>
+                    <p id="loginAccountHint" class="text-[11px] text-slate-400 mt-1.5">系統將以您的英文名字自動記錄每日練習字數、錯題與正確率</p>
                 </div>
 
                 <div>
@@ -1017,7 +1017,9 @@
         // ==================== 1. 狀態與資料庫結構 ====================
         const STORAGE_KEY = 'youhua_vocab_system_v2';
         const SESSION_KEY = 'youhua_vocab_session_v2';
-        const SYSTEM_PASSWORD = '4433221';
+        const STUDENT_PASSWORD = '4433221';
+        const ADMIN_EMAIL = 'yhstella2@gmail.com';
+        const ADMIN_PASSWORD = 'a18177300';
 
         // 預設內建單字範例
         const DEFAULT_SAMPLE_WORDS = [
@@ -1185,7 +1187,7 @@
             appData.decks.forEach(deck => {
                 deck.words.forEach(word => {
                     const meta = map[word.id];
-                    if (meta && (meta.status === 'learning' || meta.wrongCount > 0 && meta.status !== 'mastered')) {
+                    if (meta && (meta.status === 'learning' || (meta.wrongCount > 0 && meta.status !== 'mastered'))) {
                         results.push({
                             word,
                             deckId: deck.id,
@@ -1198,11 +1200,6 @@
             // 依錯誤次數由高到低排序
             results.sort((a, b) => (b.meta.wrongCount || 0) - (a.meta.wrongCount || 0));
             return results;
-        }
-                }
-            } catch (e) {
-                console.error('讀取本機資料庫失敗:', e);
-            }
         }
 
         function saveDataToStorage() {
@@ -1222,24 +1219,37 @@
             selectedLoginRole = role;
             const studentBtn = document.getElementById('loginRoleStudentBtn');
             const adminBtn = document.getElementById('loginRoleAdminBtn');
-            const studentGroup = document.getElementById('studentAccountGroup');
             const adminBanner = document.getElementById('adminAccountBanner');
+            const accountLabel = document.getElementById('loginAccountLabel');
+            const accountIcon = document.getElementById('loginAccountIcon');
+            const accountInput = document.getElementById('loginAccountInput');
+            const accountHint = document.getElementById('loginAccountHint');
             const errBox = document.getElementById('loginErrorMsg');
 
             errBox.classList.add('hidden');
+            accountInput.value = '';
+            document.getElementById('loginPasswordInput').value = '';
 
             if (role === 'student') {
                 studentBtn.className = 'py-3.5 text-sm font-bold border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 bg-white dark:bg-slate-800 transition flex items-center justify-center gap-2';
                 adminBtn.className = 'py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition flex items-center justify-center gap-2';
-                studentGroup.classList.remove('hidden');
                 adminBanner.classList.add('hidden');
-                document.getElementById('loginAccountInput').focus();
+                accountLabel.textContent = '學生帳號（請輸入英文名字）';
+                accountIcon.className = 'fa-solid fa-signature text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2';
+                accountInput.type = 'text';
+                accountInput.placeholder = '例如：Alice、Kevin、Chloe...';
+                accountHint.textContent = '系統將以您的英文名字自動記錄每日練習字數、錯題與正確率';
+                accountInput.focus();
             } else {
                 adminBtn.className = 'py-3.5 text-sm font-bold border-b-2 border-amber-500 text-amber-600 dark:text-amber-400 bg-white dark:bg-slate-800 transition flex items-center justify-center gap-2';
                 studentBtn.className = 'py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition flex items-center justify-center gap-2';
-                studentGroup.classList.add('hidden');
                 adminBanner.classList.remove('hidden');
-                document.getElementById('loginPasswordInput').focus();
+                accountLabel.textContent = '老師管理者帳號 (Email)';
+                accountIcon.className = 'fa-solid fa-envelope text-amber-500 absolute left-3.5 top-1/2 -translate-y-1/2';
+                accountInput.type = 'email';
+                accountInput.placeholder = '請輸入管理者 Email 帳號...';
+                accountHint.textContent = '登入後將自動開啟「管理者後台」單字庫調度與全班進度報表';
+                accountInput.focus();
             }
         }
 
@@ -1255,37 +1265,49 @@
             }
         }
 
-        function handleLoginSubmit(e) {
-            e.preventDefault();
-            const pwd = document.getElementById('loginPasswordInput').value.trim();
+        function showLoginError(msg) {
             const errBox = document.getElementById('loginErrorMsg');
             const errText = document.getElementById('loginErrorText');
+            errText.textContent = msg;
+            errBox.classList.remove('hidden');
+            errBox.classList.remove('animate-shake');
+            void errBox.offsetWidth;
+            errBox.classList.add('animate-shake');
+        }
 
-            if (pwd !== SYSTEM_PASSWORD) {
-                errText.textContent = '通行密碼不正確，請重新輸入（忘記密碼請洽優華老師）';
-                errBox.classList.remove('hidden');
-                errBox.classList.add('animate-shake');
-                setTimeout(() => errBox.classList.remove('animate-shake'), 400);
-                return;
-            }
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            const rawAccount = document.getElementById('loginAccountInput').value.trim();
+            const pwd = document.getElementById('loginPasswordInput').value.trim();
+            const errBox = document.getElementById('loginErrorMsg');
 
-            if (selectedLoginRole === 'student') {
-                const rawName = document.getElementById('loginAccountInput').value.trim();
-                if (!rawName) {
-                    errText.textContent = '請輸入您的英文名字作為練習帳號';
-                    errBox.classList.remove('hidden');
+            if (selectedLoginRole === 'admin') {
+                // 老師管理者登入驗證：帳號 yhstella2@gmail.com (忽略大小寫與前後空白)，密碼 a18177300
+                if (!rawAccount) {
+                    showLoginError('請輸入老師管理者帳號');
                     return;
                 }
-                if (!/[a-zA-Z]/.test(rawName)) {
-                    errText.textContent = '帳號請輸入您的英文名字（例如：Alice、Kevin）';
-                    errBox.classList.remove('hidden');
+                if (rawAccount.toLowerCase() !== ADMIN_EMAIL || pwd !== ADMIN_PASSWORD) {
+                    showLoginError('管理者帳號或密碼錯誤，請確認後重新輸入');
                     return;
                 }
-                // 首字大寫格式化
-                const formattedName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
-                currentUser = { role: 'student', name: formattedName };
+                currentUser = { role: 'admin', name: '優華老師 (管理者)', email: ADMIN_EMAIL };
             } else {
-                currentUser = { role: 'admin', name: '優華老師 (管理者)' };
+                // 使用者（學生）登入驗證：帳號為英文名字，密碼 4433221
+                if (!rawAccount) {
+                    showLoginError('請輸入您的英文名字作為練習帳號');
+                    return;
+                }
+                if (!/[a-zA-Z]/.test(rawAccount)) {
+                    showLoginError('學生帳號請輸入您的英文名字（例如：Alice、Kevin）');
+                    return;
+                }
+                if (pwd !== STUDENT_PASSWORD) {
+                    showLoginError('學生通行密碼錯誤，請重新輸入（忘記密碼請洽優華老師）');
+                    return;
+                }
+                const formattedName = rawAccount.charAt(0).toUpperCase() + rawAccount.slice(1);
+                currentUser = { role: 'student', name: formattedName };
             }
 
             sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
@@ -1338,7 +1360,11 @@
 
             renderDeckSelector();
             updateAllViews();
-            switchTab('practice');
+            if (currentUser.role === 'admin') {
+                switchTab('admin');
+            } else {
+                switchTab('practice');
+            }
         }
 
         function logoutUser() {
