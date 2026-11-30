@@ -46,7 +46,6 @@
       30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
       40%, 60% { transform: translate3d(4px, 0, 0); }
     }
-    /* Custom scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
@@ -58,16 +57,14 @@
   <!-- LOGIN OVERLAY SCREEN -->
   <div id="login-screen" class="fixed inset-0 z-50 bg-slate-100 dark:bg-slate-950 flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden fade-in">
-      <!-- Top Brand Banner -->
       <div class="bg-gradient-to-br from-brand-600 to-indigo-700 p-7 text-white text-center relative overflow-hidden">
         <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center mx-auto mb-3 shadow-inner">
           <i data-lucide="graduation-cap" class="w-8 h-8 text-white"></i>
         </div>
         <h1 class="text-2xl font-bold tracking-tight">優華單字練習系統</h1>
-        <p class="text-indigo-100 text-xs mt-1">智慧單字庫・多維度聽寫測驗・錯題自動集中追蹤</p>
+        <p class="text-indigo-100 text-xs mt-1">智慧單字庫・多維度聽寫測驗・跨裝置雲端同步</p>
       </div>
 
-      <!-- Role Tabs -->
       <div class="grid grid-cols-2 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
         <button type="button" id="role-tab-student" onclick="switchLoginRole('student')" class="py-3.5 text-sm font-bold text-brand-600 dark:text-brand-400 border-b-2 border-brand-600 bg-white dark:bg-slate-900 transition flex items-center justify-center gap-1.5">
           <i data-lucide="user" class="w-4 h-4"></i> 使用者（學生）登入
@@ -77,7 +74,6 @@
         </button>
       </div>
 
-      <!-- Login Form -->
       <form onsubmit="handleLoginSubmit(event)" class="p-7 space-y-4">
         <div id="student-name-group">
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">學生英文名字 (Account)</label>
@@ -85,7 +81,7 @@
             <i data-lucide="at-sign" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
             <input type="text" id="login-account" placeholder="請輸入您的英文名字，例如：Alice" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
           </div>
-          <p class="text-[11px] text-slate-400 mt-1">系統將依您的英文名字獨立記錄練習時數、字數與錯題庫。</p>
+          <p class="text-[11px] text-slate-400 mt-1">跨裝置登入相同英文名字，即可同步練習時數、字數與錯題庫。</p>
         </div>
 
         <div id="admin-account-group" class="hidden">
@@ -110,7 +106,7 @@
         </div>
 
         <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-500/25 transition flex items-center justify-center gap-2">
-          <i data-lucide="log-in" class="w-4 h-4"></i> 登入系統
+          <i data-lucide="log-in" class="w-4 h-4"></i> 登入並同步雲端資料
         </button>
       </form>
     </div>
@@ -125,7 +121,10 @@
         </div>
         <div>
           <h1 class="font-bold text-base sm:text-lg tracking-tight leading-none">優華單字練習系統</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 hidden sm:block">智能單字資料庫 &amp; 多模式互動測驗</p>
+          <div class="flex items-center gap-1.5 mt-1">
+            <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="sync-status-text" class="text-[11px] text-slate-500 dark:text-slate-400">雲端同步待命</span>
+          </div>
         </div>
       </div>
 
@@ -150,8 +149,11 @@
         </button>
       </nav>
 
-      <!-- User Badge, Dark Mode & Logout -->
-      <div class="flex items-center gap-2 shrink-0">
+      <!-- User Badge, Cloud Sync, Dark Mode & Logout -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="pullFromCloud(true)" title="立即從雲端同步最新資料" class="p-2 rounded-lg text-slate-500 hover:text-brand-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition">
+          <i data-lucide="refresh-cw" id="icon-sync" class="w-4 h-4"></i>
+        </button>
         <div id="user-badge" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
           <i data-lucide="user-check" class="w-3.5 h-3.5 text-brand-600"></i>
           <span id="user-display-name">訪客</span>
@@ -185,7 +187,6 @@
         </button>
       </div>
 
-      <!-- Mini Stats -->
       <div class="flex items-center gap-4 text-sm">
         <div class="flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-brand-500"></span>
@@ -209,7 +210,6 @@
 
     <!-- ==================== VIEW 1: WORD DATABASE LIBRARY ==================== -->
     <section id="view-library" class="fade-in space-y-4">
-      <!-- Toolbar -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="relative flex-1 max-w-md">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
@@ -234,7 +234,6 @@
         </div>
       </div>
 
-      <!-- Word Table Card -->
       <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
@@ -248,9 +247,7 @@
                 <th class="py-3.5 px-4 w-32 text-right">操作</th>
               </tr>
             </thead>
-            <tbody id="word-table-body" class="divide-y divide-slate-100 dark:divide-slate-700/60 text-sm">
-              <!-- Populated by JS -->
-            </tbody>
+            <tbody id="word-table-body" class="divide-y divide-slate-100 dark:divide-slate-700/60 text-sm"></tbody>
           </table>
         </div>
         <div id="empty-library-state" class="hidden py-16 text-center px-4">
@@ -268,14 +265,12 @@
 
     <!-- ==================== VIEW 2: INTERACTIVE PRACTICE ==================== -->
     <section id="view-practice" class="hidden fade-in">
-      <!-- Mode Selection Lobby -->
       <div id="practice-lobby" class="space-y-6">
         <div class="text-center max-w-xl mx-auto pt-2">
           <h2 class="text-2xl font-bold tracking-tight mb-2">選擇單字練習模式</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400">系統會自動記錄您的練習日期、時長與單字數，答錯單字將自動收入「錯題複習區」。</p>
+          <p class="text-sm text-slate-500 dark:text-slate-400">練習成果與錯題進度會自動同步至雲端，換裝置登入同一帳號也能接續。</p>
         </div>
 
-        <!-- Scope & Question Count Settings -->
         <div class="max-w-3xl mx-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
           <div class="flex items-center gap-2 w-full sm:w-auto">
             <span class="text-xs font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap">練習範圍：</span>
@@ -301,7 +296,6 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-4xl mx-auto">
-          <!-- Mode 1: En -> Zh -->
           <div onclick="startQuiz('en2zh')" class="group cursor-pointer bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-brand-500 dark:hover:border-brand-500 rounded-2xl p-6 shadow-sm hover:shadow-md transition relative overflow-hidden">
             <div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-4 group-hover:scale-110 transition">
               <i data-lucide="languages" class="w-6 h-6"></i>
@@ -313,7 +307,6 @@
             </span>
           </div>
 
-          <!-- Mode 2: Zh -> En -->
           <div onclick="startQuiz('zh2en')" class="group cursor-pointer bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 rounded-2xl p-6 shadow-sm hover:shadow-md transition relative overflow-hidden">
             <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4 group-hover:scale-110 transition">
               <i data-lucide="check-circle-2" class="w-6 h-6"></i>
@@ -325,7 +318,6 @@
             </span>
           </div>
 
-          <!-- Mode 3: Spelling -->
           <div onclick="startQuiz('spelling')" class="group cursor-pointer bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-purple-500 dark:hover:border-purple-500 rounded-2xl p-6 shadow-sm hover:shadow-md transition relative overflow-hidden">
             <div class="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 flex items-center justify-center mb-4 group-hover:scale-110 transition">
               <i data-lucide="keyboard" class="w-6 h-6"></i>
@@ -341,7 +333,6 @@
 
       <!-- Active Quiz Arena -->
       <div id="quiz-arena" class="hidden max-w-2xl mx-auto">
-        <!-- Quiz Header & Progress -->
         <div class="mb-4 flex items-center justify-between gap-4">
           <button onclick="exitQuiz()" class="text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white flex items-center gap-1">
             <i data-lucide="arrow-left" class="w-4 h-4"></i> 結束測驗
@@ -355,14 +346,11 @@
           </div>
         </div>
 
-        <!-- Progress Bar -->
         <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mb-6">
           <div id="quiz-progress-bar" class="h-full bg-brand-600 transition-all duration-300" style="width: 10%"></div>
         </div>
 
-        <!-- Question Card -->
         <div id="quiz-card" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 sm:p-8 shadow-md">
-          <!-- Prompt Area -->
           <div class="text-center mb-8">
             <div class="flex items-center justify-center gap-2 mb-2">
               <span id="quiz-pos-tag" class="inline-block text-xs font-medium px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">n.</span>
@@ -379,12 +367,8 @@
             <p id="quiz-hint-text" class="text-xs text-slate-400 mt-2"></p>
           </div>
 
-          <!-- Multiple Choice Options (for en2zh and zh2en) -->
-          <div id="quiz-options-grid" class="grid grid-cols-1 gap-3">
-            <!-- Buttons generated by JS -->
-          </div>
+          <div id="quiz-options-grid" class="grid grid-cols-1 gap-3"></div>
 
-          <!-- Spelling Input Area (for spelling mode) -->
           <div id="quiz-spelling-area" class="hidden space-y-4">
             <div class="relative max-w-md mx-auto">
               <input type="text" id="spelling-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="請輸入英文單字..." onkeydown="if(event.key==='Enter') handleSpellingSubmit()" class="w-full text-center text-2xl font-mono font-bold tracking-wider py-3.5 px-4 rounded-2xl border-2 border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 focus:outline-none focus:border-brand-500 transition" />
@@ -400,7 +384,6 @@
             </div>
           </div>
 
-          <!-- Feedback Banner -->
           <div id="quiz-feedback" class="hidden mt-6 p-4 rounded-2xl border text-sm">
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-start gap-2.5">
@@ -424,8 +407,8 @@
           <i data-lucide="trophy" class="w-8 h-8"></i>
         </div>
         <div>
-          <h3 class="text-2xl font-bold">練習完成！成果已自動記錄</h3>
-          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">老師後台已同步更新您的練習日期、時長與單字數</p>
+          <h3 class="text-2xl font-bold">練習完成！成果已同步</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">已自動記錄練習日期、時長與單字數並同步至雲端</p>
         </div>
 
         <div class="grid grid-cols-4 gap-2.5 bg-slate-50 dark:bg-slate-900/60 p-4 rounded-2xl">
@@ -472,7 +455,6 @@
 
     <!-- ==================== VIEW 3: DEDICATED MISTAKE & UNFAMILIAR ZONE ==================== -->
     <section id="view-mistakes" class="hidden fade-in space-y-6">
-      <!-- Top Hero Banner for Mistake Zone -->
       <div class="bg-gradient-to-r from-rose-500 to-orange-500 rounded-3xl p-6 sm:p-7 text-white shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div class="space-y-2 max-w-xl">
           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-bold">
@@ -484,7 +466,6 @@
           </p>
         </div>
 
-        <!-- Quick Mistake Drill Launchers -->
         <div class="bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl p-4 shrink-0 space-y-2.5">
           <div class="text-xs font-bold text-white/90 flex items-center justify-between gap-4">
             <span>立即發起錯題特訓 (<span id="mistake-zone-count">0</span> 字)</span>
@@ -506,7 +487,6 @@
         </div>
       </div>
 
-      <!-- Mistake Filter & Deck Scope -->
       <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-3">
           <div class="flex items-center gap-2">
@@ -532,7 +512,6 @@
         </button>
       </div>
 
-      <!-- Mistake Words List Card -->
       <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
@@ -546,9 +525,7 @@
                 <th class="py-3.5 px-4 text-right">操作</th>
               </tr>
             </thead>
-            <tbody id="mistake-table-body" class="divide-y divide-slate-100 dark:divide-slate-700/60 text-sm">
-              <!-- Populated by JS -->
-            </tbody>
+            <tbody id="mistake-table-body" class="divide-y divide-slate-100 dark:divide-slate-700/60 text-sm"></tbody>
           </table>
         </div>
 
@@ -567,11 +544,10 @@
 
     <!-- ==================== VIEW 4: ADMIN DASHBOARD ==================== -->
     <section id="view-admin" class="hidden fade-in space-y-6">
-      <!-- Admin Header Banner -->
       <div class="bg-gradient-to-r from-amber-500 to-orange-600 rounded-2xl p-6 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-bold mb-2">
-            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> 優華單字練習系統・老師管理者後台
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> 優華單字練習系統・老師管理者後台（雲端試算表 ID: 1XiaHOXCTzC7jAoEaebtzsO3MYyYvPFQIdZmANpElinI）
           </div>
           <h2 class="text-2xl font-bold">單字庫管理、上傳匯入與學生學習成果追蹤</h2>
           <p class="text-amber-50 text-xs sm:text-sm mt-1">管理所有單字庫、上傳匯入新單字表，並檢視每位學生的練習日期、練習分鐘數與練習字數。</p>
@@ -591,7 +567,6 @@
 
       <!-- ADMIN SUB-VIEW A: DECK & WORD MANAGEMENT -->
       <div id="admin-panel-decks" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Left: Deck List & Rename / Create / Delete -->
         <div class="lg:col-span-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 shadow-sm space-y-4 h-fit">
           <div class="flex items-center justify-between">
             <h3 class="font-bold text-base flex items-center gap-2">
@@ -601,12 +576,9 @@
               <i data-lucide="plus" class="w-3.5 h-3.5"></i> 新增
             </button>
           </div>
-          <div id="admin-deck-list" class="space-y-2">
-            <!-- Rendered by JS -->
-          </div>
+          <div id="admin-deck-list" class="space-y-2"></div>
         </div>
 
-        <!-- Right: Words Batch Move / Delete / Edit -->
         <div class="lg:col-span-8 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-700 pb-4">
             <div>
@@ -617,8 +589,7 @@
               <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">勾選下方單字可批次移動至其他單字庫，或進行刪除與編輯。</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <select id="admin-target-deck" class="bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-medium focus:outline-none">
-              </select>
+              <select id="admin-target-deck" class="bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-medium focus:outline-none"></select>
               <button onclick="adminBatchMoveWords()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition flex items-center gap-1">
                 <i data-lucide="folder-input" class="w-3.5 h-3.5"></i> 移動選取 (<span id="admin-selected-count">0</span>)
               </button>
@@ -641,17 +612,14 @@
                   <th class="py-2.5 px-3 w-24 text-right">編輯 / 刪除</th>
                 </tr>
               </thead>
-              <tbody id="admin-word-tbody" class="divide-y divide-slate-100 dark:divide-slate-700/60 text-sm">
-                <!-- Populated by JS -->
-              </tbody>
+              <tbody id="admin-word-tbody" class="divide-y divide-slate-100 dark:divide-slate-700/60 text-sm"></tbody>
             </table>
           </div>
         </div>
       </div>
 
-      <!-- ADMIN SUB-VIEW B: UPLOAD & IMPORT WORDS (ADMIN ONLY) -->
+      <!-- ADMIN SUB-VIEW B: UPLOAD & IMPORT WORDS -->
       <div id="admin-panel-upload" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Left Column: File & Text Input -->
         <div class="lg:col-span-7 space-y-4">
           <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-sm space-y-5">
             <div>
@@ -662,19 +630,16 @@
               <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">支援上傳 CSV / TXT 檔案，或直接從 Excel、Google 試算表貼上單字清單（僅限老師管理者操作）。</p>
             </div>
 
-            <!-- Target Deck Selector for Import -->
             <div class="bg-slate-50 dark:bg-slate-900/60 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <span class="text-xs font-bold text-slate-600 dark:text-slate-300">匯入目標單字庫：</span>
               <div class="flex items-center gap-2">
-                <select id="admin-upload-target-deck" onchange="selectDeck(this.value)" class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs font-bold focus:outline-none">
-                </select>
+                <select id="admin-upload-target-deck" onchange="selectDeck(this.value)" class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs font-bold focus:outline-none"></select>
                 <button type="button" onclick="promptCreateDeck()" class="px-2.5 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700 transition">
                   + 建新單字庫
                 </button>
               </div>
             </div>
 
-            <!-- File Dropzone -->
             <label for="file-upload" class="border-2 border-dashed border-slate-300 dark:border-slate-600 hover:border-brand-500 dark:hover:border-brand-400 rounded-2xl p-6 text-center cursor-pointer transition block bg-slate-50/50 dark:bg-slate-900/30">
               <input id="file-upload" type="file" accept=".csv,.txt,.tsv" class="hidden" onchange="handleFileUpload(event)" />
               <div class="w-11 h-11 rounded-xl bg-brand-50 dark:bg-brand-900/40 text-brand-600 dark:text-brand-400 flex items-center justify-center mx-auto mb-2.5">
@@ -684,7 +649,6 @@
               <p class="text-xs text-slate-400 mt-1">支援 .csv, .txt, .tsv (UTF-8 編碼)</p>
             </label>
 
-            <!-- Paste Area -->
             <div>
               <div class="flex items-center justify-between mb-1.5">
                 <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">或直接貼上單字清單（每行一筆）：</label>
@@ -693,7 +657,6 @@
               <textarea id="bulk-textarea" rows="7" oninput="previewBulkImport()" placeholder="格式範例（支援逗號、Tab、破折號或冒號分隔）：&#10;abandon, v., 放棄；拋棄&#10;benefit - n. - 利益；好處&#10;crucial : adj. : 關鍵的；決定性的&#10;diligent, 勤勉的" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
             </div>
 
-            <!-- Live Preview & Confirm Button -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-700">
               <div class="text-xs text-slate-500">
                 已偵測到 <span id="preview-count" class="font-bold text-brand-600 dark:text-brand-400 text-sm">0</span> 筆有效單字
@@ -708,7 +671,6 @@
           </div>
         </div>
 
-        <!-- Right Column: Single Add & Format Guide -->
         <div class="lg:col-span-5 space-y-4">
           <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-sm">
             <h3 class="text-base font-bold mb-4 flex items-center gap-2">
@@ -758,7 +720,6 @@
 
       <!-- ADMIN SUB-VIEW C: STUDENT PRACTICE PROGRESS & ANALYTICS -->
       <div id="admin-panel-records" class="hidden space-y-5">
-        <!-- Summary Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 shadow-sm">
             <div class="text-xs text-slate-500 dark:text-slate-400">累計練習次數</div>
@@ -778,7 +739,6 @@
           </div>
         </div>
 
-        <!-- Filters & Table -->
         <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <h3 class="font-bold text-base flex items-center gap-2">
@@ -808,9 +768,7 @@
                   <th class="py-3 px-4 text-center">答對率</th>
                 </tr>
               </thead>
-              <tbody id="admin-records-tbody" class="divide-y divide-slate-100 dark:divide-slate-700/60 text-sm">
-                <!-- Populated by JS -->
-              </tbody>
+              <tbody id="admin-records-tbody" class="divide-y divide-slate-100 dark:divide-slate-700/60 text-sm"></tbody>
             </table>
           </div>
           <div id="admin-records-empty" class="hidden py-12 text-center text-sm text-slate-400">
@@ -831,13 +789,82 @@
   </div>
 
   <script>
+    // ==================== CLOUD SYNC CONFIG ====================
+    const CLOUD_SYNC_URL = 'https://script.google.com/macros/s/AKfycbxg-ugDq9F9SjIlYdKpF3_U6MxbZVbltaNn-Jq8rtDLa96rMIWVRSScbVmo3z-mU1Rg/exec';
+    const CLOUD_SYNC_KEY = 'youhua_vocab_cloud_state_v1';
+    let isSyncingCloud = false;
+
+    function setSyncStatus(state, text) {
+      const dot = document.getElementById('sync-status-dot');
+      const label = document.getElementById('sync-status-text');
+      if (!dot || !label) return;
+      label.textContent = text;
+      dot.className = 'w-2 h-2 rounded-full ' + (
+        state === 'ok' ? 'bg-emerald-500' :
+        state === 'syncing' ? 'bg-blue-500 animate-pulse' :
+        state === 'error' ? 'bg-rose-500' : 'bg-amber-400'
+      );
+    }
+
+    async function pullFromCloud(notify = false) {
+      if (!CLOUD_SYNC_URL || isSyncingCloud) return;
+      isSyncingCloud = true;
+      setSyncStatus('syncing', '正在同步雲端資料...');
+      try {
+        const res = await fetch(`${CLOUD_SYNC_URL}?key=${encodeURIComponent(CLOUD_SYNC_KEY)}&t=${Date.now()}`, {
+          method: 'GET',
+          cache: 'no-store'
+        });
+        const data = await res.json();
+        if (data && data.ok && data.payload) {
+          const parsed = typeof data.payload === 'string' ? JSON.parse(data.payload) : data.payload;
+          if (parsed && Array.isArray(parsed.decks) && parsed.decks.length > 0) {
+            appState = normalizeAppState(parsed);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            renderAll();
+            setSyncStatus('ok', '已與雲端同步');
+            if (notify) showToast('已從雲端更新最新練習與單字資料！');
+            isSyncingCloud = false;
+            return;
+          }
+        }
+        setSyncStatus('ok', '雲端已連線（尚無遠端紀錄）');
+        if (notify) showToast('雲端已連線，目前尚無較新的遠端紀錄');
+      } catch (err) {
+        console.error('Cloud pull error:', err);
+        setSyncStatus('error', '雲端讀取失敗，使用本機資料');
+        if (notify) showToast('雲端同步失敗，請確認 Apps Script 部署權限');
+      }
+      isSyncingCloud = false;
+    }
+
+    async function pushToCloud() {
+      if (!CLOUD_SYNC_URL) return;
+      setSyncStatus('syncing', '正在儲存至雲端...');
+      try {
+        await fetch(CLOUD_SYNC_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            key: CLOUD_SYNC_KEY,
+            payload: JSON.stringify(appState)
+          })
+        });
+        setSyncStatus('ok', '已同步至雲端');
+      } catch (err) {
+        console.error('Cloud push error:', err);
+        setSyncStatus('error', '雲端寫入失敗，已存本機');
+      }
+    }
+
     // ==================== AUTH & ROLE STATE ====================
     const ADMIN_EMAIL = 'yhstella2@gmail.com';
     const ADMIN_PASSWORD = 'a18177300';
     const STUDENT_PASSWORD = '4433221';
     const AUTH_SESSION_KEY = 'youhua_vocab_auth_v2';
     let loginRole = 'student';
-    let currentUser = null; // { role: 'student' | 'admin', name: string }
+    let currentUser = null;
 
     function switchLoginRole(role) {
       loginRole = role;
@@ -862,7 +889,7 @@
       lucide.createIcons();
     }
 
-    function handleLoginSubmit(e) {
+    async function handleLoginSubmit(e) {
       e.preventDefault();
       const pwd = document.getElementById('login-password').value.trim();
       const errBox = document.getElementById('login-error');
@@ -900,6 +927,7 @@
       errBox.classList.add('hidden');
       localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(currentUser));
       applyAuthUI();
+      await pullFromCloud(false);
       showToast(`歡迎登入優華單字練習系統，${currentUser.name}！`);
     }
 
@@ -952,32 +980,7 @@
 
     const DEFAULT_DATA = {
       activeDeckId: 'deck-default',
-      records: [
-        {
-          id: 'rec-demo-1',
-          date: '2026-11-29 16:40',
-          dateOnly: '2026-11-29',
-          studentName: 'Alice',
-          deckName: '高中核心高頻單字 (範例)',
-          modeLabel: '英翻中',
-          wordsCount: 10,
-          durationSec: 145,
-          correctCount: 9,
-          accuracy: 90
-        },
-        {
-          id: 'rec-demo-2',
-          date: '2026-11-30 14:15',
-          dateOnly: '2026-11-30',
-          studentName: 'Kevin',
-          deckName: '高中核心高頻單字 (範例)',
-          modeLabel: '拼字聽寫',
-          wordsCount: 8,
-          durationSec: 210,
-          correctCount: 6,
-          accuracy: 75
-        }
-      ],
+      records: [],
       userProgress: {},
       decks: [
         {
@@ -1013,10 +1016,18 @@
       ]
     };
 
+    function normalizeAppState(parsed) {
+      if (!Array.isArray(parsed.records)) parsed.records = [];
+      if (!parsed.userProgress) parsed.userProgress = {};
+      if (!parsed.activeDeckId && parsed.decks.length > 0) {
+        parsed.activeDeckId = parsed.decks[0].id;
+      }
+      return parsed;
+    }
+
     let appState = loadState();
     let selectedAdminWordIds = new Set();
 
-    // Per-user progress helpers
     function getUserKey() {
       return currentUser ? `${currentUser.role}:${currentUser.name.toLowerCase()}` : 'guest';
     }
@@ -1035,10 +1046,10 @@
       return appState.userProgress[uKey][wordId];
     }
 
-    function setWordProgress(wordId, updates) {
+    function setWordProgress(wordId, updates, syncCloud = true) {
       const p = getWordProgress(wordId);
       Object.assign(p, updates);
-      saveState();
+      saveState(syncCloud);
     }
 
     function getAllMistakeItems(scope = 'all') {
@@ -1079,9 +1090,7 @@
         if (saved) {
           const parsed = JSON.parse(saved);
           if (parsed && Array.isArray(parsed.decks) && parsed.decks.length > 0) {
-            if (!Array.isArray(parsed.records)) parsed.records = [];
-            if (!parsed.userProgress) parsed.userProgress = {};
-            return parsed;
+            return normalizeAppState(parsed);
           }
         }
       } catch (e) {
@@ -1090,9 +1099,12 @@
       return JSON.parse(JSON.stringify(DEFAULT_DATA));
     }
 
-    function saveState() {
+    function saveState(syncCloud = true) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       updateStats();
+      if (syncCloud) {
+        pushToCloud();
+      }
     }
 
     function getActiveDeck() {
@@ -1100,7 +1112,7 @@
     }
 
     // ==================== INITIALIZATION ====================
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       if (localStorage.getItem('lexiflow_theme') === 'dark') {
         document.documentElement.classList.add('dark');
       }
@@ -1113,6 +1125,7 @@
 
       renderAll();
       applyAuthUI();
+      await pullFromCloud(false);
       lucide.createIcons();
     });
 
@@ -1208,7 +1221,7 @@
     function selectDeck(deckId) {
       appState.activeDeckId = deckId;
       selectedAdminWordIds.clear();
-      saveState();
+      saveState(true);
       renderAll();
     }
 
@@ -1226,7 +1239,7 @@
       };
       appState.decks.push(newDeck);
       appState.activeDeckId = newDeck.id;
-      saveState();
+      saveState(true);
       renderAll();
       showToast(`已建立單字庫「${newDeck.name}」`);
     }
@@ -1363,9 +1376,9 @@
         wrongCount: Math.max(1, p.wrongCount),
         streak: 0,
         lastMistakeDate: getTodayDateStr()
-      });
+      }, true);
       renderAll();
-      showToast('已加入「錯題複習區」，可隨時集中特訓！');
+      showToast('已加入「錯題複習區」並同步雲端！');
     }
 
     function markWordMastered(wordId) {
@@ -1373,7 +1386,7 @@
         status: 'mastered',
         wrongCount: 0,
         streak: 2
-      });
+      }, true);
       renderAll();
       showToast('已標記為精熟並移出錯題區！');
     }
@@ -1382,7 +1395,7 @@
       if (!currentUser || currentUser.role !== 'admin') return;
       const deck = getActiveDeck();
       deck.words = deck.words.filter(w => w.id !== wordId);
-      saveState();
+      saveState(true);
       renderAll();
       showToast('已刪除單字');
     }
@@ -1469,10 +1482,11 @@
       if (items.length === 0) return;
       if (!confirm(`確定要將全部 ${items.length} 個錯題標記為已精熟並清空錯題區嗎？`)) return;
       items.forEach(i => {
-        setWordProgress(i.wordObj.id, { status: 'mastered', wrongCount: 0, streak: 2 });
+        setWordProgress(i.wordObj.id, { status: 'mastered', wrongCount: 0, streak: 2 }, false);
       });
+      saveState(true);
       renderAll();
-      showToast('已將全部錯題標記為精熟！');
+      showToast('已將全部錯題標記為精熟並同步雲端！');
     }
 
     function startMistakeDrill(mode) {
@@ -1646,7 +1660,7 @@
         }
       });
 
-      saveState();
+      saveState(true);
       clearImportBox();
       renderAll();
       switchAdminSubTab('decks');
@@ -1672,7 +1686,7 @@
         meaning
       });
 
-      saveState();
+      saveState(true);
       document.getElementById('single-word').value = '';
       document.getElementById('single-meaning').value = '';
       renderAll();
@@ -1985,13 +1999,13 @@
         let extraMsg = '';
 
         if (wasMistake && newStreak >= 2) {
-          setWordProgress(wordObj.id, { status: 'mastered', wrongCount: 0, streak: newStreak });
+          setWordProgress(wordObj.id, { status: 'mastered', wrongCount: 0, streak: newStreak }, false);
           extraMsg = ' 🎉 連續答對 2 次，已自動移出錯題區！';
         } else if (wasMistake) {
-          setWordProgress(wordObj.id, { streak: newStreak });
+          setWordProgress(wordObj.id, { streak: newStreak }, false);
           extraMsg = `（再答對 ${2 - newStreak} 次即可移出錯題區）`;
         } else {
-          setWordProgress(wordObj.id, { status: 'mastered', streak: newStreak });
+          setWordProgress(wordObj.id, { status: 'mastered', streak: newStreak }, false);
         }
 
         feedback.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'dark:bg-emerald-900/30', 'dark:border-emerald-800', 'dark:text-emerald-200');
@@ -2005,7 +2019,7 @@
           wrongCount: (p.wrongCount || 0) + 1,
           streak: 0,
           lastMistakeDate: getTodayDateStr()
-        });
+        }, false);
 
         feedback.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800', 'dark:bg-rose-900/30', 'dark:border-rose-800', 'dark:text-rose-200');
         icon.setAttribute('data-lucide', 'alert-circle');
@@ -2063,7 +2077,6 @@
       document.getElementById('summary-correct').textContent = quizState.correctCount;
       document.getElementById('summary-wrong').textContent = quizState.wrongWords.length;
 
-      // Save Learning Record for Admin Dashboard
       const deck = getActiveDeck();
       const modeNames = { en2zh: '英翻中', zh2en: '中翻英', spelling: '拼字聽寫', mixed: '錯題綜合特訓' };
       const now = new Date();
@@ -2082,7 +2095,7 @@
         correctCount: quizState.correctCount,
         accuracy: accuracy
       });
-      saveState();
+      saveState(true);
 
       const wrongBox = document.getElementById('summary-wrong-list-box');
       const wrongList = document.getElementById('summary-wrong-list');
@@ -2168,7 +2181,7 @@
       const newName = prompt('請輸入新的單字庫名稱：', deck.name);
       if (!newName || !newName.trim() || newName.trim() === deck.name) return;
       deck.name = newName.trim();
-      saveState();
+      saveState(true);
       renderAll();
       showToast(`已將單字庫改名為「${deck.name}」`);
     }
@@ -2187,7 +2200,7 @@
         appState.activeDeckId = appState.decks[0].id;
       }
       selectedAdminWordIds.clear();
-      saveState();
+      saveState(true);
       renderAll();
       showToast(`已刪除單字庫「${deck.name}」`);
     }
@@ -2288,7 +2301,7 @@
 
       const movedCount = wordsToMove.length;
       selectedAdminWordIds.clear();
-      saveState();
+      saveState(true);
       renderAll();
       showToast(`已成功將 ${movedCount} 個單字移動至「${targetDeck.name}」`);
     }
@@ -2304,7 +2317,7 @@
       const sourceDeck = getActiveDeck();
       sourceDeck.words = sourceDeck.words.filter(w => !selectedAdminWordIds.has(w.id));
       selectedAdminWordIds.clear();
-      saveState();
+      saveState(true);
       renderAll();
       showToast(`已刪除 ${count} 個單字`);
     }
@@ -2324,7 +2337,7 @@
       w.word = newWord.trim();
       w.pos = newPos.trim();
       w.meaning = newMeaning.trim();
-      saveState();
+      saveState(true);
       renderAll();
       showToast(`已更新單字「${w.word}」`);
     }
@@ -2333,7 +2346,7 @@
       const deck = getActiveDeck();
       deck.words = deck.words.filter(w => w.id !== wordId);
       selectedAdminWordIds.delete(wordId);
-      saveState();
+      saveState(true);
       renderAll();
       showToast('已刪除該單字');
     }
@@ -2422,7 +2435,7 @@
     function clearStudentRecords() {
       if (!confirm('確定要清空所有學生的練習成果紀錄嗎？此動作無法復原。')) return;
       appState.records = [];
-      saveState();
+      saveState(true);
       renderAdminRecords();
       showToast('已清空所有學生練習紀錄');
     }
