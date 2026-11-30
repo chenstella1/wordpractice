@@ -1,0 +1,2908 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>優華單字練習系統 | 互動單字庫與學習追蹤</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    },
+                    colors: {
+                        warmBg: '#FAF9F6',
+                        warmCard: '#FFFFFF',
+                        indigoPrimary: '#4F46E5',
+                        indigoHover: '#4338CA',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 自定義捲軸與微動畫 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.7);
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-warmBg text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200 flex flex-col">
+
+    <!-- ==================== 全域提示訊息框 (Toast) ==================== -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== 登入畫面 (Login Gate) ==================== -->
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-indigo-50 via-warmBg to-amber-50/40 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950/30">
+        <div class="w-full max-w-md bg-white dark:bg-slate-800 rounded-3xl shadow-xl border border-slate-200/80 dark:border-slate-700 overflow-hidden animate-pop">
+            <!-- 品牌識別頂部 -->
+            <div class="bg-gradient-to-r from-indigo-600 to-violet-600 p-7 text-center text-white relative">
+                <button onclick="toggleDarkMode()" title="切換深色/淺色模式" 
+                    class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition">
+                    <i id="loginThemeIcon" class="fa-solid fa-moon text-sm"></i>
+                </button>
+                <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center mx-auto mb-3 shadow-inner">
+                    <i class="fa-solid fa-graduation-cap text-2xl text-white"></i>
+                </div>
+                <h1 class="text-2xl font-bold tracking-tight">優華單字練習系統</h1>
+                <p class="text-xs text-indigo-100 mt-1">優華數位英文 • 互動單字庫與學習追蹤</p>
+            </div>
+
+            <!-- 身分切換分頁 -->
+            <div class="grid grid-cols-2 border-b border-slate-100 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-900/40">
+                <button type="button" id="loginRoleStudentBtn" onclick="setLoginRole('student')"
+                    class="py-3.5 text-sm font-bold border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 bg-white dark:bg-slate-800 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-user-graduate"></i> 學生練習登入
+                </button>
+                <button type="button" id="loginRoleAdminBtn" onclick="setLoginRole('admin')"
+                    class="py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-user-shield"></i> 老師管理者登入
+                </button>
+            </div>
+
+            <!-- 登入表單 -->
+            <form onsubmit="handleLoginSubmit(event)" class="p-6 sm:p-8 space-y-5">
+                <div id="studentAccountGroup">
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-2">
+                        學生帳號（請輸入英文名字）
+                    </label>
+                    <div class="relative">
+                        <i class="fa-solid fa-signature text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="loginAccountInput" autocomplete="off"
+                            placeholder="例如：Alice、Kevin、Chloe..."
+                            class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1.5">系統將以您的英文名字自動記錄每日練習字數與正確率</p>
+                </div>
+
+                <div id="adminAccountBanner" class="hidden p-3.5 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200/70 dark:border-amber-800/40 flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 flex items-center justify-center flex-shrink-0">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </div>
+                    <div class="text-xs">
+                        <div class="font-bold text-amber-900 dark:text-amber-200">優華老師管理後台模式</div>
+                        <div class="text-amber-700/80 dark:text-amber-300/80">可管理所有單字庫、移動單字及檢視全班學習成果</div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-2">
+                        通行密碼
+                    </label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="password" id="loginPasswordInput" required
+                            placeholder="請輸入系統通行密碼..."
+                            class="w-full pl-10 pr-10 py-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                            <i id="pwdEyeIcon" class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="loginErrorMsg" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-900/20 px-3.5 py-2.5 rounded-xl flex items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span id="loginErrorText">帳號或密碼錯誤</span>
+                </div>
+
+                <button type="submit" 
+                    class="w-full py-3.5 px-6 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md shadow-indigo-500/20 transition flex items-center justify-center gap-2">
+                    <span>進入優華單字練習系統</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+
+                <div class="pt-2 text-center border-t border-slate-100 dark:border-slate-700/70">
+                    <p class="text-xs text-slate-400">
+                        忘記密碼或需要開通練習？請洽優華老師 LINE：<span class="font-semibold text-indigo-600 dark:text-indigo-400">@hni0422f</span>
+                    </p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 主應用程式容器 (登入後顯示) ==================== -->
+    <div id="mainAppShell" class="hidden flex-1 flex flex-col">
+        <!-- 頂部導覽列 -->
+        <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 shadow-sm">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+                <!-- Logo 與品牌名稱 -->
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 flex-shrink-0">
+                        <i class="fa-solid fa-graduation-cap text-lg"></i>
+                    </div>
+                    <div class="truncate">
+                        <div class="flex items-center gap-2">
+                            <h1 class="font-bold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white truncate">優華單字練習系統</h1>
+                            <span class="hidden md:inline-block px-2 py-0.5 text-[10px] font-bold rounded-md bg-indigo-50 text-indigo-600 dark:bg-indigo-900/50 dark:text-indigo-300">LexiFlow</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">優華數位英文 • 互動單字庫</p>
+                    </div>
+                </div>
+
+                <!-- 單字本選擇器、使用者身分徽章與登出 -->
+                <div class="flex items-center gap-2">
+                    <div class="relative flex items-center">
+                        <i class="fa-solid fa-book-bookmark text-indigo-500 absolute left-3 pointer-events-none text-xs"></i>
+                        <select id="deckSelector" onchange="switchDeck(this.value)" 
+                            class="pl-8 pr-7 py-2 bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 max-w-[130px] sm:max-w-[200px] truncate cursor-pointer">
+                        </select>
+                    </div>
+
+                    <!-- 目前登入帳號資訊 -->
+                    <div id="userBadge" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700/80 text-xs font-semibold">
+                        <i id="userBadgeIcon" class="fa-solid fa-user-graduate text-indigo-500"></i>
+                        <span id="userBadgeName" class="text-slate-700 dark:text-slate-200 max-w-[90px] truncate">Student</span>
+                    </div>
+
+                    <button onclick="toggleDarkMode()" title="切換深色/淺色模式" 
+                        class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition">
+                        <i id="themeIcon" class="fa-solid fa-moon text-sm"></i>
+                    </button>
+
+                    <button onclick="logoutUser()" title="登出 / 切換帳號" 
+                        class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/30 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span class="hidden md:inline">登出</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 主分頁導覽 -->
+            <nav class="max-w-6xl mx-auto px-4 sm:px-6 flex gap-1 sm:gap-4 overflow-x-auto border-t border-slate-100 dark:border-slate-700/50">
+                <button onclick="switchTab('practice')" id="tab-practice" 
+                    class="nav-tab active py-3 px-4 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 flex items-center gap-2 whitespace-nowrap transition">
+                    <i class="fa-solid fa-gamepad"></i> 互動測驗練習
+                </button>
+                <button onclick="switchTab('mistakes')" id="tab-mistakes" 
+                    class="nav-tab py-3 px-4 text-sm font-medium border-b-2 border-transparent text-rose-600 hover:text-rose-700 dark:text-rose-400 flex items-center gap-2 whitespace-nowrap transition">
+                    <i class="fa-solid fa-fire-flame-curved"></i> 錯題複習區 <span id="navMistakeCount" class="px-2 py-0.5 text-xs font-bold rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">0</span>
+                </button>
+                <button onclick="switchTab('database')" id="tab-database" 
+                    class="nav-tab py-3 px-4 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 flex items-center gap-2 whitespace-nowrap transition">
+                    <i class="fa-solid fa-book-open"></i> 單字總覽 <span id="navWordCount" class="px-2 py-0.5 text-xs rounded-full bg-slate-200 dark:bg-slate-700">0</span>
+                </button>
+                <button onclick="switchTab('import')" id="tab-import" 
+                    class="nav-tab py-3 px-4 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 flex items-center gap-2 whitespace-nowrap transition">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> 上傳與匯入單字
+                </button>
+                <!-- 管理者專屬分頁 (僅老師登入時顯示) -->
+                <button onclick="switchTab('admin')" id="tab-admin" 
+                    class="hidden nav-tab py-3 px-4 text-sm font-medium border-b-2 border-transparent text-amber-600 hover:text-amber-700 dark:text-amber-400 flex items-center gap-2 whitespace-nowrap transition">
+                    <i class="fa-solid fa-user-shield"></i> 管理者後台
+                </button>
+            </nav>
+        </header>
+
+        <!-- 主內容區 -->
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+            <!-- ==================== 分頁 1：互動測驗練習 ==================== -->
+            <section id="view-practice" class="space-y-6">
+                <!-- 測驗大廳設定區 -->
+                <div id="quizSetupPanel" class="space-y-6 animate-pop">
+                    <!-- 單字本統計摘要卡片 -->
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200/80 dark:border-slate-700 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="px-2.5 py-0.5 text-xs font-semibold rounded-md bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">目前練習單元</span>
+                                <h2 id="currentDeckTitle" class="text-xl font-bold text-slate-900 dark:text-white">高中英文核心單字</h2>
+                            </div>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">
+                                嗨，<span id="welcomeUserName" class="font-semibold text-indigo-600 dark:text-indigo-400">同學</span>！完成測驗後系統會自動記錄您的練習成果。
+                            </p>
+                        </div>
+                        
+                        <div class="grid grid-cols-3 gap-3 w-full md:w-auto">
+                            <div class="bg-slate-50 dark:bg-slate-700/50 px-4 py-2.5 rounded-xl text-center">
+                                <div id="statTotal" class="text-lg font-bold text-slate-800 dark:text-white">0</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400">單元字數</div>
+                            </div>
+                            <button type="button" onclick="switchTab('mistakes')" class="bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/20 dark:hover:bg-rose-900/40 px-4 py-2.5 rounded-xl text-center transition cursor-pointer">
+                                <div id="statLearning" class="text-lg font-bold text-rose-600 dark:text-rose-400">0</div>
+                                <div class="text-xs text-rose-700/80 dark:text-rose-300/80">錯題 / 不熟</div>
+                            </button>
+                            <div class="bg-emerald-50 dark:bg-emerald-900/20 px-4 py-2.5 rounded-xl text-center">
+                                <div id="statMastered" class="text-lg font-bold text-emerald-600 dark:text-emerald-400">0</div>
+                                <div class="text-xs text-emerald-700/80 dark:text-emerald-300/80">已精熟</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 練習範圍與題數選項 -->
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-700 flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm font-semibold text-slate-700 dark:text-slate-200">練習範圍：</span>
+                                <select id="practiceScopeSelect" class="bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 rounded-xl px-3 py-1.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="all">本單元全部單字</option>
+                                    <option value="mistakes">僅練習錯題與不熟單字 (Smart Review)</option>
+                                </select>
+                            </div>
+                            <div class="h-4 w-px bg-slate-200 dark:bg-slate-700 hidden sm:block"></div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm text-slate-600 dark:text-slate-400">每次題數：</span>
+                                <select id="quizLimitSelect" class="bg-slate-100 dark:bg-slate-700 border-none rounded-lg px-3 py-1.5 text-sm font-medium focus:ring-2 focus:ring-indigo-500">
+                                    <option value="10">10 題</option>
+                                    <option value="20">20 題</option>
+                                    <option value="all" selected>全部單字</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="text-xs text-slate-400 flex items-center gap-1.5">
+                            <i class="fa-regular fa-keyboard"></i> 支援鍵盤 1~4 快速作答與 Enter 下一題
+                        </div>
+                    </div>
+
+                    <!-- 三種測驗模式卡片 -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <!-- 模式 1：英翻中 -->
+                        <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200/80 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 transition flex flex-col justify-between group">
+                            <div>
+                                <div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+                                    <i class="fa-solid fa-language"></i>
+                                </div>
+                                <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">英翻中測驗</h3>
+                                <p class="text-sm text-slate-500 dark:text-slate-400 mb-6 leading-relaxed">
+                                    顯示英文單字與真人語音發音，從四個中文解釋中選出正確答案，訓練閱讀理解與字義反應。
+                                </p>
+                            </div>
+                            <button onclick="startQuiz('en2zh')" class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-sm shadow-indigo-500/20 transition flex items-center justify-center gap-2">
+                                <span>開始英翻中</span>
+                                <i class="fa-solid fa-arrow-right text-sm"></i>
+                            </button>
+                        </div>
+
+                        <!-- 模式 2：中翻英 -->
+                        <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200/80 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 transition flex flex-col justify-between group">
+                            <div>
+                                <div class="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+                                    <i class="fa-solid fa-earth-americas"></i>
+                                </div>
+                                <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">中翻英測驗</h3>
+                                <p class="text-sm text-slate-500 dark:text-slate-400 mb-6 leading-relaxed">
+                                    根據中文解釋與詞性提示，從四個英文單字中選出對應單字，答對後自動朗讀英文發音。
+                                </p>
+                            </div>
+                            <button onclick="startQuiz('zh2en')" class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-sm shadow-indigo-500/20 transition flex items-center justify-center gap-2">
+                                <span>開始中翻英</span>
+                                <i class="fa-solid fa-arrow-right text-sm"></i>
+                            </button>
+                        </div>
+
+                        <!-- 模式 3：拼字練習 -->
+                        <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200/80 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 transition flex flex-col justify-between group">
+                            <div>
+                                <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+                                    <i class="fa-solid fa-spell-check"></i>
+                                </div>
+                                <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">拼字聽寫練習</h3>
+                                <p class="text-sm text-slate-500 dark:text-slate-400 mb-6 leading-relaxed">
+                                    顯示中文解釋、字數底線與發音提示，親手拼寫出完整單字，即時比對並標示錯誤字母位置。
+                                </p>
+                            </div>
+                            <button onclick="startQuiz('spelling')" class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-sm shadow-indigo-500/20 transition flex items-center justify-center gap-2">
+                                <span>開始拼字練習</span>
+                                <i class="fa-solid fa-arrow-right text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 測驗進行中介面 (預設隱藏) -->
+                <div id="quizActivePanel" class="hidden max-w-2xl mx-auto animate-pop">
+                    <!-- 頂部進度與狀態列 -->
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-700 mb-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <button onclick="quitQuiz()" class="text-sm text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white flex items-center gap-1.5 font-medium">
+                                <i class="fa-solid fa-xmark"></i> 結束測驗
+                            </button>
+                            <div class="flex items-center gap-4 text-sm font-semibold">
+                                <span id="quizComboBadge" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 hidden">
+                                    <i class="fa-solid fa-fire text-amber-500"></i> <span id="quizComboCount">0</span> 連對
+                                </span>
+                                <span class="text-slate-600 dark:text-slate-300">
+                                    進度：<span id="quizProgressText" class="text-indigo-600 dark:text-indigo-400">1 / 10</span>
+                                </span>
+                            </div>
+                        </div>
+                        <!-- 進度條 -->
+                        <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                            <div id="quizProgressBar" class="h-full bg-indigo-600 transition-all duration-300 rounded-full" style="width: 10%"></div>
+                        </div>
+                    </div>
+
+                    <!-- 題目主卡片 -->
+                    <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200/80 dark:border-slate-700">
+                        <!-- 題型標籤 -->
+                        <div class="flex items-center justify-between mb-4">
+                            <span id="quizModeLabel" class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300">
+                                英翻中測驗
+                            </span>
+                            <span id="quizPosTag" class="text-xs font-medium text-slate-400"></span>
+                        </div>
+
+                        <!-- 題目顯示區 -->
+                        <div class="text-center py-4 sm:py-6">
+                            <div class="flex items-center justify-center gap-3 mb-2">
+                                <h2 id="quizPromptText" class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight break-words">
+                                    accomplish
+                                </h2>
+                                <button id="quizSpeakBtn" onclick="speakCurrentWord()" title="聆聽發音" 
+                                    class="w-11 h-11 rounded-full bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/40 dark:hover:bg-indigo-900/70 text-indigo-600 dark:text-indigo-400 flex items-center justify-center transition flex-shrink-0">
+                                    <i class="fa-solid fa-volume-high text-lg"></i>
+                                </button>
+                            </div>
+                            <p id="quizSubPrompt" class="text-sm text-slate-500 dark:text-slate-400"></p>
+                        </div>
+
+                        <!-- 四選一選項容器 (英翻中 / 中翻英) -->
+                        <div id="multipleChoiceContainer" class="grid grid-cols-1 gap-3 mt-4">
+                        </div>
+
+                        <!-- 拼字練習輸入容器 -->
+                        <div id="spellingContainer" class="hidden mt-4 space-y-4">
+                            <div id="spellingHintDisplay" class="text-center font-mono text-2xl tracking-[0.25em] text-indigo-600 dark:text-indigo-400 font-bold py-2 bg-slate-50 dark:bg-slate-900/50 rounded-xl select-none">
+                                a _ _ _ _ _ _ _ _ h
+                            </div>
+
+                            <div class="relative">
+                                <input type="text" id="spellingInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                                    placeholder="請輸入完整英文單字..."
+                                    class="w-full text-center text-xl sm:text-2xl font-semibold py-4 px-4 rounded-2xl border-2 border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 focus:border-indigo-500 focus:outline-none transition">
+                            </div>
+
+                            <div id="spellingDiffResult" class="hidden p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 text-center space-y-2">
+                            </div>
+
+                            <div class="flex gap-3 pt-2">
+                                <button type="button" id="spellingHintBtn" onclick="revealSpellingLetter()" 
+                                    class="py-3 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/30 dark:hover:bg-amber-900/50 text-amber-700 dark:text-amber-300 font-medium text-sm transition flex items-center gap-2">
+                                    <i class="fa-regular fa-lightbulb"></i> 顯示提示
+                                </button>
+                                <button type="button" id="spellingSubmitBtn" onclick="checkSpellingAnswer()" 
+                                    class="flex-1 py-3 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-sm transition">
+                                    送出答案 (Enter)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 作答後回饋與下一題按鈕 -->
+                        <div id="quizFeedbackArea" class="hidden mt-6 pt-5 border-t border-slate-100 dark:border-slate-700 flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div id="quizFeedbackText" class="flex items-center gap-3 text-sm font-medium"></div>
+                            <button id="nextQuestionBtn" onclick="nextQuestion()" 
+                                class="w-full sm:w-auto py-3 px-6 bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white font-semibold rounded-xl transition flex items-center justify-center gap-2">
+                                <span>下一題</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 測驗結算畫面 (預設隱藏) -->
+                <div id="quizResultPanel" class="hidden max-w-2xl mx-auto animate-pop">
+                    <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200 dark:border-slate-700 text-center">
+                        <div class="w-20 h-20 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-3xl mx-auto mb-4">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-1">測驗完成！</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">
+                            已將 <span id="resStudentName" class="font-bold text-indigo-600 dark:text-indigo-400"></span> 的本次練習成果同步登錄至優華學習紀錄
+                        </p>
+
+                        <div class="grid grid-cols-3 gap-4 mb-8">
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-700/50">
+                                <div id="resAccuracy" class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">0%</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">正確率</div>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-700/50">
+                                <div id="resScore" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400">0 / 0</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">答對題數</div>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-700/50">
+                                <div id="resMaxCombo" class="text-2xl font-bold text-amber-500">0</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">最高連對</div>
+                            </div>
+                        </div>
+
+                        <!-- 錯題列表檢視 -->
+                        <div id="wrongWordsSection" class="hidden text-left mb-6">
+                            <h3 class="text-sm font-bold text-rose-600 dark:text-rose-400 mb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-circle-exclamation"></i> 本次答錯單字 (<span id="wrongCountText">0</span>)
+                            </h3>
+                            <div id="wrongWordsList" class="max-h-60 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-700 bg-rose-50/50 dark:bg-rose-900/10 rounded-2xl border border-rose-100 dark:border-rose-900/30 px-4">
+                            </div>
+                        </div>
+
+                        <!-- 結算操作按鈕 -->
+                        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                            <button id="retryWrongBtn" onclick="retryWrongWords()" 
+                                class="hidden py-3 px-6 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-rotate-right"></i> 一鍵重練錯題
+                            </button>
+                            <button onclick="switchTab('mistakes')" 
+                                class="py-3 px-6 bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 font-semibold rounded-xl transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-fire-flame-curved"></i> 前往錯題複習區
+                            </button>
+                            <button onclick="restartCurrentQuiz()" 
+                                class="py-3 px-6 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-play"></i> 再測驗一次
+                            </button>
+                            <button onclick="backToSetup()" 
+                                class="py-3 px-6 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-semibold rounded-xl transition">
+                                返回測驗大廳
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 分頁 1.5：錯題複習區 (專屬集中複習中心) ==================== -->
+            <section id="view-mistakes" class="hidden space-y-6 animate-pop">
+                <!-- 錯題區頂部總覽與統計 -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-rose-200/80 dark:border-rose-900/50 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2.5 py-0.5 text-xs font-bold rounded-md bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">
+                                <i class="fa-solid fa-fire-flame-curved"></i> 個人專屬錯題庫
+                            </span>
+                            <h2 class="text-xl font-bold text-slate-900 dark:text-white">
+                                <span id="mistakeOwnerName">同學</span> 的錯題與不熟單字中心
+                            </h2>
+                        </div>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">
+                            測驗答錯或手動標記「不熟」的單字會自動集中在此；在錯題特訓中連續答對 2 次即自動畢業移出！
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3 w-full md:w-auto">
+                        <div class="bg-rose-50 dark:bg-rose-900/20 px-4 py-2.5 rounded-xl text-center">
+                            <div id="mistakeTotalStat" class="text-lg font-bold text-rose-600 dark:text-rose-400">0</div>
+                            <div class="text-xs text-rose-700/80 dark:text-rose-300/80">待複習總數</div>
+                        </div>
+                        <div class="bg-amber-50 dark:bg-amber-900/20 px-4 py-2.5 rounded-xl text-center">
+                            <div id="mistakeHighFreqStat" class="text-lg font-bold text-amber-600 dark:text-amber-400">0</div>
+                            <div class="text-xs text-amber-700/80 dark:text-amber-300/80">高頻錯題 (≥2次)</div>
+                        </div>
+                        <div class="bg-emerald-50 dark:bg-emerald-900/20 px-4 py-2.5 rounded-xl text-center">
+                            <div id="mistakeGraduatedStat" class="text-lg font-bold text-emerald-600 dark:text-emerald-400">0</div>
+                            <div class="text-xs text-emerald-700/80 dark:text-emerald-300/80">累計已克服</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 針對錯題/不熟再練習：四大特訓啟動按鈕 -->
+                <div class="bg-gradient-to-r from-rose-50/80 via-white to-amber-50/60 dark:from-slate-800 dark:via-slate-800 dark:to-slate-800 rounded-2xl p-5 shadow-sm border border-rose-200/70 dark:border-slate-700">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <i class="fa-solid fa-bolt text-amber-500"></i> 針對目前篩選的錯題 / 不熟單字開始特訓：
+                        </h3>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">答對 2 次即自動精熟畢業</span>
+                    </div>
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <button onclick="startMistakeQuiz('en2zh')" class="p-3.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-blue-900/30 border border-slate-200 dark:border-slate-700 hover:border-blue-400 transition flex items-center gap-3 text-left shadow-sm group">
+                            <div class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition">
+                                <i class="fa-solid fa-language"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-sm text-slate-900 dark:text-white">錯題英翻中</div>
+                                <div class="text-[11px] text-slate-500">看英文選中文</div>
+                            </div>
+                        </button>
+
+                        <button onclick="startMistakeQuiz('zh2en')" class="p-3.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-purple-50 dark:hover:bg-purple-900/30 border border-slate-200 dark:border-slate-700 hover:border-purple-400 transition flex items-center gap-3 text-left shadow-sm group">
+                            <div class="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/50 text-purple-600 dark:text-purple-400 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition">
+                                <i class="fa-solid fa-earth-americas"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-sm text-slate-900 dark:text-white">錯題中翻英</div>
+                                <div class="text-[11px] text-slate-500">看中文選英文</div>
+                            </div>
+                        </button>
+
+                        <button onclick="startMistakeQuiz('spelling')" class="p-3.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 transition flex items-center gap-3 text-left shadow-sm group">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition">
+                                <i class="fa-solid fa-spell-check"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-sm text-slate-900 dark:text-white">錯題拼字練習</div>
+                                <div class="text-[11px] text-slate-500">聽寫拼出單字</div>
+                            </div>
+                        </button>
+
+                        <button onclick="startMistakeQuiz('mixed')" class="p-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white transition flex items-center gap-3 text-left shadow-sm group">
+                            <div class="w-10 h-10 rounded-xl bg-white/20 text-white flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition">
+                                <i class="fa-solid fa-shuffle"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-sm">錯題綜合特訓</div>
+                                <div class="text-[11px] text-rose-100">認字 + 拼字混合</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 錯題篩選與清單表格 -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-700 overflow-hidden">
+                    <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <select id="mistakeDeckFilter" onchange="renderMistakeCenter()" 
+                                class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-rose-500">
+                                <option value="all">全部單字庫的錯題</option>
+                            </select>
+
+                            <select id="mistakeSeverityFilter" onchange="renderMistakeCenter()" 
+                                class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-rose-500">
+                                <option value="all">全部錯題與不熟</option>
+                                <option value="high">高頻錯題 (錯 ≥ 2 次)</option>
+                                <option value="flagged">學習中 / 手動標記不熟</option>
+                            </select>
+                        </div>
+
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-xs"></i>
+                            <input type="text" id="mistakeSearchInput" oninput="renderMistakeCenter()" placeholder="搜尋錯題單字..." 
+                                class="w-full sm:w-52 pl-8 pr-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700/70 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 dark:bg-slate-700/50 border-b border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                                    <th class="py-3.5 px-4">英文單字</th>
+                                    <th class="py-3.5 px-4">詞性</th>
+                                    <th class="py-3.5 px-4">中文解釋</th>
+                                    <th class="py-3.5 px-4">所屬單字庫</th>
+                                    <th class="py-3.5 px-4">錯誤紀錄 / 狀態</th>
+                                    <th class="py-3.5 px-4 text-right">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="mistakeTableBody" class="divide-y divide-slate-100 dark:divide-slate-700 text-sm">
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="emptyMistakeState" class="hidden py-14 text-center px-4">
+                        <div class="w-14 h-14 rounded-full bg-emerald-50 dark:bg-emerald-900/30 text-emerald-500 flex items-center justify-center text-2xl mx-auto mb-3">
+                            <i class="fa-solid fa-champagne-glasses"></i>
+                        </div>
+                        <h4 class="font-bold text-slate-800 dark:text-white text-base mb-1">太棒了！目前沒有待複習的錯題</h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">您可以前往「互動測驗練習」挑戰新單元，或在「單字總覽」手動將不熟的單字加入複習。</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 分頁 2：單字總覽 ==================== -->
+            <section id="view-database" class="hidden space-y-6 animate-pop">
+                <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-700 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-700">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                                <span>單元單字總覽</span>
+                                <span id="dbDeckBadge" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300"></span>
+                            </h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">點擊單字可聽真人發音，亦可新增個人複習單字</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="exportCurrentDeckCSV()" class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-export"></i> 匯出 CSV
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 快速單筆新增表單 -->
+                    <form onsubmit="addSingleWord(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                        <input type="text" id="newWordEn" required placeholder="英文單字 (例: resilient)" 
+                            class="sm:col-span-4 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" id="newWordPos" placeholder="詞性/音標 (選填, 例: adj.)" 
+                            class="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" id="newWordZh" required placeholder="中文解釋 (例: 有彈性的；適應力強的)" 
+                            class="sm:col-span-4 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button type="submit" class="sm:col-span-2 py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-plus"></i> 新增
+                        </button>
+                    </form>
+
+                    <!-- 搜尋與狀態篩選 -->
+                    <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm"></i>
+                            <input type="text" id="dbSearchInput" oninput="renderWordTable()" placeholder="搜尋英文單字或中文解釋..." 
+                                class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-700/70 border-none text-sm focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <select id="dbStatusFilter" onchange="renderWordTable()" 
+                            class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-700/70 border-none text-sm font-medium focus:ring-2 focus:ring-indigo-500">
+                            <option value="all">顯示全部狀態</option>
+                            <option value="new">新單字</option>
+                            <option value="learning">不熟 / 錯題中</option>
+                            <option value="mastered">已精熟</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 單字表格 -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-700 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 dark:bg-slate-700/50 border-b border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">
+                                    <th class="py-3.5 px-4">英文單字</th>
+                                    <th class="py-3.5 px-4">詞性 / 音標</th>
+                                    <th class="py-3.5 px-4">中文解釋</th>
+                                    <th class="py-3.5 px-4">熟悉度</th>
+                                    <th class="py-3.5 px-4 text-right">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="wordTableBody" class="divide-y divide-slate-100 dark:divide-slate-700 text-sm">
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="emptyDbState" class="hidden py-12 text-center">
+                        <i class="fa-regular fa-folder-open text-4xl text-slate-300 dark:text-slate-600 mb-3"></i>
+                        <p class="text-slate-500 dark:text-slate-400 text-sm">目前沒有符合條件的單字，請新增或前往「上傳與匯入單字」匯入單字表。</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 分頁 3：上傳與匯入單字 ==================== -->
+            <section id="view-import" class="hidden space-y-6 animate-pop">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200/80 dark:border-slate-700 space-y-5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <h2 class="text-lg font-bold text-slate-900 dark:text-white">批次匯入單字表</h2>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">支援上傳 CSV / TXT 檔案，或直接貼上文字，系統會自動辨識分隔符號。</p>
+                            </div>
+                            <button onclick="loadSampleVocabulary()" 
+                                class="px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/30 dark:hover:bg-amber-900/50 text-amber-700 dark:text-amber-300 text-xs font-semibold transition flex items-center gap-1.5 self-start">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> 載入內建範例單字表
+                            </button>
+                        </div>
+
+                        <label class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-2xl cursor-pointer bg-slate-50/70 hover:bg-slate-100/70 dark:bg-slate-900/40 dark:hover:bg-slate-900/70 transition">
+                            <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                <i class="fa-solid fa-file-csv text-2xl text-indigo-500 mb-2"></i>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 font-medium">點擊選擇 CSV 或 TXT 檔案上傳</p>
+                                <p class="text-xs text-slate-400 mt-0.5">UTF-8 編碼純文字檔</p>
+                            </div>
+                            <input id="fileUploadInput" type="file" accept=".csv,.txt" class="hidden" onchange="handleFileUpload(event)" />
+                        </label>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">
+                                或直接貼上單字清單（每行一筆，支援逗號、Tab、破折號 <code class="bg-slate-100 dark:bg-slate-700 px-1 rounded">-</code> 或冒號 <code class="bg-slate-100 dark:bg-slate-700 px-1 rounded">:</code> 分隔）：
+                            </label>
+                            <textarea id="bulkPasteInput" rows="8" 
+                                placeholder="範例格式：&#10;abandon, v., 放棄；遺棄&#10;comprehensive - adj. - 全面的；詳盡的&#10;inevitable : 不可避免的&#10;perspective	n.	觀點；透視法"
+                                class="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">匯入目標：</span>
+                                <select id="importTargetMode" class="bg-slate-100 dark:bg-slate-700 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none">
+                                    <option value="current">加入目前單字本</option>
+                                    <option value="new">建立為全新單字本</option>
+                                </select>
+                                <input type="text" id="importNewDeckName" placeholder="新單字本名稱..." class="hidden bg-slate-100 dark:bg-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <button onclick="processBulkImport()" 
+                                class="py-3 px-6 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-file-import"></i> 解析並匯入單字庫
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200/80 dark:border-slate-700 space-y-4 h-fit">
+                        <h3 class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <i class="fa-solid fa-circle-info text-indigo-500"></i> 支援格式說明
+                        </h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                            系統內建智慧解析器，您可以直接從 Excel 複製貼上，或使用筆記本建立清單：
+                        </p>
+                        <div class="space-y-2.5 text-xs">
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60">
+                                <div class="font-semibold text-slate-700 dark:text-slate-200 mb-1">1. 兩欄式（英文 + 中文）</div>
+                                <code class="text-indigo-600 dark:text-indigo-400">elaborate - 詳盡說明；精緻的</code>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60">
+                                <div class="font-semibold text-slate-700 dark:text-slate-200 mb-1">2. 三欄式（英文 + 詞性/音標 + 中文）</div>
+                                <code class="text-indigo-600 dark:text-indigo-400">fluctuate, v., 波動；起伏</code>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60">
+                                <div class="font-semibold text-slate-700 dark:text-slate-200 mb-1">3. 自動去除重複單字</div>
+                                <span class="text-slate-500 dark:text-slate-400">若單字本內已存在相同英文單字，系統會自動更新中文解釋並保留學習進度。</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 分頁 4：管理者後台介面 (僅老師身分可用) ==================== -->
+            <section id="view-admin" class="hidden space-y-6 animate-pop">
+                <!-- 管理者頂部切換子分頁 -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm border border-amber-200/80 dark:border-amber-800/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-user-shield"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900 dark:text-white">優華老師管理後台</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">管理單字庫分類、跨單元調度單字，並追蹤學生每日練習成果</p>
+                        </div>
+                    </div>
+
+                    <div class="flex bg-slate-100 dark:bg-slate-900 p-1 rounded-xl self-start sm:self-auto">
+                        <button type="button" id="adminSubTab-decks" onclick="switchAdminSubTab('decks')"
+                            class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-folder-tree"></i> 單字庫與單字調度
+                        </button>
+                        <button type="button" id="adminSubTab-progress" onclick="switchAdminSubTab('progress')"
+                            class="px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-chart-line"></i> 學生練單字成果
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 子分頁 A：單字庫名稱修改與單字移動/刪減 -->
+                <div id="adminPanel-decks" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- 左側欄 (4 cols)：所有單字庫清單、改名、新增、刪除 -->
+                    <div class="lg:col-span-4 bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-700 space-y-4 h-fit">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-layer-group text-indigo-500"></i> 所有單字庫 (<span id="adminDeckCount">0</span>)
+                            </h3>
+                            <button onclick="openNewDeckModal()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition flex items-center gap-1">
+                                <i class="fa-solid fa-plus"></i> 新增單字庫
+                            </button>
+                        </div>
+
+                        <div id="adminDeckList" class="space-y-2.5">
+                            <!-- 動態渲染單字庫卡片 -->
+                        </div>
+                    </div>
+
+                    <!-- 右側欄 (8 cols)：選定單字庫的改名列 + 批次移動/刪減單字 -->
+                    <div class="lg:col-span-8 bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-700 space-y-4">
+                        <!-- 修改目前管理單字庫名稱 -->
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex-1">
+                                <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">修改目前選取的單字庫名稱</label>
+                                <div class="flex gap-2">
+                                    <input type="text" id="adminRenameDeckInput" 
+                                        class="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-sm font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <button onclick="saveAdminDeckRename()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition whitespace-nowrap">
+                                        儲存名稱
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 批次移動與刪減工具列 -->
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                            <div class="flex items-center gap-2">
+                                <label class="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer select-none bg-slate-100 dark:bg-slate-700 px-3 py-2 rounded-xl">
+                                    <input type="checkbox" id="adminSelectAllCheckbox" onchange="toggleAdminSelectAll(this.checked)" class="w-4 h-4 text-indigo-600 rounded">
+                                    <span>全選 (<span id="adminSelectedCount">0</span>)</span>
+                                </label>
+
+                                <div class="relative">
+                                    <input type="text" id="adminWordSearch" oninput="renderAdminWordManager()" placeholder="篩選單字..." 
+                                        class="pl-3 pr-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700/70 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 w-36 sm:w-44">
+                                </div>
+                            </div>
+
+                            <!-- 移動至其他單字庫 & 批次刪除控制項 -->
+                            <div class="flex flex-wrap items-center gap-2">
+                                <select id="adminMoveTargetSelect" class="px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-semibold focus:outline-none">
+                                    <option value="">選擇目標單字庫...</option>
+                                </select>
+                                <button onclick="moveSelectedWords()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-arrow-right-arrow-left"></i> 移動至此單字庫
+                                </button>
+                                <button onclick="deleteSelectedAdminWords()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/30 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 text-xs font-semibold transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-trash-can"></i> 批次刪減
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 管理者單字編輯與勾選表格 -->
+                        <div class="overflow-x-auto border border-slate-100 dark:border-slate-700 rounded-xl">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 dark:bg-slate-700/50 border-b border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                                        <th class="py-3 px-3 w-10 text-center">選取</th>
+                                        <th class="py-3 px-3">英文單字</th>
+                                        <th class="py-3 px-3">詞性</th>
+                                        <th class="py-3 px-3">中文解釋</th>
+                                        <th class="py-3 px-3 text-right">單筆操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminWordTableBody" class="divide-y divide-slate-100 dark:divide-slate-700 text-sm">
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="adminEmptyWordsMsg" class="hidden py-10 text-center text-xs text-slate-400">
+                            此單字庫目前沒有單字，可從其他單字庫移動過來，或前往「上傳與匯入單字」新增。
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 子分頁 B：學生練單字成果報表 -->
+                <div id="adminPanel-progress" class="hidden space-y-6">
+                    <!-- 成果 KPI 總覽卡片 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-700 flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">累計練習次數</div>
+                                <div id="kpiTotalSessions" class="text-2xl font-bold text-slate-900 dark:text-white mt-0.5">0 次</div>
+                            </div>
+                        </div>
+                        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-700 flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-spell-check"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">學生累計練習單字總數</div>
+                                <div id="kpiTotalWordsPracticed" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">0 字</div>
+                            </div>
+                        </div>
+                        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-700 flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-bullseye"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">全體平均正確率</div>
+                                <div id="kpiAvgAccuracy" class="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-0.5">0%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 篩選與匯出工具列 -->
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-700 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <div class="relative">
+                                    <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-xs"></i>
+                                    <input type="text" id="progressStudentFilter" oninput="renderStudentProgressTable()" placeholder="搜尋學生英文名..." 
+                                        class="pl-8 pr-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                </div>
+                                <input type="date" id="progressDateFilter" onchange="renderStudentProgressTable()" 
+                                    class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <button onclick="resetProgressFilters()" class="px-3 py-2 rounded-xl text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700">
+                                    顯示全部
+                                </button>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <button onclick="exportProgressCSV()" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-xs font-semibold transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-file-excel"></i> 匯出學習紀錄 CSV
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 學生練單字成果表格 -->
+                        <div class="overflow-x-auto border border-slate-100 dark:border-slate-700 rounded-xl">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 dark:bg-slate-700/50 border-b border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                                        <th class="py-3.5 px-4">練習日期與時間</th>
+                                        <th class="py-3.5 px-4">學生英文名</th>
+                                        <th class="py-3.5 px-4">練習單字庫</th>
+                                        <th class="py-3.5 px-4">測驗模式</th>
+                                        <th class="py-3.5 px-4">練習單字數</th>
+                                        <th class="py-3.5 px-4">答對題數 / 正確率</th>
+                                        <th class="py-3.5 px-4">本次錯題數</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentProgressTableBody" class="divide-y divide-slate-100 dark:divide-slate-700 text-sm">
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="emptyProgressState" class="hidden py-10 text-center text-xs text-slate-400">
+                            目前尚無符合篩選條件的學生練習紀錄。
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- 頁尾 -->
+        <footer class="border-t border-slate-200/70 dark:border-slate-800 py-4 text-center text-xs text-slate-400">
+            優華單字練習系統 • 優華線上英文設計 (LINE: @hni0422f)
+        </footer>
+    </div>
+
+    <!-- ==================== 新增單字本 Modal ==================== -->
+    <div id="newDeckModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 dark:border-slate-700 animate-pop">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">建立新單字庫</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">依照主題、年級或考試建立獨立的單字分類單元。</p>
+            <input type="text" id="modalDeckNameInput" placeholder="例如：高二段考必背、多益高頻商務字彙..." 
+                class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <div class="flex justify-end gap-2">
+                <button onclick="closeNewDeckModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">取消</button>
+                <button onclick="confirmCreateDeck()" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">建立</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 管理者編輯單字 Modal ==================== -->
+    <div id="editWordModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 dark:border-slate-700 animate-pop space-y-4">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">編輯單字內容</h3>
+            <input type="hidden" id="editWordIdInput">
+            <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">英文單字</label>
+                <input type="text" id="editWordEnInput" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">詞性 / 音標</label>
+                <input type="text" id="editWordPosInput" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">中文解釋</label>
+                <input type="text" id="editWordZhInput" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm">
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeEditWordModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">取消</button>
+                <button onclick="saveEditedWord()" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">儲存修改</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript 核心邏輯 -->
+    <script>
+        // ==================== 1. 狀態與資料庫結構 ====================
+        const STORAGE_KEY = 'youhua_vocab_system_v2';
+        const SESSION_KEY = 'youhua_vocab_session_v2';
+        const SYSTEM_PASSWORD = '4433221';
+
+        // 預設內建單字範例
+        const DEFAULT_SAMPLE_WORDS = [
+            { id: 'w1', en: 'accomplish', pos: 'v.', zh: '完成；達成（任務、目標）', status: 'new', correctCount: 0, wrongCount: 0 },
+            { id: 'w2', en: 'comprehensive', pos: 'adj.', zh: '全面的；綜合的；詳盡的', status: 'new', correctCount: 0, wrongCount: 0 },
+            { id: 'w3', en: 'inevitable', pos: 'adj.', zh: '不可避免的；必然發生的', status: 'new', correctCount: 0, wrongCount: 0 },
+            { id: 'w4', en: 'perspective', pos: 'n.', zh: '觀點；看法；透視法', status: 'new', correctCount: 0, wrongCount: 0 },
+            { id: 'w5', en: 'substantial', pos: 'adj.', zh: '大量的；實質的；可觀的', status: 'new', correctCount: 0, wrongCount: 0 },
+            { id: 'w6', en: 'deteriorate', pos: 'v.', zh: '惡化；變壞；退化', status: 'new', correctCount: 0, wrongCount: 0 },
+            { id: 'w7', en: 'ambiguous', pos: 'adj.', zh: '模稜兩可的；含糊不清的', status: 'new', correctCount: 0, wrongCount: 0 },
+            { id: 'w8', en: 'fluctuate', pos: 'v.', zh: '波動；起伏；不穩定', status: 'new', correctCount: 0, wrongCount: 0 },
+            { id: 'w9', en: 'resilient', pos: 'adj.', zh: '有彈性的；適應力強的；能迅速恢復的', status: 'new', correctCount: 0, wrongCount: 0 },
+            { id: 'w10', en: 'compromise', pos: 'n./v.', zh: '妥協；折衷；危害', status: 'new', correctCount: 0, wrongCount: 0 },
+            { id: 'w11', en: 'phenomenon', pos: 'n.', zh: '現象；奇蹟；傑出人才', status: 'new', correctCount: 0, wrongCount: 0 },
+            { id: 'w12', en: 'reluctant', pos: 'adj.', zh: '勉強的；不情願的', status: 'new', correctCount: 0, wrongCount: 0 }
+        ];
+
+        const TOEIC_SAMPLE_WORDS = [
+            { id: 't1', en: 'itinerary', pos: 'n.', zh: '行程表；旅行路線', status: 'new', correctCount: 0, wrongCount: 0 },
+            { id: 't2', en: 'reimburse', pos: 'v.', zh: '報銷；償還費用', status: 'new', correctCount: 0, wrongCount: 0 },
+            { id: 't3', en: 'merchandise', pos: 'n.', zh: '商品；貨物', status: 'new', correctCount: 0, wrongCount: 0 },
+            { id: 't4', en: 'mandatory', pos: 'adj.', zh: '強制的；義務的', status: 'new', correctCount: 0, wrongCount: 0 },
+            { id: 't5', en: 'unanimous', pos: 'adj.', zh: '全體一致的', status: 'new', correctCount: 0, wrongCount: 0 }
+        ];
+
+        // 預設學生練習成果範例紀錄 (讓老師登入時能立即預覽報表效果)
+        function getInitialPracticeLogs() {
+            const today = getTodayDateStr();
+            return [
+                {
+                    id: 'log_init_1',
+                    date: today,
+                    time: '09:30',
+                    studentName: 'Alice',
+                    deckName: '高中英文核心單字',
+                    mode: 'en2zh',
+                    wordCount: 12,
+                    correctCount: 11,
+                    accuracy: 92
+                },
+                {
+                    id: 'log_init_2',
+                    date: today,
+                    time: '09:45',
+                    studentName: 'Kevin',
+                    deckName: '高中英文核心單字',
+                    mode: 'spelling',
+                    wordCount: 10,
+                    correctCount: 8,
+                    accuracy: 80
+                },
+                {
+                    id: 'log_init_3',
+                    date: today,
+                    time: '09:55',
+                    studentName: 'Chloe',
+                    deckName: '多益商務高頻單字',
+                    mode: 'zh2en',
+                    wordCount: 5,
+                    correctCount: 5,
+                    accuracy: 100
+                }
+            ];
+        }
+
+        let appData = {
+            currentDeckId: 'deck_default',
+            darkMode: false,
+            decks: [
+                {
+                    id: 'deck_default',
+                    name: '高中英文核心單字',
+                    words: JSON.parse(JSON.stringify(DEFAULT_SAMPLE_WORDS))
+                },
+                {
+                    id: 'deck_toeic',
+                    name: '多益商務高頻單字',
+                    words: JSON.parse(JSON.stringify(TOEIC_SAMPLE_WORDS))
+                }
+            ],
+            studentRecords: {}, // 依學生英文名獨立儲存錯題與熟練度: { [studentName]: { [wordId]: { status, wrongCount, streak, lastMissedDate, graduatedCount } } }
+            practiceLogs: getInitialPracticeLogs()
+        };
+
+        // 登入狀態
+        let currentUser = null; // { role: 'student' | 'admin', name: string }
+        let selectedLoginRole = 'student';
+
+        // 管理者介面目前選取的單字庫與勾選單字 ID
+        let adminSelectedDeckId = 'deck_default';
+        let adminCheckedWordIds = new Set();
+
+        // 測驗執行期狀態
+        let quizState = {
+            active: false,
+            mode: 'en2zh',
+            isMistakeSession: false,
+            questions: [],
+            currentIndex: 0,
+            score: 0,
+            combo: 0,
+            maxCombo: 0,
+            wrongWords: [],
+            answered: false,
+            spellingHintIndices: []
+        };
+        let currentQuizMode = 'en2zh';
+        let lastCustomWordList = null;
+
+        // ==================== 2. 初始化與本機儲存 ====================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadDataFromStorage();
+            applyTheme();
+            checkExistingSession();
+            setupEventListeners();
+        });
+
+        function loadDataFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.decks) && parsed.decks.length > 0) {
+                        appData = parsed;
+                        if (!Array.isArray(appData.practiceLogs)) {
+                            appData.practiceLogs = [];
+                        }
+                        if (!appData.studentRecords || typeof appData.studentRecords !== 'object') {
+                            appData.studentRecords = {};
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error('讀取本機資料庫失敗:', e);
+            }
+        }
+
+        // 取得目前登入使用者的個人單字學習紀錄物件
+        function getUserRecordMap() {
+            const key = currentUser && currentUser.name ? currentUser.name : 'Guest';
+            if (!appData.studentRecords[key]) {
+                appData.studentRecords[key] = {};
+            }
+            return appData.studentRecords[key];
+        }
+
+        function getWordUserMeta(wordId) {
+            const map = getUserRecordMap();
+            if (!map[wordId]) {
+                map[wordId] = {
+                    status: 'new', // 'new' | 'learning' | 'mastered'
+                    wrongCount: 0,
+                    streak: 0,
+                    lastMissedDate: '',
+                    graduatedCount: 0
+                };
+            }
+            return map[wordId];
+        }
+
+        // 取得目前登入學生在所有單字庫中的「錯題與不熟單字」清單
+        function getAllUserMistakeItems() {
+            const map = getUserRecordMap();
+            const results = [];
+            appData.decks.forEach(deck => {
+                deck.words.forEach(word => {
+                    const meta = map[word.id];
+                    if (meta && (meta.status === 'learning' || meta.wrongCount > 0 && meta.status !== 'mastered')) {
+                        results.push({
+                            word,
+                            deckId: deck.id,
+                            deckName: deck.name,
+                            meta
+                        });
+                    }
+                });
+            });
+            // 依錯誤次數由高到低排序
+            results.sort((a, b) => (b.meta.wrongCount || 0) - (a.meta.wrongCount || 0));
+            return results;
+        }
+                }
+            } catch (e) {
+                console.error('讀取本機資料庫失敗:', e);
+            }
+        }
+
+        function saveDataToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (e) {
+                showToast('儲存空間已滿，無法寫入本機資料', 'error');
+            }
+        }
+
+        function getCurrentDeck() {
+            return appData.decks.find(d => d.id === appData.currentDeckId) || appData.decks[0];
+        }
+
+        // ==================== 3. 登入與權限驗證系統 ====================
+        function setLoginRole(role) {
+            selectedLoginRole = role;
+            const studentBtn = document.getElementById('loginRoleStudentBtn');
+            const adminBtn = document.getElementById('loginRoleAdminBtn');
+            const studentGroup = document.getElementById('studentAccountGroup');
+            const adminBanner = document.getElementById('adminAccountBanner');
+            const errBox = document.getElementById('loginErrorMsg');
+
+            errBox.classList.add('hidden');
+
+            if (role === 'student') {
+                studentBtn.className = 'py-3.5 text-sm font-bold border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 bg-white dark:bg-slate-800 transition flex items-center justify-center gap-2';
+                adminBtn.className = 'py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition flex items-center justify-center gap-2';
+                studentGroup.classList.remove('hidden');
+                adminBanner.classList.add('hidden');
+                document.getElementById('loginAccountInput').focus();
+            } else {
+                adminBtn.className = 'py-3.5 text-sm font-bold border-b-2 border-amber-500 text-amber-600 dark:text-amber-400 bg-white dark:bg-slate-800 transition flex items-center justify-center gap-2';
+                studentBtn.className = 'py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition flex items-center justify-center gap-2';
+                studentGroup.classList.add('hidden');
+                adminBanner.classList.remove('hidden');
+                document.getElementById('loginPasswordInput').focus();
+            }
+        }
+
+        function togglePasswordVisibility() {
+            const pwdInput = document.getElementById('loginPasswordInput');
+            const eyeIcon = document.getElementById('pwdEyeIcon');
+            if (pwdInput.type === 'password') {
+                pwdInput.type = 'text';
+                eyeIcon.className = 'fa-regular fa-eye-slash';
+            } else {
+                pwdInput.type = 'password';
+                eyeIcon.className = 'fa-regular fa-eye';
+            }
+        }
+
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            const pwd = document.getElementById('loginPasswordInput').value.trim();
+            const errBox = document.getElementById('loginErrorMsg');
+            const errText = document.getElementById('loginErrorText');
+
+            if (pwd !== SYSTEM_PASSWORD) {
+                errText.textContent = '通行密碼不正確，請重新輸入（忘記密碼請洽優華老師）';
+                errBox.classList.remove('hidden');
+                errBox.classList.add('animate-shake');
+                setTimeout(() => errBox.classList.remove('animate-shake'), 400);
+                return;
+            }
+
+            if (selectedLoginRole === 'student') {
+                const rawName = document.getElementById('loginAccountInput').value.trim();
+                if (!rawName) {
+                    errText.textContent = '請輸入您的英文名字作為練習帳號';
+                    errBox.classList.remove('hidden');
+                    return;
+                }
+                if (!/[a-zA-Z]/.test(rawName)) {
+                    errText.textContent = '帳號請輸入您的英文名字（例如：Alice、Kevin）';
+                    errBox.classList.remove('hidden');
+                    return;
+                }
+                // 首字大寫格式化
+                const formattedName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+                currentUser = { role: 'student', name: formattedName };
+            } else {
+                currentUser = { role: 'admin', name: '優華老師 (管理者)' };
+            }
+
+            sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+            errBox.classList.add('hidden');
+            document.getElementById('loginPasswordInput').value = '';
+            enterMainApp();
+        }
+
+        function checkExistingSession() {
+            try {
+                const saved = sessionStorage.getItem(SESSION_KEY);
+                if (saved) {
+                    currentUser = JSON.parse(saved);
+                    if (currentUser && currentUser.name) {
+                        enterMainApp();
+                        return;
+                    }
+                }
+            } catch (e) {}
+            showLoginScreen();
+        }
+
+        function showLoginScreen() {
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('mainAppShell').classList.add('hidden');
+        }
+
+        function enterMainApp() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainAppShell').classList.remove('hidden');
+
+            // 更新頂部使用者徽章
+            const badgeName = document.getElementById('userBadgeName');
+            const badgeIcon = document.getElementById('userBadgeIcon');
+            const adminTab = document.getElementById('tab-admin');
+
+            badgeName.textContent = currentUser.name;
+            document.getElementById('welcomeUserName').textContent = currentUser.name;
+
+            if (currentUser.role === 'admin') {
+                badgeIcon.className = 'fa-solid fa-user-shield text-amber-500';
+                adminTab.classList.remove('hidden');
+                adminSelectedDeckId = appData.currentDeckId;
+                showToast('歡迎回來，優華老師！已開啟管理者後台權限');
+            } else {
+                badgeIcon.className = 'fa-solid fa-user-graduate text-indigo-500';
+                adminTab.classList.add('hidden');
+                showToast(`歡迎，${currentUser.name}！開始今天的單字練習吧`);
+            }
+
+            renderDeckSelector();
+            updateAllViews();
+            switchTab('practice');
+        }
+
+        function logoutUser() {
+            quizState.active = false;
+            currentUser = null;
+            sessionStorage.removeItem(SESSION_KEY);
+            showLoginScreen();
+            showToast('已安全登出系統', 'info');
+        }
+
+        // ==================== 4. 介面與主題切換 ====================
+        function toggleDarkMode() {
+            appData.darkMode = !appData.darkMode;
+            applyTheme();
+            saveDataToStorage();
+        }
+
+        function applyTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            const loginIcon = document.getElementById('loginThemeIcon');
+            if (appData.darkMode) {
+                html.classList.add('dark');
+                if (icon) icon.className = 'fa-solid fa-sun text-amber-400';
+                if (loginIcon) loginIcon.className = 'fa-solid fa-sun text-amber-300 text-sm';
+            } else {
+                html.classList.remove('dark');
+                if (icon) icon.className = 'fa-solid fa-moon';
+                if (loginIcon) loginIcon.className = 'fa-solid fa-moon text-sm';
+            }
+        }
+
+        function switchTab(tabName) {
+            if (tabName === 'admin' && (!currentUser || currentUser.role !== 'admin')) {
+                showToast('僅限優華老師管理者帳號進入後台', 'error');
+                return;
+            }
+
+            if (quizState.active && tabName !== 'practice') {
+                quizState.active = false;
+                backToSetup();
+            }
+
+            ['practice', 'mistakes', 'database', 'import', 'admin'].forEach(t => {
+                const view = document.getElementById(`view-${t}`);
+                const btn = document.getElementById(`tab-${t}`);
+                if (!view || !btn) return;
+                if (t === tabName) {
+                    view.classList.remove('hidden');
+                    const activeColor = t === 'mistakes' ? 'border-rose-600 text-rose-600 dark:text-rose-400' : 'border-indigo-600 text-indigo-600 dark:text-indigo-400';
+                    btn.classList.add(...activeColor.split(' '), 'font-semibold');
+                    btn.classList.remove('border-transparent', 'text-slate-500', 'dark:text-slate-400', 'font-medium');
+                } else {
+                    view.classList.add('hidden');
+                    btn.classList.remove('border-indigo-600', 'text-indigo-600', 'dark:text-indigo-400', 'border-rose-600', 'text-rose-600', 'dark:text-rose-400', 'font-semibold');
+                    btn.classList.add('border-transparent', 'text-slate-500', 'dark:text-slate-400', 'font-medium');
+                }
+            });
+
+            updateAllViews();
+            if (tabName === 'mistakes') {
+                renderMistakeCenter();
+            }
+            if (tabName === 'admin') {
+                renderAdminDashboard();
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-slate-900 dark:bg-indigo-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-amber-600 text-white'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info'
+            };
+            toast.className = `${colors[type]} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 animate-pop pointer-events-auto`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type]}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ==================== 5. 單字本管理 ====================
+        function renderDeckSelector() {
+            const selector = document.getElementById('deckSelector');
+            selector.innerHTML = appData.decks.map(deck => 
+                `<option value="${deck.id}" ${deck.id === appData.currentDeckId ? 'selected' : ''}>${escapeHtml(deck.name)} (${deck.words.length})</option>`
+            ).join('');
+        }
+
+        function switchDeck(deckId) {
+            appData.currentDeckId = deckId;
+            saveDataToStorage();
+            if (quizState.active) {
+                quitQuiz();
+            }
+            updateAllViews();
+        }
+
+        function openNewDeckModal() {
+            document.getElementById('modalDeckNameInput').value = '';
+            document.getElementById('newDeckModal').classList.remove('hidden');
+            document.getElementById('modalDeckNameInput').focus();
+        }
+
+        function closeNewDeckModal() {
+            document.getElementById('newDeckModal').classList.add('hidden');
+        }
+
+        function confirmCreateDeck() {
+            const name = document.getElementById('modalDeckNameInput').value.trim();
+            if (!name) {
+                showToast('請輸入單字庫名稱', 'error');
+                return;
+            }
+            const newDeck = {
+                id: 'deck_' + Date.now(),
+                name: name,
+                words: []
+            };
+            appData.decks.push(newDeck);
+            appData.currentDeckId = newDeck.id;
+            adminSelectedDeckId = newDeck.id;
+            saveDataToStorage();
+            renderDeckSelector();
+            updateAllViews();
+            if (currentUser && currentUser.role === 'admin') {
+                renderAdminDashboard();
+            }
+            closeNewDeckModal();
+            showToast(`已建立單字庫「${name}」`);
+        }
+
+        function updateAllViews() {
+            const deck = getCurrentDeck();
+            const userMap = getUserRecordMap();
+            const allMistakes = getAllUserMistakeItems();
+
+            document.getElementById('navWordCount').textContent = deck.words.length;
+            document.getElementById('navMistakeCount').textContent = allMistakes.length;
+            document.getElementById('currentDeckTitle').textContent = deck.name;
+            document.getElementById('dbDeckBadge').textContent = `${deck.name} · 共 ${deck.words.length} 字`;
+
+            const total = deck.words.length;
+            let mastered = 0;
+            let learningOrMistake = 0;
+            deck.words.forEach(w => {
+                const meta = userMap[w.id];
+                if (meta && meta.status === 'mastered') {
+                    mastered++;
+                } else if (meta && (meta.status === 'learning' || meta.wrongCount > 0)) {
+                    learningOrMistake++;
+                }
+            });
+
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statLearning').textContent = learningOrMistake;
+            document.getElementById('statMastered').textContent = mastered;
+
+            renderDeckSelector();
+            renderWordTable();
+            if (!document.getElementById('view-mistakes').classList.contains('hidden')) {
+                renderMistakeCenter();
+            }
+        }
+
+        function renderAdminDashboard() {
+            if (!appData.decks.some(d => d.id === adminSelectedDeckId)) {
+                adminSelectedDeckId = appData.decks[0].id;
+            }
+            adminCheckedWordIds.clear();
+            document.getElementById('adminSelectAllCheckbox').checked = false;
+
+            // 1. 渲染左側單字庫清單
+            document.getElementById('adminDeckCount').textContent = appData.decks.length;
+            const deckListEl = document.getElementById('adminDeckList');
+            deckListEl.innerHTML = appData.decks.map(deck => {
+                const isSelected = deck.id === adminSelectedDeckId;
+                return `
+                    <div onclick="selectAdminDeck('${deck.id}')" 
+                        class="p-3.5 rounded-xl border cursor-pointer transition flex items-center justify-between gap-2 ${isSelected 
+                            ? 'bg-indigo-50/80 dark:bg-indigo-900/30 border-indigo-400 dark:border-indigo-500' 
+                            : 'bg-slate-50/60 dark:bg-slate-900/40 border-slate-200/70 dark:border-slate-700 hover:border-slate-300'}">
+                        <div class="min-w-0">
+                            <div class="font-bold text-sm text-slate-900 dark:text-white truncate">${escapeHtml(deck.name)}</div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">共 ${deck.words.length} 個單字</div>
+                        </div>
+                        ${appData.decks.length > 1 ? `
+                            <button type="button" onclick="event.stopPropagation(); deleteDeckByAdmin('${deck.id}', this)" title="刪除整個單字庫"
+                                class="p-2 text-slate-400 hover:text-rose-600 rounded-lg transition text-xs">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            // 2. 更新右側改名輸入框與「移動目標單字庫」下拉選單
+            const activeAdminDeck = appData.decks.find(d => d.id === adminSelectedDeckId);
+            document.getElementById('adminRenameDeckInput').value = activeAdminDeck ? activeAdminDeck.name : '';
+
+            const moveSelect = document.getElementById('adminMoveTargetSelect');
+            const otherDecks = appData.decks.filter(d => d.id !== adminSelectedDeckId);
+            if (otherDecks.length === 0) {
+                moveSelect.innerHTML = '<option value="">(請先新增其他單字庫)</option>';
+            } else {
+                moveSelect.innerHTML = '<option value="">選擇目標單字庫...</option>' + 
+                    otherDecks.map(d => `<option value="${d.id}">移至：${escapeHtml(d.name)}</option>`).join('');
+            }
+
+            renderAdminWordManager();
+            renderStudentProgressTable();
+        }
+
+        function selectAdminDeck(deckId) {
+            adminSelectedDeckId = deckId;
+            renderAdminDashboard();
+        }
+
+        function saveAdminDeckRename() {
+            const newName = document.getElementById('adminRenameDeckInput').value.trim();
+            if (!newName) {
+                showToast('單字庫名稱不可為空白', 'error');
+                return;
+            }
+            const deck = appData.decks.find(d => d.id === adminSelectedDeckId);
+            if (deck) {
+                deck.name = newName;
+                saveDataToStorage();
+                renderAdminDashboard();
+                updateAllViews();
+                showToast(`單字庫名稱已更新為「${newName}」`);
+            }
+        }
+
+        function deleteDeckByAdmin(deckId, btnEl) {
+            if (appData.decks.length <= 1) {
+                showToast('至少需保留一個單字庫！', 'error');
+                return;
+            }
+            if (!btnEl.dataset.confirming) {
+                btnEl.dataset.confirming = 'true';
+                btnEl.innerHTML = '<span class="text-rose-600 font-bold text-[11px]">確認刪除?</span>';
+                setTimeout(() => {
+                    if (btnEl) {
+                        delete btnEl.dataset.confirming;
+                        btnEl.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
+                    }
+                }, 3000);
+                return;
+            }
+
+            const target = appData.decks.find(d => d.id === deckId);
+            appData.decks = appData.decks.filter(d => d.id !== deckId);
+            if (appData.currentDeckId === deckId) {
+                appData.currentDeckId = appData.decks[0].id;
+            }
+            if (adminSelectedDeckId === deckId) {
+                adminSelectedDeckId = appData.decks[0].id;
+            }
+            saveDataToStorage();
+            renderAdminDashboard();
+            updateAllViews();
+            showToast(`已刪除單字庫「${target ? target.name : ''}」`, 'info');
+        }
+
+        function renderAdminWordManager() {
+            const deck = appData.decks.find(d => d.id === adminSelectedDeckId);
+            const tbody = document.getElementById('adminWordTableBody');
+            const emptyMsg = document.getElementById('adminEmptyWordsMsg');
+            const keyword = document.getElementById('adminWordSearch').value.trim().toLowerCase();
+
+            if (!deck) return;
+
+            const filtered = deck.words.filter(w => 
+                !keyword || w.en.toLowerCase().includes(keyword) || w.zh.toLowerCase().includes(keyword)
+            );
+
+            document.getElementById('adminSelectedCount').textContent = adminCheckedWordIds.size;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyMsg.classList.remove('hidden');
+                return;
+            }
+
+            emptyMsg.classList.add('hidden');
+            tbody.innerHTML = filtered.map(w => {
+                const checked = adminCheckedWordIds.has(w.id) ? 'checked' : '';
+                return `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition">
+                        <td class="py-2.5 px-3 text-center">
+                            <input type="checkbox" ${checked} onchange="toggleAdminWordCheck('${w.id}', this.checked)" class="w-4 h-4 text-indigo-600 rounded cursor-pointer">
+                        </td>
+                        <td class="py-2.5 px-3 font-semibold text-slate-900 dark:text-white">${escapeHtml(w.en)}</td>
+                        <td class="py-2.5 px-3 text-xs font-mono text-slate-500">${escapeHtml(w.pos || '-')}</td>
+                        <td class="py-2.5 px-3 text-slate-700 dark:text-slate-200">${escapeHtml(w.zh)}</td>
+                        <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                            <button onclick="openEditWordModal('${w.id}')" title="編輯單字" class="p-1.5 text-slate-400 hover:text-indigo-600 transition">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <button onclick="deleteSingleAdminWord('${w.id}')" title="刪除此單字" class="p-1.5 text-slate-400 hover:text-rose-600 transition">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function toggleAdminWordCheck(wordId, isChecked) {
+            if (isChecked) {
+                adminCheckedWordIds.add(wordId);
+            } else {
+                adminCheckedWordIds.delete(wordId);
+            }
+            document.getElementById('adminSelectedCount').textContent = adminCheckedWordIds.size;
+        }
+
+        function toggleAdminSelectAll(isChecked) {
+            const deck = appData.decks.find(d => d.id === adminSelectedDeckId);
+            if (!deck) return;
+            const keyword = document.getElementById('adminWordSearch').value.trim().toLowerCase();
+            const visibleWords = deck.words.filter(w => 
+                !keyword || w.en.toLowerCase().includes(keyword) || w.zh.toLowerCase().includes(keyword)
+            );
+
+            if (isChecked) {
+                visibleWords.forEach(w => adminCheckedWordIds.add(w.id));
+            } else {
+                visibleWords.forEach(w => adminCheckedWordIds.delete(w.id));
+            }
+            renderAdminWordManager();
+        }
+
+        function moveSelectedWords() {
+            if (adminCheckedWordIds.size === 0) {
+                showToast('請先勾選要移動的單字', 'error');
+                return;
+            }
+            const targetDeckId = document.getElementById('adminMoveTargetSelect').value;
+            if (!targetDeckId) {
+                showToast('請選擇要移動過去的目標單字庫', 'error');
+                return;
+            }
+
+            const sourceDeck = appData.decks.find(d => d.id === adminSelectedDeckId);
+            const targetDeck = appData.decks.find(d => d.id === targetDeckId);
+            if (!sourceDeck || !targetDeck) return;
+
+            const wordsToMove = sourceDeck.words.filter(w => adminCheckedWordIds.has(w.id));
+            // 從來源單字庫移除
+            sourceDeck.words = sourceDeck.words.filter(w => !adminCheckedWordIds.has(w.id));
+
+            // 加入目標單字庫（避免重複）
+            let movedCount = 0;
+            wordsToMove.forEach(w => {
+                const exists = targetDeck.words.find(tw => tw.en.toLowerCase() === w.en.toLowerCase());
+                if (exists) {
+                    exists.zh = w.zh;
+                    if (w.pos) exists.pos = w.pos;
+                } else {
+                    targetDeck.words.unshift(w);
+                }
+                movedCount++;
+            });
+
+            adminCheckedWordIds.clear();
+            document.getElementById('adminSelectAllCheckbox').checked = false;
+            saveDataToStorage();
+            renderAdminDashboard();
+            updateAllViews();
+            showToast(`已成功將 ${movedCount} 個單字移動至「${targetDeck.name}」`);
+        }
+
+        function deleteSelectedAdminWords() {
+            if (adminCheckedWordIds.size === 0) {
+                showToast('請先勾選要刪減的單字', 'error');
+                return;
+            }
+            const sourceDeck = appData.decks.find(d => d.id === adminSelectedDeckId);
+            if (!sourceDeck) return;
+
+            const count = adminCheckedWordIds.size;
+            sourceDeck.words = sourceDeck.words.filter(w => !adminCheckedWordIds.has(w.id));
+            adminCheckedWordIds.clear();
+            document.getElementById('adminSelectAllCheckbox').checked = false;
+
+            saveDataToStorage();
+            renderAdminDashboard();
+            updateAllViews();
+            showToast(`已從「${sourceDeck.name}」刪減 ${count} 個單字`, 'info');
+        }
+
+        function deleteSingleAdminWord(wordId) {
+            const sourceDeck = appData.decks.find(d => d.id === adminSelectedDeckId);
+            if (!sourceDeck) return;
+            sourceDeck.words = sourceDeck.words.filter(w => w.id !== wordId);
+            adminCheckedWordIds.delete(wordId);
+            saveDataToStorage();
+            renderAdminDashboard();
+            updateAllViews();
+            showToast('已刪除該單字', 'info');
+        }
+
+        function openEditWordModal(wordId) {
+            const deck = appData.decks.find(d => d.id === adminSelectedDeckId);
+            if (!deck) return;
+            const word = deck.words.find(w => w.id === wordId);
+            if (!word) return;
+
+            document.getElementById('editWordIdInput').value = word.id;
+            document.getElementById('editWordEnInput').value = word.en;
+            document.getElementById('editWordPosInput').value = word.pos || '';
+            document.getElementById('editWordZhInput').value = word.zh;
+            document.getElementById('editWordModal').classList.remove('hidden');
+        }
+
+        function closeEditWordModal() {
+            document.getElementById('editWordModal').classList.add('hidden');
+        }
+
+        function saveEditedWord() {
+            const id = document.getElementById('editWordIdInput').value;
+            const en = document.getElementById('editWordEnInput').value.trim();
+            const pos = document.getElementById('editWordPosInput').value.trim();
+            const zh = document.getElementById('editWordZhInput').value.trim();
+
+            if (!en || !zh) {
+                showToast('英文單字與中文解釋不可為空', 'error');
+                return;
+            }
+
+            const deck = appData.decks.find(d => d.id === adminSelectedDeckId);
+            if (deck) {
+                const word = deck.words.find(w => w.id === id);
+                if (word) {
+                    word.en = en;
+                    word.pos = pos;
+                    word.zh = zh;
+                    saveDataToStorage();
+                    renderAdminWordManager();
+                    updateAllViews();
+                    showToast('已更新單字資料');
+                }
+            }
+            closeEditWordModal();
+        }
+
+        // ==================== 7. 學生練單字成果報表邏輯 ====================
+        function renderStudentProgressTable() {
+            const logs = appData.practiceLogs || [];
+            const studentKeyword = document.getElementById('progressStudentFilter').value.trim().toLowerCase();
+            const dateVal = document.getElementById('progressDateFilter').value;
+
+            const filtered = logs.filter(log => {
+                const matchName = !studentKeyword || log.studentName.toLowerCase().includes(studentKeyword);
+                const matchDate = !dateVal || log.date === dateVal;
+                return matchName && matchDate;
+            });
+
+            // 更新 KPI 統計
+            document.getElementById('kpiTotalSessions').textContent = `${filtered.length} 次`;
+            const totalWords = filtered.reduce((sum, item) => sum + (item.wordCount || 0), 0);
+            document.getElementById('kpiTotalWordsPracticed').textContent = `${totalWords} 字`;
+            const avgAcc = filtered.length > 0 
+                ? Math.round(filtered.reduce((sum, item) => sum + (item.accuracy || 0), 0) / filtered.length) 
+                : 0;
+            document.getElementById('kpiAvgAccuracy').textContent = `${avgAcc}%`;
+
+            const tbody = document.getElementById('studentProgressTableBody');
+            const emptyState = document.getElementById('emptyProgressState');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            const modeLabels = {
+                en2zh: '<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-blue-50 text-blue-600 dark:bg-blue-900/40 dark:text-blue-300">英翻中</span>',
+                zh2en: '<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-purple-50 text-purple-600 dark:bg-purple-900/40 dark:text-purple-300">中翻英</span>',
+                spelling: '<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-300">拼字練習</span>',
+                mixed: '<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-rose-50 text-rose-600 dark:bg-rose-900/40 dark:text-rose-300">錯題綜合特訓</span>'
+            };
+
+            tbody.innerHTML = filtered.map(log => {
+                const accColor = log.accuracy >= 80 ? 'text-emerald-600 dark:text-emerald-400' : (log.accuracy >= 60 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400');
+                const wrongNum = Math.max(0, (log.wordCount || 0) - (log.correctCount || 0));
+                return `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition">
+                        <td class="py-3.5 px-4 text-xs font-mono text-slate-600 dark:text-slate-300">
+                            ${escapeHtml(log.date)} <span class="text-slate-400">${escapeHtml(log.time || '')}</span>
+                        </td>
+                        <td class="py-3.5 px-4 font-bold text-slate-900 dark:text-white">
+                            <span class="inline-flex items-center gap-1.5">
+                                <span class="w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300 text-xs flex items-center justify-center font-bold">
+                                    ${escapeHtml(log.studentName.charAt(0).toUpperCase())}
+                                </span>
+                                ${escapeHtml(log.studentName)}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-xs font-medium text-slate-600 dark:text-slate-300">${escapeHtml(log.deckName)}</td>
+                        <td class="py-3.5 px-4">${modeLabels[log.mode] || log.mode}</td>
+                        <td class="py-3.5 px-4 font-bold text-indigo-600 dark:text-indigo-400">${log.wordCount} 個單字</td>
+                        <td class="py-3.5 px-4 font-semibold ${accColor}">
+                            ${log.correctCount} / ${log.wordCount} (${log.accuracy}%)
+                        </td>
+                        <td class="py-3.5 px-4 text-xs font-bold ${wrongNum > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400'}">
+                            ${wrongNum > 0 ? `錯 ${wrongNum} 字` : '全對'}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function resetProgressFilters() {
+            document.getElementById('progressStudentFilter').value = '';
+            document.getElementById('progressDateFilter').value = '';
+            renderStudentProgressTable();
+        }
+
+        function exportProgressCSV() {
+            const logs = appData.practiceLogs || [];
+            if (logs.length === 0) {
+                showToast('目前尚無學習紀錄可匯出', 'error');
+                return;
+            }
+            const modeMap = { en2zh: '英翻中', zh2en: '中翻英', spelling: '拼字練習', mixed: '錯題綜合特訓' };
+            const lines = ['日期,時間,學生英文名,單字庫名稱,測驗模式,練習單字數,答對題數,答錯字數,正確率(%)'];
+            logs.forEach(l => {
+                const wrongNum = Math.max(0, (l.wordCount || 0) - (l.correctCount || 0));
+                lines.push(`"${l.date}","${l.time || ''}","${l.studentName}","${l.deckName}","${modeMap[l.mode] || l.mode}",${l.wordCount},${l.correctCount},${wrongNum},${l.accuracy}%`);
+            });
+            const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `優華單字練習成果報表_${getTodayDateStr()}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('已匯出學生學習成果報表');
+        }
+
+        // ==================== 7.5 錯題複習區渲染與操作 ====================
+        function getFilteredMistakeItems() {
+            const allMistakes = getAllUserMistakeItems();
+            const deckFilter = document.getElementById('mistakeDeckFilter').value;
+            const severityFilter = document.getElementById('mistakeSeverityFilter').value;
+            const keyword = document.getElementById('mistakeSearchInput').value.trim().toLowerCase();
+
+            return allMistakes.filter(item => {
+                const matchDeck = deckFilter === 'all' || item.deckId === deckFilter;
+                const matchSeverity = severityFilter === 'all'
+                    || (severityFilter === 'high' && (item.meta.wrongCount || 0) >= 2)
+                    || (severityFilter === 'flagged' && item.meta.status === 'learning');
+                const matchKeyword = !keyword
+                    || item.word.en.toLowerCase().includes(keyword)
+                    || item.word.zh.toLowerCase().includes(keyword);
+                return matchDeck && matchSeverity && matchKeyword;
+            });
+        }
+
+        function renderMistakeCenter() {
+            document.getElementById('mistakeOwnerName').textContent = currentUser ? currentUser.name : '同學';
+
+            // 同步更新單字庫篩選選單
+            const deckSelect = document.getElementById('mistakeDeckFilter');
+            const prevVal = deckSelect.value;
+            deckSelect.innerHTML = '<option value="all">全部單字庫的錯題</option>' +
+                appData.decks.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
+            if (appData.decks.some(d => d.id === prevVal)) {
+                deckSelect.value = prevVal;
+            }
+
+            // 計算整體錯題統計
+            const allMistakes = getAllUserMistakeItems();
+            const userMap = getUserRecordMap();
+            let graduatedTotal = 0;
+            Object.values(userMap).forEach(m => {
+                if (m.graduatedCount) graduatedTotal += m.graduatedCount;
+            });
+
+            document.getElementById('mistakeTotalStat').textContent = allMistakes.length;
+            document.getElementById('mistakeHighFreqStat').textContent = allMistakes.filter(i => (i.meta.wrongCount || 0) >= 2).length;
+            document.getElementById('mistakeGraduatedStat').textContent = graduatedTotal;
+
+            // 渲染篩選後的表格
+            const filtered = getFilteredMistakeItems();
+            const tbody = document.getElementById('mistakeTableBody');
+            const emptyState = document.getElementById('emptyMistakeState');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            tbody.innerHTML = filtered.map(item => {
+                const { word, deckName, meta } = item;
+                const wrongBadge = meta.wrongCount > 0
+                    ? `<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">錯 ${meta.wrongCount} 次</span>`
+                    : `<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300">手動標記不熟</span>`;
+                const streakInfo = meta.streak > 0 ? `<span class="text-[11px] text-emerald-600 dark:text-emerald-400 ml-1.5">(已連對 ${meta.streak}/2 次)</span>` : '';
+
+                return `
+                    <tr class="hover:bg-rose-50/40 dark:hover:bg-slate-700/30 transition">
+                        <td class="py-3.5 px-4 font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <button onclick="speakText('${escapeAttr(word.en)}')" class="text-slate-400 hover:text-indigo-600 transition" title="聆聽發音">
+                                <i class="fa-solid fa-volume-high text-xs"></i>
+                            </button>
+                            <span>${escapeHtml(word.en)}</span>
+                        </td>
+                        <td class="py-3.5 px-4 text-xs font-mono text-slate-500">${escapeHtml(word.pos || '-')}</td>
+                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-200">${escapeHtml(word.zh)}</td>
+                        <td class="py-3.5 px-4 text-xs text-slate-500 dark:text-slate-400">${escapeHtml(deckName)}</td>
+                        <td class="py-3.5 px-4">
+                            ${wrongBadge}
+                            ${streakInfo}
+                            ${meta.lastMissedDate ? `<div class="text-[10px] text-slate-400 mt-0.5">最近錯誤：${escapeHtml(meta.lastMissedDate)}</div>` : ''}
+                        </td>
+                        <td class="py-3.5 px-4 text-right">
+                            <button onclick="markMistakeAsMastered('${word.id}')" 
+                                class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/30 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-xs font-semibold transition inline-flex items-center gap-1">
+                                <i class="fa-solid fa-check"></i> 已學會移出
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function markMistakeAsMastered(wordId) {
+            const meta = getWordUserMeta(wordId);
+            meta.status = 'mastered';
+            meta.streak = 0;
+            meta.graduatedCount = (meta.graduatedCount || 0) + 1;
+            saveDataToStorage();
+            updateAllViews();
+            showToast('太棒了！該單字已標記為精熟並移出錯題區');
+        }
+
+        function flagWordAsUnfamiliar(wordId) {
+            const meta = getWordUserMeta(wordId);
+            meta.status = 'learning';
+            meta.streak = 0;
+            saveDataToStorage();
+            updateAllViews();
+            showToast('已將單字加入「錯題複習區」', 'info');
+        }
+
+        function startMistakeQuiz(mode) {
+            const filteredItems = getFilteredMistakeItems();
+            if (filteredItems.length === 0) {
+                showToast('目前篩選條件下沒有待複習的錯題！', 'info');
+                return;
+            }
+            const wordList = filteredItems.map(i => i.word);
+            switchTab('practice');
+            startQuiz(mode, wordList, true);
+        }
+
+        // ==================== 8. 單字庫一般 CRUD 與匯出 ====================
+        function addSingleWord(e) {
+            e.preventDefault();
+            const enInput = document.getElementById('newWordEn');
+            const posInput = document.getElementById('newWordPos');
+            const zhInput = document.getElementById('newWordZh');
+
+            const en = enInput.value.trim();
+            const pos = posInput.value.trim();
+            const zh = zhInput.value.trim();
+
+            if (!en || !zh) return;
+
+            const deck = getCurrentDeck();
+            const existing = deck.words.find(w => w.en.toLowerCase() === en.toLowerCase());
+            if (existing) {
+                existing.zh = zh;
+                if (pos) existing.pos = pos;
+                showToast(`已更新單字「${en}」的解釋`);
+            } else {
+                deck.words.unshift({
+                    id: 'w_' + Date.now() + Math.random().toString(36).substr(2, 4),
+                    en,
+                    pos,
+                    zh,
+                    status: 'new',
+                    correctCount: 0,
+                    wrongCount: 0
+                });
+                showToast(`已新增單字「${en}」`);
+            }
+
+            enInput.value = '';
+            posInput.value = '';
+            zhInput.value = '';
+            saveDataToStorage();
+            updateAllViews();
+        }
+
+        function deleteWord(wordId) {
+            const deck = getCurrentDeck();
+            deck.words = deck.words.filter(w => w.id !== wordId);
+            saveDataToStorage();
+            updateAllViews();
+            showToast('已刪除該單字', 'info');
+        }
+
+        function toggleWordMastery(wordId) {
+            const meta = getWordUserMeta(wordId);
+            const order = ['new', 'learning', 'mastered'];
+            const nextIdx = (order.indexOf(meta.status) + 1) % order.length;
+            meta.status = order[nextIdx];
+            if (meta.status === 'mastered') {
+                meta.streak = 0;
+            }
+            saveDataToStorage();
+            updateAllViews();
+            if (meta.status === 'learning') {
+                showToast('已標記為不熟，同步加入錯題複習區', 'info');
+            }
+        }
+
+        function renderWordTable() {
+            const deck = getCurrentDeck();
+            const userMap = getUserRecordMap();
+            const keyword = document.getElementById('dbSearchInput').value.trim().toLowerCase();
+            const statusFilter = document.getElementById('dbStatusFilter').value;
+
+            const filtered = deck.words.filter(w => {
+                const meta = userMap[w.id] || { status: 'new', wrongCount: 0 };
+                const effectiveStatus = (meta.status === 'learning' || (meta.wrongCount > 0 && meta.status !== 'mastered')) ? 'learning' : meta.status;
+                const matchKeyword = !keyword || w.en.toLowerCase().includes(keyword) || w.zh.toLowerCase().includes(keyword);
+                const matchStatus = statusFilter === 'all' || effectiveStatus === statusFilter;
+                return matchKeyword && matchStatus;
+            });
+
+            const tbody = document.getElementById('wordTableBody');
+            const emptyState = document.getElementById('emptyDbState');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            const statusBadges = {
+                new: '<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300">新單字</span>',
+                learning: '<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">不熟 / 錯題中</span>',
+                mastered: '<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">已精熟</span>'
+            };
+
+            tbody.innerHTML = filtered.map(w => {
+                const meta = userMap[w.id] || { status: 'new', wrongCount: 0 };
+                const effectiveStatus = (meta.status === 'learning' || (meta.wrongCount > 0 && meta.status !== 'mastered')) ? 'learning' : meta.status;
+                const isInMistakes = effectiveStatus === 'learning';
+
+                return `
+                <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition">
+                    <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                        <button onclick="speakText('${escapeAttr(w.en)}')" class="text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition" title="發音">
+                            <i class="fa-solid fa-volume-high text-xs"></i>
+                        </button>
+                        <span>${escapeHtml(w.en)}</span>
+                    </td>
+                    <td class="py-3.5 px-4 text-slate-500 dark:text-slate-400 text-xs font-mono">${escapeHtml(w.pos || '-')}</td>
+                    <td class="py-3.5 px-4 text-slate-700 dark:text-slate-200">${escapeHtml(w.zh)}</td>
+                    <td class="py-3.5 px-4">
+                        <button onclick="toggleWordMastery('${w.id}')" title="點擊切換熟悉度狀態" class="cursor-pointer hover:opacity-80 transition">
+                            ${statusBadges[effectiveStatus] || statusBadges.new}
+                        </button>
+                    </td>
+                    <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">
+                        ${!isInMistakes ? `
+                            <button onclick="flagWordAsUnfamiliar('${w.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 text-xs font-semibold transition" title="標記為不熟並加入錯題區">
+                                <i class="fa-solid fa-bookmark"></i> 加入不熟
+                            </button>
+                        ` : `
+                            <span class="px-2 py-1 text-[11px] font-semibold text-rose-500">已在錯題區</span>
+                        `}
+                        <button onclick="deleteWord('${w.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 transition" title="刪除">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                </tr>
+            `}).join('');
+        }
+
+        function renderWordTable() {
+            const deck = getCurrentDeck();
+            const keyword = document.getElementById('dbSearchInput').value.trim().toLowerCase();
+            const statusFilter = document.getElementById('dbStatusFilter').value;
+
+            const filtered = deck.words.filter(w => {
+                const matchKeyword = !keyword || w.en.toLowerCase().includes(keyword) || w.zh.toLowerCase().includes(keyword);
+                const matchStatus = statusFilter === 'all' || w.status === statusFilter;
+                return matchKeyword && matchStatus;
+            });
+
+            const tbody = document.getElementById('wordTableBody');
+            const emptyState = document.getElementById('emptyDbState');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            const statusBadges = {
+                new: '<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300">新單字</span>',
+                learning: '<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">學習中</span>',
+                mastered: '<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">已精熟</span>'
+            };
+
+            tbody.innerHTML = filtered.map(w => `
+                <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition">
+                    <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                        <button onclick="speakText('${escapeAttr(w.en)}')" class="text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition" title="發音">
+                            <i class="fa-solid fa-volume-high text-xs"></i>
+                        </button>
+                        <span>${escapeHtml(w.en)}</span>
+                    </td>
+                    <td class="py-3.5 px-4 text-slate-500 dark:text-slate-400 text-xs font-mono">${escapeHtml(w.pos || '-')}</td>
+                    <td class="py-3.5 px-4 text-slate-700 dark:text-slate-200">${escapeHtml(w.zh)}</td>
+                    <td class="py-3.5 px-4">
+                        <button onclick="toggleWordMastery('${w.id}')" title="點擊切換熟悉度狀態" class="cursor-pointer hover:opacity-80 transition">
+                            ${statusBadges[w.status] || statusBadges.new}
+                        </button>
+                    </td>
+                    <td class="py-3.5 px-4 text-right">
+                        <button onclick="deleteWord('${w.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 transition" title="刪除">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function exportCurrentDeckCSV() {
+            const deck = getCurrentDeck();
+            if (deck.words.length === 0) {
+                showToast('單字本內沒有單字可匯出', 'error');
+                return;
+            }
+            const lines = ['English,POS,Chinese,Status'];
+            deck.words.forEach(w => {
+                const en = `"${w.en.replace(/"/g, '""')}"`;
+                const pos = `"${(w.pos || '').replace(/"/g, '""')}"`;
+                const zh = `"${w.zh.replace(/"/g, '""')}"`;
+                lines.push(`${en},${pos},${zh},${w.status}`);
+            });
+            const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${deck.name}_優華單字庫.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('已匯出 CSV 檔案');
+        }
+
+        // ==================== 9. 批次上傳與文字解析 ====================
+        document.getElementById('importTargetMode').addEventListener('change', function() {
+            const nameInput = document.getElementById('importNewDeckName');
+            if (this.value === 'new') {
+                nameInput.classList.remove('hidden');
+                nameInput.focus();
+            } else {
+                nameInput.classList.add('hidden');
+            }
+        });
+
+        function handleFileUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                document.getElementById('bulkPasteInput').value = evt.target.result;
+                showToast(`已讀取檔案「${file.name}」，請點擊下方按鈕匯入`);
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        function loadSampleVocabulary() {
+            const sampleText = [
+                'accelerate, v., 加速；促進',
+                'beneficial, adj., 有益的；有利的',
+                'collaborate, v., 合作；協作',
+                'demonstrate, v., 示範；證明；展示',
+                'enthusiastic, adj., 熱情的；熱心的',
+                'fundamental, adj., 基本的；根本的',
+                'generate, v., 產生；引起',
+                'hypothesis, n., 假設；假說',
+                'implement, v., 實施；執行',
+                'justify, v., 證明…正當；為…辯護'
+            ].join('\n');
+            document.getElementById('bulkPasteInput').value = sampleText;
+            showToast('已填入範例單字表，請點擊「解析並匯入單字庫」');
+        }
+
+        function processBulkImport() {
+            const rawText = document.getElementById('bulkPasteInput').value.trim();
+            if (!rawText) {
+                showToast('請先上傳檔案或貼上單字內容', 'error');
+                return;
+            }
+
+            const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+            const parsedWords = [];
+
+            lines.forEach((line, idx) => {
+                if (idx === 0 && /^english\s*[,|\t]/i.test(line)) return;
+
+                let parts = [];
+                if (line.includes('\t')) {
+                    parts = line.split('\t');
+                } else if (line.includes(',')) {
+                    parts = parseCSVLine(line);
+                } else if (/\s+[-–—]\s+/.test(line)) {
+                    parts = line.split(/\s+[-–—]\s+/);
+                } else if (line.includes(':')) {
+                    parts = line.split(':');
+                } else if (line.includes('：')) {
+                    parts = line.split('：');
+                } else if (line.includes('-')) {
+                    parts = line.split('-');
+                }
+
+                parts = parts.map(p => p.trim()).filter(p => p.length > 0);
+                if (parts.length >= 2) {
+                    const en = parts[0];
+                    let pos = '';
+                    let zh = '';
+                    if (parts.length >= 3) {
+                        pos = parts[1];
+                        zh = parts.slice(2).join('；');
+                    } else {
+                        zh = parts[1];
+                    }
+                    if (/[a-zA-Z]/.test(en) && zh) {
+                        parsedWords.push({ en, pos, zh });
+                    }
+                }
+            });
+
+            if (parsedWords.length === 0) {
+                showToast('無法解析出有效單字，請檢查分隔符號格式', 'error');
+                return;
+            }
+
+            const targetMode = document.getElementById('importTargetMode').value;
+            let targetDeck;
+
+            if (targetMode === 'new') {
+                const newName = document.getElementById('importNewDeckName').value.trim() || `匯入單字庫 (${getTodayDateStr()})`;
+                targetDeck = {
+                    id: 'deck_' + Date.now(),
+                    name: newName,
+                    words: []
+                };
+                appData.decks.push(targetDeck);
+                appData.currentDeckId = targetDeck.id;
+            } else {
+                targetDeck = getCurrentDeck();
+            }
+
+            let addedCount = 0;
+            let updatedCount = 0;
+
+            parsedWords.forEach(item => {
+                const existing = targetDeck.words.find(w => w.en.toLowerCase() === item.en.toLowerCase());
+                if (existing) {
+                    existing.zh = item.zh;
+                    if (item.pos) existing.pos = item.pos;
+                    updatedCount++;
+                } else {
+                    targetDeck.words.push({
+                        id: 'w_' + Date.now() + Math.random().toString(36).substr(2, 5),
+                        en: item.en,
+                        pos: item.pos,
+                        zh: item.zh,
+                        status: 'new',
+                        correctCount: 0,
+                        wrongCount: 0
+                    });
+                    addedCount++;
+                }
+            });
+
+            saveDataToStorage();
+            document.getElementById('bulkPasteInput').value = '';
+            document.getElementById('fileUploadInput').value = '';
+            updateAllViews();
+            showToast(`匯入成功！新增 ${addedCount} 字，更新 ${updatedCount} 字`);
+            switchTab('practice');
+        }
+
+        function parseCSVLine(text) {
+            const result = [];
+            let cur = '';
+            let inQuotes = false;
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                if (ch === '"') {
+                    inQuotes = !inQuotes;
+                } else if (ch === ',' && !inQuotes) {
+                    result.push(cur);
+                    cur = '';
+                } else {
+                    cur += ch;
+                }
+            }
+            result.push(cur);
+            return result;
+        }
+
+        // ==================== 10. 語音朗讀 (Web Speech API) ====================
+        function speakText(text) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.95;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function speakCurrentWord() {
+            const q = quizState.questions[quizState.currentIndex];
+            if (q) speakText(q.word.en);
+        }
+
+        // ==================== 11. 三種測驗引擎核心 ====================
+        function startQuiz(mode, customWordList = null, isMistakeSession = false) {
+            const deck = getCurrentDeck();
+            let pool = customWordList ? [...customWordList] : [...deck.words];
+
+            if (!customWordList) {
+                const scope = document.getElementById('practiceScopeSelect').value;
+                if (scope === 'mistakes') {
+                    const userMap = getUserRecordMap();
+                    const filtered = pool.filter(w => {
+                        const meta = userMap[w.id];
+                        return meta && (meta.status === 'learning' || (meta.wrongCount > 0 && meta.status !== 'mastered'));
+                    });
+                    if (filtered.length > 0) {
+                        pool = filtered;
+                        isMistakeSession = true;
+                    } else {
+                        showToast('本單元目前沒有錯題或不熟單字，請先練習或至「錯題複習區」檢視全站錯題！', 'info');
+                        return;
+                    }
+                }
+            }
+
+            if (pool.length === 0) {
+                showToast('目前單字庫沒有單字，請先新增或匯入單字！', 'error');
+                switchTab('import');
+                return;
+            }
+
+            shuffleArray(pool);
+
+            const limitVal = document.getElementById('quizLimitSelect').value;
+            if (!customWordList && limitVal !== 'all') {
+                pool = pool.slice(0, parseInt(limitVal, 10));
+            }
+
+            currentQuizMode = mode;
+            lastCustomWordList = customWordList ? [...customWordList] : null;
+
+            // 彙整全站單字作為干擾選項來源，確保跨單字庫錯題複習時干擾項充足
+            const allGlobalWords = appData.decks.flatMap(d => d.words);
+            const subModes = ['en2zh', 'zh2en', 'spelling'];
+
+            quizState = {
+                active: true,
+                mode: mode,
+                isMistakeSession: isMistakeSession,
+                questions: pool.map(word => {
+                    const itemMode = mode === 'mixed' ? subModes[Math.floor(Math.random() * subModes.length)] : mode;
+                    return buildQuestionItem(word, allGlobalWords, itemMode);
+                }),
+                currentIndex: 0,
+                score: 0,
+                combo: 0,
+                maxCombo: 0,
+                wrongWords: [],
+                answered: false,
+                spellingHintIndices: []
+            };
+
+            document.getElementById('quizSetupPanel').classList.add('hidden');
+            document.getElementById('quizResultPanel').classList.add('hidden');
+            document.getElementById('quizActivePanel').classList.remove('hidden');
+
+            renderCurrentQuestion();
+        }
+
+        function restartCurrentQuiz() {
+            startQuiz(currentQuizMode, lastCustomWordList, quizState.isMistakeSession);
+        }
+
+        function buildQuestionItem(targetWord, allDeckWords, itemMode) {
+            const otherWords = allDeckWords.filter(w => w.id !== targetWord.id && w.en.toLowerCase() !== targetWord.en.toLowerCase());
+            shuffleArray(otherWords);
+            const distractors = otherWords.slice(0, 3);
+
+            const fallbackPool = DEFAULT_SAMPLE_WORDS.filter(f => f.en.toLowerCase() !== targetWord.en.toLowerCase());
+            while (distractors.length < 3 && fallbackPool.length > 0) {
+                distractors.push(fallbackPool.pop());
+            }
+
+            const options = [targetWord, ...distractors];
+            shuffleArray(options);
+
+            return {
+                word: targetWord,
+                itemMode: itemMode,
+                options: options
+            };
+        }
+
+        function renderCurrentQuestion() {
+            const q = quizState.questions[quizState.currentIndex];
+            const activeItemMode = q.itemMode || quizState.mode;
+            const total = quizState.questions.length;
+            quizState.answered = false;
+            quizState.spellingHintIndices = [];
+
+            document.getElementById('quizProgressText').textContent = `${quizState.currentIndex + 1} / ${total}`;
+            document.getElementById('quizProgressBar').style.width = `${((quizState.currentIndex + 1) / total) * 100}%`;
+
+            const comboBadge = document.getElementById('quizComboBadge');
+            if (quizState.combo >= 2) {
+                comboBadge.classList.remove('hidden');
+                document.getElementById('quizComboCount').textContent = quizState.combo;
+            } else {
+                comboBadge.classList.add('hidden');
+            }
+
+            document.getElementById('quizFeedbackArea').classList.add('hidden');
+            document.getElementById('quizPosTag').textContent = q.word.pos ? `詞性：${q.word.pos}` : '';
+
+            const modeLabels = {
+                en2zh: quizState.isMistakeSession ? '錯題特訓 • 英翻中' : '英翻中測驗',
+                zh2en: quizState.isMistakeSession ? '錯題特訓 • 中翻英' : '中翻英測驗',
+                spelling: quizState.isMistakeSession ? '錯題特訓 • 拼字聽寫' : '拼字聽寫練習'
+            };
+            document.getElementById('quizModeLabel').textContent = modeLabels[activeItemMode];
+
+            const mcContainer = document.getElementById('multipleChoiceContainer');
+            const spContainer = document.getElementById('spellingContainer');
+            const speakBtn = document.getElementById('quizSpeakBtn');
+
+            if (activeItemMode === 'en2zh') {
+                mcContainer.classList.remove('hidden');
+                spContainer.classList.add('hidden');
+                speakBtn.classList.remove('hidden');
+
+                document.getElementById('quizPromptText').textContent = q.word.en;
+                document.getElementById('quizSubPrompt').textContent = '請選出正確的中文解釋';
+                speakText(q.word.en);
+
+                renderOptionButtons(q, 'zh');
+
+            } else if (activeItemMode === 'zh2en') {
+                mcContainer.classList.remove('hidden');
+                spContainer.classList.add('hidden');
+                speakBtn.classList.add('hidden');
+
+                document.getElementById('quizPromptText').textContent = q.word.zh;
+                document.getElementById('quizSubPrompt').textContent = '請選出對應的英文單字';
+
+                renderOptionButtons(q, 'en');
+
+            } else if (activeItemMode === 'spelling') {
+                mcContainer.classList.add('hidden');
+                spContainer.classList.remove('hidden');
+                speakBtn.classList.remove('hidden');
+
+                document.getElementById('quizPromptText').textContent = q.word.zh;
+                document.getElementById('quizSubPrompt').textContent = `共 ${q.word.en.length} 個字母，可點擊喇叭聽發音提示`;
+
+                const input = document.getElementById('spellingInput');
+                input.value = '';
+                input.disabled = false;
+                input.className = 'w-full text-center text-xl sm:text-2xl font-semibold py-4 px-4 rounded-2xl border-2 border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 focus:border-indigo-500 focus:outline-none transition';
+                
+                document.getElementById('spellingDiffResult').classList.add('hidden');
+                document.getElementById('spellingSubmitBtn').classList.remove('hidden');
+                document.getElementById('spellingHintBtn').classList.remove('hidden');
+
+                updateSpellingHintDisplay();
+                setTimeout(() => input.focus(), 50);
+            }
+        }
+
+        function renderOptionButtons(q, displayField) {
+            const container = document.getElementById('multipleChoiceContainer');
+            container.innerHTML = q.options.map((opt, index) => `
+                <button type="button" data-idx="${index}" data-word-id="${opt.id}" onclick="handleChoiceSelect(${index})"
+                    class="choice-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/40 hover:border-indigo-400 dark:hover:border-indigo-500 hover:bg-indigo-50/30 dark:hover:bg-indigo-900/20 transition flex items-center gap-3.5 group">
+                    <span class="w-8 h-8 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 font-bold text-sm flex items-center justify-center group-hover:border-indigo-500 group-hover:text-indigo-600 transition flex-shrink-0">
+                        ${index + 1}
+                    </span>
+                    <span class="font-semibold text-base sm:text-lg text-slate-800 dark:text-slate-100">
+                        ${escapeHtml(opt[displayField])}
+                    </span>
+                </button>
+            `).join('');
+        }
+
+        function handleChoiceSelect(selectedIndex) {
+            if (quizState.answered) return;
+            quizState.answered = true;
+
+            const q = quizState.questions[quizState.currentIndex];
+            const selectedOption = q.options[selectedIndex];
+            const isCorrect = selectedOption.id === q.word.id;
+
+            const buttons = document.querySelectorAll('.choice-btn');
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                const opt = q.options[idx];
+                if (opt.id === q.word.id) {
+                    btn.classList.remove('border-slate-200', 'dark:border-slate-700');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-900/30', 'text-emerald-900', 'dark:text-emerald-100');
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.classList.remove('border-slate-200', 'dark:border-slate-700');
+                    btn.classList.add('border-rose-500', 'bg-rose-50', 'dark:bg-rose-900/30', 'animate-shake');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            if ((q.itemMode || quizState.mode) === 'zh2en') {
+                document.getElementById('quizSpeakBtn').classList.remove('hidden');
+                speakText(q.word.en);
+            }
+
+            recordAnswerOutcome(q.word, isCorrect);
+            showQuestionFeedback(isCorrect, q.word);
+        }
+
+        // ==================== 12. 拼字練習比對與提示邏輯 ====================
+        function updateSpellingHintDisplay() {
+            const word = quizState.questions[quizState.currentIndex].word.en;
+            const chars = word.split('').map((ch, idx) => {
+                if (ch === ' ' || ch === '-') return ch;
+                if (quizState.spellingHintIndices.includes(idx)) return ch;
+                return '_';
+            });
+            document.getElementById('spellingHintDisplay').textContent = chars.join(' ');
+        }
+
+        function revealSpellingLetter() {
+            if (quizState.answered) return;
+            const word = quizState.questions[quizState.currentIndex].word.en;
+            const unrevealed = [];
+            for (let i = 0; i < word.length; i++) {
+                if (word[i] !== ' ' && word[i] !== '-' && !quizState.spellingHintIndices.includes(i)) {
+                    unrevealed.push(i);
+                }
+            }
+            if (unrevealed.length > 0) {
+                const pick = !quizState.spellingHintIndices.includes(0) ? 0 : unrevealed[Math.floor(Math.random() * unrevealed.length)];
+                quizState.spellingHintIndices.push(pick);
+                updateSpellingHintDisplay();
+            }
+            document.getElementById('spellingInput').focus();
+        }
+
+        function checkSpellingAnswer() {
+            if (quizState.answered) return;
+            const input = document.getElementById('spellingInput');
+            const userAns = input.value.trim();
+            if (!userAns) {
+                input.classList.add('animate-shake');
+                setTimeout(() => input.classList.remove('animate-shake'), 400);
+                return;
+            }
+
+            quizState.answered = true;
+            input.disabled = true;
+
+            const q = quizState.questions[quizState.currentIndex];
+            const target = q.word.en.trim();
+            const isCorrect = userAns.toLowerCase() === target.toLowerCase();
+
+            document.getElementById('spellingSubmitBtn').classList.add('hidden');
+            document.getElementById('spellingHintBtn').classList.add('hidden');
+            document.getElementById('spellingHintDisplay').textContent = target.split('').join(' ');
+
+            if (isCorrect) {
+                input.classList.add('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-900/20', 'text-emerald-700', 'dark:text-emerald-300');
+            } else {
+                input.classList.add('border-rose-500', 'bg-rose-50', 'dark:bg-rose-900/20', 'text-rose-700', 'dark:text-rose-300', 'animate-shake');
+                renderSpellingDiff(userAns, target);
+            }
+
+            speakText(target);
+            recordAnswerOutcome(q.word, isCorrect);
+            showQuestionFeedback(isCorrect, q.word);
+        }
+
+        function renderSpellingDiff(userStr, targetStr) {
+            const diffBox = document.getElementById('spellingDiffResult');
+            diffBox.classList.remove('hidden');
+
+            const maxLen = Math.max(userStr.length, targetStr.length);
+            let userHtml = '';
+            for (let i = 0; i < maxLen; i++) {
+                const uChar = userStr[i] || '·';
+                const tChar = targetStr[i] || '';
+                if (uChar.toLowerCase() === tChar.toLowerCase()) {
+                    userHtml += `<span class="text-emerald-600 dark:text-emerald-400 font-bold">${escapeHtml(uChar)}</span>`;
+                } else {
+                    userHtml += `<span class="text-rose-600 dark:text-rose-400 font-bold underline decoration-2">${escapeHtml(uChar)}</span>`;
+                }
+            }
+
+            diffBox.innerHTML = `
+                <div class="text-xs text-slate-500 dark:text-slate-400">拼字比對（紅字為拼錯或漏字位置）：</div>
+                <div class="font-mono text-lg tracking-wider">您的輸入：${userHtml}</div>
+                <div class="font-mono text-lg tracking-wider text-emerald-600 dark:text-emerald-400 font-bold">正確拼法：${escapeHtml(targetStr)}</div>
+            `;
+        }
+
+        // ==================== 13. 學習進度紀錄與結算寫入報表 ====================
+        function recordAnswerOutcome(wordObj, isCorrect) {
+            const meta = getWordUserMeta(wordObj.id);
+
+            if (isCorrect) {
+                quizState.score++;
+                quizState.combo++;
+                if (quizState.combo > quizState.maxCombo) {
+                    quizState.maxCombo = quizState.combo;
+                }
+
+                meta.streak = (meta.streak || 0) + 1;
+
+                // 若原本在錯題/不熟狀態下，連續答對 2 次（或在普通模式下累積答對 2 次且無錯誤）即自動畢業移出錯題區
+                if (meta.status === 'learning' || meta.wrongCount > 0) {
+                    if (meta.streak >= 2) {
+                        meta.status = 'mastered';
+                        meta.streak = 0;
+                        meta.graduatedCount = (meta.graduatedCount || 0) + 1;
+                        showToast(`太棒了！「${wordObj.en}」已精熟並自動移出錯題區！`);
+                    }
+                } else if (meta.streak >= 2) {
+                    meta.status = 'mastered';
+                }
+            } else {
+                quizState.combo = 0;
+                if (!quizState.wrongWords.some(w => w.id === wordObj.id)) {
+                    quizState.wrongWords.push(wordObj);
+                }
+
+                // 答錯時自動集中至個人錯題區
+                meta.wrongCount = (meta.wrongCount || 0) + 1;
+                meta.streak = 0;
+                meta.status = 'learning';
+                meta.lastMissedDate = getTodayDateStr();
+            }
+
+            saveDataToStorage();
+        }
+
+        function showQuestionFeedback(isCorrect, wordObj) {
+            const feedbackArea = document.getElementById('quizFeedbackArea');
+            const feedbackText = document.getElementById('quizFeedbackText');
+            const nextBtn = document.getElementById('nextQuestionBtn');
+
+            feedbackArea.classList.remove('hidden');
+            if (isCorrect) {
+                feedbackText.innerHTML = `
+                    <span class="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
+                        <i class="fa-solid fa-check"></i>
+                    </span>
+                    <div>
+                        <div class="text-emerald-700 dark:text-emerald-300 font-bold">回答正確！</div>
+                        <div class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(wordObj.en)} — ${escapeHtml(wordObj.zh)}</div>
+                    </div>
+                `;
+            } else {
+                feedbackText.innerHTML = `
+                    <span class="w-8 h-8 rounded-full bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-400 flex items-center justify-center flex-shrink-0">
+                        <i class="fa-solid fa-xmark"></i>
+                    </span>
+                    <div>
+                        <div class="text-rose-700 dark:text-rose-300 font-bold">答錯了，已加入錯題複習</div>
+                        <div class="text-xs text-slate-600 dark:text-slate-300 font-medium">${escapeHtml(wordObj.en)} — ${escapeHtml(wordObj.zh)}</div>
+                    </div>
+                `;
+            }
+
+            const isLast = quizState.currentIndex >= quizState.questions.length - 1;
+            nextBtn.querySelector('span').textContent = isLast ? '查看測驗結果' : '下一題 (Enter)';
+        }
+
+        function nextQuestion() {
+            if (quizState.currentIndex < quizState.questions.length - 1) {
+                quizState.currentIndex++;
+                renderCurrentQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            quizState.active = false;
+            document.getElementById('quizActivePanel').classList.add('hidden');
+            document.getElementById('quizResultPanel').classList.remove('hidden');
+
+            const total = quizState.questions.length;
+            const accuracy = total > 0 ? Math.round((quizState.score / total) * 100) : 0;
+            const studentName = currentUser ? currentUser.name : 'Guest';
+            const deck = getCurrentDeck();
+            const practicedDeckLabel = quizState.isMistakeSession ? '錯題複習特訓' : deck.name;
+
+            // 寫入學生練單字成果紀錄 (供管理者介面檢視)
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            appData.practiceLogs.unshift({
+                id: 'log_' + Date.now(),
+                date: getTodayDateStr(),
+                time: timeStr,
+                studentName: studentName,
+                deckName: practicedDeckLabel,
+                mode: quizState.mode,
+                wordCount: total,
+                correctCount: quizState.score,
+                accuracy: accuracy
+            });
+            saveDataToStorage();
+
+            document.getElementById('resStudentName').textContent = studentName;
+            document.getElementById('resAccuracy').textContent = `${accuracy}%`;
+            document.getElementById('resScore').textContent = `${quizState.score} / ${total}`;
+            document.getElementById('resMaxCombo').textContent = quizState.maxCombo;
+
+            const wrongSec = document.getElementById('wrongWordsSection');
+            const retryBtn = document.getElementById('retryWrongBtn');
+            const wrongList = document.getElementById('wrongWordsList');
+
+            if (quizState.wrongWords.length > 0) {
+                wrongSec.classList.remove('hidden');
+                retryBtn.classList.remove('hidden');
+                document.getElementById('wrongCountText').textContent = quizState.wrongWords.length;
+                wrongList.innerHTML = quizState.wrongWords.map(w => `
+                    <div class="py-3 flex items-center justify-between gap-3">
+                        <div>
+                            <div class="font-bold text-slate-900 dark:text-white text-sm">${escapeHtml(w.en)} <span class="text-xs font-normal text-slate-400">${escapeHtml(w.pos || '')}</span></div>
+                            <div class="text-xs text-slate-600 dark:text-slate-300">${escapeHtml(w.zh)}</div>
+                        </div>
+                        <button onclick="speakText('${escapeAttr(w.en)}')" class="p-2 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/40 rounded-lg">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                    </div>
+                `).join('');
+            } else {
+                wrongSec.classList.add('hidden');
+                retryBtn.classList.add('hidden');
+            }
+
+            updateAllViews();
+        }
+
+        function retryWrongWords() {
+            if (quizState.wrongWords.length === 0) return;
+            const retryMode = currentQuizMode === 'mixed' ? 'mixed' : currentQuizMode;
+            startQuiz(retryMode, [...quizState.wrongWords], true);
+        }
+
+        function quitQuiz() {
+            quizState.active = false;
+            backToSetup();
+        }
+
+        function backToSetup() {
+            document.getElementById('quizActivePanel').classList.add('hidden');
+            document.getElementById('quizResultPanel').classList.add('hidden');
+            document.getElementById('quizSetupPanel').classList.remove('hidden');
+            updateAllViews();
+        }
+
+        // ==================== 14. 鍵盤快捷鍵與工具函式 ====================
+        function setupEventListeners() {
+            document.addEventListener('keydown', (e) => {
+                if (!document.getElementById('newDeckModal').classList.contains('hidden')) {
+                    if (e.key === 'Enter') confirmCreateDeck();
+                    if (e.key === 'Escape') closeNewDeckModal();
+                    return;
+                }
+                if (!document.getElementById('editWordModal').classList.contains('hidden')) {
+                    if (e.key === 'Enter') saveEditedWord();
+                    if (e.key === 'Escape') closeEditWordModal();
+                    return;
+                }
+
+                if (!quizState.active) return;
+
+                const q = quizState.questions[quizState.currentIndex];
+                const activeItemMode = q ? (q.itemMode || quizState.mode) : quizState.mode;
+
+                if ((activeItemMode === 'en2zh' || activeItemMode === 'zh2en') && !quizState.answered) {
+                    if (['1', '2', '3', '4'].includes(e.key)) {
+                        const idx = parseInt(e.key, 10) - 1;
+                        if (q && q.options[idx]) {
+                            handleChoiceSelect(idx);
+                        }
+                    }
+                }
+
+                if (e.key === 'Enter') {
+                    if (activeItemMode === 'spelling' && !quizState.answered) {
+                        e.preventDefault();
+                        checkSpellingAnswer();
+                    } else if (quizState.answered) {
+                        e.preventDefault();
+                        nextQuestion();
+                    }
+                }
+            });
+        }
+
+        function getTodayDateStr() {
+            const d = new Date();
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function escapeAttr(str) {
+            if (!str) return '';
+            return str.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>
