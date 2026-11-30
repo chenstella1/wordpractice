@@ -933,7 +933,25 @@
       localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(currentUser));
       applyAuthUI();
       await pullFromCloud(false);
-      showToast(`歡迎登入優華單字練習系統，${currentUser.name}！`); }  function applyAuthUI() { const loginScreen = document.getElementById('login-screen'); const adminTab = document.getElementById('tab-admin'); const userDisplay = document.getElementById('user-display-name');  const btnTopNewDeck = document.getElementById('btn-top-new-deck'); const btnExportCsv = document.getElementById('btn-export-csv'); const btnEmptyGotoAdmin = document.getElementById('btn-empty-goto-admin');  if (!currentUser) { loginScreen.classList.remove('hidden'); return; }  loginScreen.classList.add('hidden'); userDisplay.textContent = currentUser.role === 'admin' ? '老師管理者' : `學生：${currentUser.name}`;
+      showToast(`歡迎登入優華單字練習系統，${currentUser.name}！`);
+    }
+
+    function applyAuthUI() {
+      const loginScreen = document.getElementById('login-screen');
+      const adminTab = document.getElementById('tab-admin');
+      const userDisplay = document.getElementById('user-display-name');
+
+      const btnTopNewDeck = document.getElementById('btn-top-new-deck');
+      const btnExportCsv = document.getElementById('btn-export-csv');
+      const btnEmptyGotoAdmin = document.getElementById('btn-empty-goto-admin');
+
+      if (!currentUser) {
+        loginScreen.classList.remove('hidden');
+        return;
+      }
+
+      loginScreen.classList.add('hidden');
+      userDisplay.textContent = currentUser.role === 'admin' ? '老師管理者' : `學生：${currentUser.name}`;
 
       if (currentUser.role === 'admin') {
         adminTab.classList.remove('hidden');
@@ -1142,7 +1160,8 @@
       }
 
       ['library', 'practice', 'mistakes', 'admin'].forEach(t => {
-        const view = document.getElementById(`view-${t}`); const btn = document.getElementById(`tab-${t}`);
+        const view = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
         if (!view || !btn) return;
         if (t === tabName) {
           view.classList.remove('hidden');
@@ -1199,7 +1218,35 @@
       const adminUploadSelect = document.getElementById('admin-upload-target-deck');
       if (adminUploadSelect) {
         adminUploadSelect.innerHTML = appState.decks.map(d =>
-          `<option value="${d.id}" ${d.id === appState.activeDeckId ? 'selected' : ''}>${escapeHtml(d.name)} (${d.words.length} 字)</option>` ).join(''); } }  function selectDeck(deckId) { appState.activeDeckId = deckId; selectedAdminWordIds.clear(); saveState(true); renderAll(); }  function promptCreateDeck() { if (!currentUser \vert{}\vert{} currentUser.role !== 'admin') { showToast('僅限老師管理者可新增單字庫'); return; } const name = prompt('請輸入新單字庫名稱（例如：高二段考 Unit 3）：'); if (!name \vert{}\vert{} !name.trim()) return; const newDeck = { id: 'deck-' + Date.now(), name: name.trim(), words: [] }; appState.decks.push(newDeck); appState.activeDeckId = newDeck.id; saveState(true); renderAll(); showToast(`已建立單字庫「${newDeck.name}」`);
+          `<option value="${d.id}" ${d.id === appState.activeDeckId ? 'selected' : ''}>${escapeHtml(d.name)} (${d.words.length} 字)</option>`
+        ).join('');
+      }
+    }
+
+    function selectDeck(deckId) {
+      appState.activeDeckId = deckId;
+      selectedAdminWordIds.clear();
+      saveState(true);
+      renderAll();
+    }
+
+    function promptCreateDeck() {
+      if (!currentUser || currentUser.role !== 'admin') {
+        showToast('僅限老師管理者可新增單字庫');
+        return;
+      }
+      const name = prompt('請輸入新單字庫名稱（例如：高二段考 Unit 3）：');
+      if (!name || !name.trim()) return;
+      const newDeck = {
+        id: 'deck-' + Date.now(),
+        name: name.trim(),
+        words: []
+      };
+      appState.decks.push(newDeck);
+      appState.activeDeckId = newDeck.id;
+      saveState(true);
+      renderAll();
+      showToast(`已建立單字庫「${newDeck.name}」`);
     }
 
     function updateStats() {
@@ -1305,4 +1352,1155 @@
             <td class="py-3 px-4">
               <div class="flex items-center gap-2">
                 <span class="font-bold text-slate-900 dark:text-white text-base">${escapeHtml(w.word)}</span>
-                <button onclick="speakText('${escapeAttr(w.word)}')" title="發音" class="text-slate-400
+                <button onclick="speakText('${escapeAttr(w.word)}')" title="發音" class="text-slate-400 hover:text-brand-600 transition">
+                  <i data-lucide="volume-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </td>
+            <td class="py-3 px-4">
+              ${w.pos ? `<span class="text-xs font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">${escapeHtml(w.pos)}</span>` : '<span class="text-slate-300">-</span>'}
+            </td>
+            <td class="py-3 px-4 text-slate-700 dark:text-slate-200">${escapeHtml(w.meaning)}</td>
+            <td class="py-3 px-4 text-center">${statusBadge}</td>
+            <td class="py-3 px-4 text-right">
+              <div class="inline-flex items-center gap-1.5">
+                ${toggleBtn}
+                ${deleteBtn}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function markWordAsUnfamiliar(wordId) {
+      const p = getWordProgress(wordId);
+      setWordProgress(wordId, {
+        status: 'learning',
+        wrongCount: Math.max(1, p.wrongCount),
+        streak: 0,
+        lastMistakeDate: getTodayDateStr()
+      }, true);
+      renderAll();
+      showToast('已加入「錯題複習區」並同步雲端！');
+    }
+
+    function markWordMastered(wordId) {
+      setWordProgress(wordId, {
+        status: 'mastered',
+        wrongCount: 0,
+        streak: 2
+      }, true);
+      renderAll();
+      showToast('已標記為精熟並移出錯題區！');
+    }
+
+    function deleteWord(wordId) {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      const deck = getActiveDeck();
+      deck.words = deck.words.filter(w => w.id !== wordId);
+      saveState(true);
+      renderAll();
+      showToast('已刪除單字');
+    }
+
+    function exportCurrentDeckCSV() {
+      const deck = getActiveDeck();
+      if (deck.words.length === 0) {
+        showToast('目前單字庫沒有資料可匯出');
+        return;
+      }
+      const csvRows = ['Word,POS,Meaning'];
+      deck.words.forEach(w => {
+        csvRows.push(`"${w.word.replace(/"/g, '""')}","${(w.pos || '').replace(/"/g, '""')}","${w.meaning.replace(/"/g, '""')}"`);
+      });
+      const blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${deck.name}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ==================== DEDICATED MISTAKE ZONE ====================
+    function renderMistakeZone() {
+      const scopeSelect = document.getElementById('mistake-deck-filter');
+      const severitySelect = document.getElementById('mistake-severity-filter');
+      const scope = scopeSelect ? scopeSelect.value : 'all';
+      const severity = severitySelect ? severitySelect.value : 'all';
+
+      let items = getAllMistakeItems(scope);
+      document.getElementById('mistake-zone-count').textContent = items.length;
+
+      if (severity === 'high') {
+        items = items.filter(i => i.progress.wrongCount >= 2);
+      } else if (severity === 'learning') {
+        items = items.filter(i => i.progress.wrongCount < 2);
+      }
+
+      const tbody = document.getElementById('mistake-table-body');
+      const emptyBox = document.getElementById('empty-mistake-state');
+
+      if (items.length === 0) {
+        tbody.innerHTML = '';
+        emptyBox.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      emptyBox.classList.add('hidden');
+      tbody.innerHTML = items.map(item => {
+        const { wordObj: w, deckName, progress: p } = item;
+        const severityBadge = p.wrongCount >= 2
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300"><i data-lucide="flame" class="w-3 h-3"></i> 錯 ${p.wrongCount} 次 (高頻錯題)</span>`
+          : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">學習中 / 錯 ${p.wrongCount} 次</span>`;
+
+        return `
+          <tr class="hover:bg-rose-50/40 dark:hover:bg-slate-700/30 transition">
+            <td class="py-3.5 px-4">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-base text-slate-900 dark:text-white">${escapeHtml(w.word)}</span>
+                <button onclick="speakText('${escapeAttr(w.word)}')" class="text-slate-400 hover:text-brand-600 transition">
+                  <i data-lucide="volume-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </td>
+            <td class="py-3.5 px-4 text-xs font-mono text-slate-500">${escapeHtml(w.pos || '-')}</td>
+            <td class="py-3.5 px-4 font-medium text-slate-700 dark:text-slate-200">${escapeHtml(w.meaning)}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-500">${escapeHtml(deckName)}</td>
+            <td class="py-3.5 px-4 text-center">${severityBadge}</td>
+            <td class="py-3.5 px-4 text-right">
+              <button onclick="markWordMastered('${w.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition inline-flex items-center gap-1">
+                <i data-lucide="check" class="w-3.5 h-3.5"></i> 已學會移出
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function clearAllMistakesForUser() {
+      const items = getAllMistakeItems('all');
+      if (items.length === 0) return;
+      if (!confirm(`確定要將全部 ${items.length} 個錯題標記為已精熟並清空錯題區嗎？`)) return;
+      items.forEach(i => {
+        setWordProgress(i.wordObj.id, { status: 'mastered', wrongCount: 0, streak: 2 }, false);
+      });
+      saveState(true);
+      renderAll();
+      showToast('已將全部錯題標記為精熟並同步雲端！');
+    }
+
+    function startMistakeDrill(mode) {
+      const scope = document.getElementById('mistake-deck-filter').value;
+      const items = getAllMistakeItems(scope);
+      if (items.length === 0) {
+        showToast('目前沒有錯題可練習，太棒了！');
+        return;
+      }
+
+      const words = items.map(i => i.wordObj);
+      switchTab('practice');
+
+      quizState = {
+        mode: mode,
+        scope: 'mistakes',
+        questions: shuffleArray([...words]),
+        currentIndex: 0,
+        correctCount: 0,
+        wrongWords: [],
+        answered: false,
+        hintLevel: 0,
+        startTimeMs: Date.now(),
+        timerInterval: null
+      };
+
+      startLiveTimer();
+      document.getElementById('practice-lobby').classList.add('hidden');
+      document.getElementById('quiz-summary').classList.add('hidden');
+      document.getElementById('quiz-arena').classList.remove('hidden');
+
+      const modeNames = {
+        en2zh: '錯題特訓・英翻中',
+        zh2en: '錯題特訓・中翻英',
+        spelling: '錯題特訓・拼字聽寫',
+        mixed: '錯題特訓・綜合挑戰'
+      };
+      document.getElementById('quiz-mode-badge').textContent = modeNames[mode] || '錯題特訓';
+      renderCurrentQuestion();
+    }
+
+    // ==================== ADMIN UPLOAD & BULK IMPORT PARSER ====================
+    let parsedImportBuffer = [];
+
+    function parseRawTextToWords(rawText) {
+      const lines = rawText.split(/\r?\n/);
+      const results = [];
+      const posRegex = /^(n\.|v\.|vt\.|vi\.|adj\.|adv\.|prep\.|conj\.|pron\.|phr\.|aux\.|art\.|interj\.|名詞|動詞|形容詞|副詞|片語)$/i;
+
+      for (let line of lines) {
+        line = line.trim();
+        if (!line) continue;
+        if (/^(word|english|單字|英文)[\t,|\-:]/i.test(line)) continue;
+
+        let parts = [];
+        if (line.includes('\t')) {
+          parts = line.split('\t').map(s => s.trim()).filter(Boolean);
+        } else if (line.includes(',')) {
+          parts = line.split(',').map(s => s.trim()).filter(Boolean);
+        } else if (line.includes('，')) {
+          parts = line.split('，').map(s => s.trim()).filter(Boolean);
+        } else if (/\s+[-–—]\s+/.test(line)) {
+          parts = line.split(/\s+[-–—]\s+/).map(s => s.trim()).filter(Boolean);
+        } else if (line.includes(':')) {
+          parts = line.split(':').map(s => s.trim()).filter(Boolean);
+        } else if (line.includes('：')) {
+          parts = line.split('：').map(s => s.trim()).filter(Boolean);
+        } else {
+          const match = line.match(/^([a-zA-Z\s\-']+)\s+(.+)$/);
+          if (match) {
+            parts = [match[1].trim(), match[2].trim()];
+          }
+        }
+
+        if (parts.length >= 2) {
+          const word = parts[0];
+          let pos = '';
+          let meaning = '';
+
+          if (parts.length >= 3 && posRegex.test(parts[1])) {
+            pos = parts[1];
+            meaning = parts.slice(2).join('；');
+          } else {
+            const inlinePos = parts[1].match(/^(\(?[a-zA-Z]+\.\)?)\s*(.+)$/);
+            if (inlinePos) {
+              pos = inlinePos[1].replace(/[()]/g, '');
+              meaning = inlinePos[2];
+            } else {
+              meaning = parts.slice(1).join('；');
+            }
+          }
+
+          if (word && meaning) {
+            results.push({ word, pos, meaning });
+          }
+        }
+      }
+      return results;
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('bulk-textarea').value = e.target.result;
+        previewBulkImport();
+        showToast(`已讀取檔案「${file.name}」`);
+      };
+      reader.readAsText(file);
+    }
+
+    function previewBulkImport() {
+      const raw = document.getElementById('bulk-textarea').value;
+      parsedImportBuffer = parseRawTextToWords(raw);
+      document.getElementById('preview-count').textContent = parsedImportBuffer.length;
+    }
+
+    function fillSampleImportText() {
+      document.getElementById('bulk-textarea').value = [
+        'abandon, v., 放棄；拋棄',
+        'barrier, n., 障礙；隔閡',
+        'candidate, n., 候選人；應試者',
+        'distinct, adj., 明顯不同的；獨特的',
+        'emphasize, v., 強調；著重',
+        'flexible, adj., 有彈性的；靈活的',
+        'guarantee, v., 保證；擔保',
+        'hesitate, v., 猶豫；躊躇'
+      ].join('\n');
+      previewBulkImport();
+    }
+
+    function clearImportBox() {
+      document.getElementById('bulk-textarea').value = '';
+      document.getElementById('file-upload').value = '';
+      parsedImportBuffer = [];
+      document.getElementById('preview-count').textContent = '0';
+    }
+
+    function confirmBulkImport() {
+      if (!currentUser || currentUser.role !== 'admin') {
+        showToast('僅限老師管理者匯入單字！');
+        return;
+      }
+      if (parsedImportBuffer.length === 0) {
+        previewBulkImport();
+      }
+      if (parsedImportBuffer.length === 0) {
+        showToast('請先輸入或上傳有效的單字資料！');
+        return;
+      }
+
+      const deck = getActiveDeck();
+      let addedCount = 0;
+      let updatedCount = 0;
+
+      parsedImportBuffer.forEach(item => {
+        const existing = deck.words.find(w => w.word.toLowerCase() === item.word.toLowerCase());
+        if (existing) {
+          existing.meaning = item.meaning;
+          if (item.pos) existing.pos = item.pos;
+          updatedCount++;
+        } else {
+          deck.words.push({
+            id: 'w-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+            word: item.word,
+            pos: item.pos,
+            meaning: item.meaning
+          });
+          addedCount++;
+        }
+      });
+
+      saveState(true);
+      clearImportBox();
+      renderAll();
+      switchAdminSubTab('decks');
+      showToast(`匯入完成至「${deck.name}」！新增 ${addedCount} 筆，更新 ${updatedCount} 筆`);
+    }
+
+    function handleSingleAdd(event) {
+      event.preventDefault();
+      if (!currentUser || currentUser.role !== 'admin') {
+        showToast('僅限老師管理者新增單字！');
+        return;
+      }
+      const word = document.getElementById('single-word').value.trim();
+      const pos = document.getElementById('single-pos').value;
+      const meaning = document.getElementById('single-meaning').value.trim();
+      if (!word || !meaning) return;
+
+      const deck = getActiveDeck();
+      deck.words.unshift({
+        id: 'w-' + Date.now(),
+        word,
+        pos,
+        meaning
+      });
+
+      saveState(true);
+      document.getElementById('single-word').value = '';
+      document.getElementById('single-meaning').value = '';
+      renderAll();
+      showToast(`已將「${word}」加入「${deck.name}」`);
+    }
+
+    // ==================== VIEW 2: INTERACTIVE QUIZ ENGINE ====================
+    function setPracticeScope(scope) {
+      quizState.scope = scope;
+      const btnAll = document.getElementById('scope-btn-all');
+      const btnMistakes = document.getElementById('scope-btn-mistakes');
+      if (scope === 'all') {
+        btnAll.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-brand-600 dark:text-brand-400 shadow-sm transition';
+        btnMistakes.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-rose-600 transition flex items-center justify-center gap-1';
+      } else {
+        btnMistakes.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white shadow-sm transition flex items-center justify-center gap-1';
+        btnAll.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-800 transition';
+      }
+    }
+
+    function backToPracticeLobby() {
+      if (quizState.timerInterval) {
+        clearInterval(quizState.timerInterval);
+        quizState.timerInterval = null;
+      }
+      document.getElementById('practice-lobby').classList.remove('hidden');
+      document.getElementById('quiz-arena').classList.add('hidden');
+      document.getElementById('quiz-summary').classList.add('hidden');
+      updateStats();
+    }
+
+    function startLiveTimer() {
+      if (quizState.timerInterval) clearInterval(quizState.timerInterval);
+      const updateClock = () => {
+        const elapsedSec = Math.max(0, Math.floor((Date.now() - quizState.startTimeMs) / 1000));
+        const mins = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
+        const secs = String(elapsedSec % 60).padStart(2, '0');
+        const el = document.getElementById('quiz-live-timer');
+        if (el) el.innerHTML = `<i data-lucide="clock" class="w-3 h-3 text-brand-500"></i> ${mins}:${secs}`;
+      };
+      updateClock();
+      quizState.timerInterval = setInterval(updateClock, 1000);
+    }
+
+    function startQuiz(mode, customWordList = null) {
+      const deck = getActiveDeck();
+      let sourceWords = customWordList;
+
+      if (!sourceWords) {
+        if (quizState.scope === 'mistakes') {
+          sourceWords = deck.words.filter(w => {
+            const p = getWordProgress(w.id);
+            return p.status === 'learning' || p.wrongCount > 0;
+          });
+          if (sourceWords.length === 0) {
+            showToast('本單元目前沒有錯題！已為您切換為「本單元全部單字」');
+            setPracticeScope('all');
+            sourceWords = deck.words;
+          }
+        } else {
+          sourceWords = deck.words;
+        }
+      }
+
+      if (sourceWords.length === 0) {
+        showToast('單字庫是空的，請切換其他單字庫或請老師上傳單字！');
+        return;
+      }
+
+      const maxCount = parseInt(document.getElementById('quiz-count').value, 10) || 10;
+      const shuffled = shuffleArray([...sourceWords]).slice(0, maxCount);
+
+      quizState = {
+        mode,
+        scope: quizState.scope,
+        questions: shuffled,
+        currentIndex: 0,
+        correctCount: 0,
+        wrongWords: [],
+        answered: false,
+        hintLevel: 0,
+        startTimeMs: Date.now(),
+        timerInterval: null
+      };
+
+      startLiveTimer();
+      document.getElementById('practice-lobby').classList.add('hidden');
+      document.getElementById('quiz-summary').classList.add('hidden');
+      document.getElementById('quiz-arena').classList.remove('hidden');
+
+      const modeNames = { en2zh: '英翻中', zh2en: '中翻英', spelling: '拼字聽寫', mixed: '綜合挑戰' };
+      document.getElementById('quiz-mode-badge').textContent = modeNames[mode] || mode;
+
+      renderCurrentQuestion();
+    }
+
+    function exitQuiz() {
+      const completedCount = quizState.currentIndex + (quizState.answered ? 1 : 0);
+      if (completedCount > 0) {
+        if (confirm(`您已完成 ${completedCount} 題，要結束並記錄本次練習成果嗎？`)) {
+          quizState.questions = quizState.questions.slice(0, completedCount);
+          finishQuiz();
+          return;
+        }
+      }
+      backToPracticeLobby();
+    }
+
+    function renderCurrentQuestion() {
+      const q = quizState.questions[quizState.currentIndex];
+      const total = quizState.questions.length;
+      quizState.answered = false;
+      quizState.hintLevel = 0;
+
+      const effectiveMode = quizState.mode === 'mixed'
+        ? ['en2zh', 'zh2en', 'spelling'][quizState.currentIndex % 3]
+        : quizState.mode;
+      quizState.currentEffectiveMode = effectiveMode;
+
+      document.getElementById('quiz-current-num').textContent = quizState.currentIndex + 1;
+      document.getElementById('quiz-total-num').textContent = total;
+      document.getElementById('quiz-progress-bar').style.width = `${((quizState.currentIndex) / total) * 100}%`;
+
+      const feedback = document.getElementById('quiz-feedback');
+      feedback.classList.add('hidden');
+
+      const posTag = document.getElementById('quiz-pos-tag');
+      const mistakeTag = document.getElementById('quiz-mistake-tag');
+      const qText = document.getElementById('quiz-question-text');
+      const hintText = document.getElementById('quiz-hint-text');
+      const audioBtn = document.getElementById('quiz-audio-btn');
+      const optionsGrid = document.getElementById('quiz-options-grid');
+      const spellingArea = document.getElementById('quiz-spelling-area');
+
+      const wp = getWordProgress(q.id);
+      if (wp.status === 'learning' || wp.wrongCount > 0) {
+        mistakeTag.classList.remove('hidden');
+      } else {
+        mistakeTag.classList.add('hidden');
+      }
+
+      if (q.pos) {
+        posTag.textContent = q.pos;
+        posTag.classList.remove('hidden');
+      } else {
+        posTag.classList.add('hidden');
+      }
+
+      if (effectiveMode === 'en2zh') {
+        qText.textContent = q.word;
+        hintText.textContent = '請選出正確的中文解釋';
+        audioBtn.classList.remove('hidden');
+        optionsGrid.classList.remove('hidden');
+        spellingArea.classList.add('hidden');
+        speakText(q.word);
+        renderMultipleChoiceOptions(q, 'meaning');
+      } else if (effectiveMode === 'zh2en') {
+        qText.textContent = q.meaning;
+        hintText.textContent = '請選出對應的英文單字';
+        audioBtn.classList.add('hidden');
+        optionsGrid.classList.remove('hidden');
+        spellingArea.classList.add('hidden');
+        renderMultipleChoiceOptions(q, 'word');
+      } else if (effectiveMode === 'spelling') {
+        qText.textContent = q.meaning;
+        hintText.textContent = `提示：共 ${q.word.length} 個字母（可點擊右側喇叭聽發音）`;
+        audioBtn.classList.remove('hidden');
+        optionsGrid.classList.add('hidden');
+        spellingArea.classList.remove('hidden');
+        speakText(q.word);
+
+        const input = document.getElementById('spelling-input');
+        input.value = '';
+        input.disabled = false;
+        input.className = 'w-full text-center text-2xl font-mono font-bold tracking-wider py-3.5 px-4 rounded-2xl border-2 border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 focus:outline-none focus:border-brand-500 transition';
+        document.getElementById('spelling-submit-btn').disabled = false;
+        setTimeout(() => input.focus(), 50);
+      }
+      lucide.createIcons();
+    }
+
+    function renderMultipleChoiceOptions(correctWordObj, field) {
+      const allPoolWords = appState.decks.flatMap(d => d.words);
+      let distractors = allPoolWords.filter(w => w.id !== correctWordObj.id && w[field] !== correctWordObj[field]);
+      distractors = shuffleArray(distractors).slice(0, 3);
+
+      const fallbackPool = [
+        { word: 'significant', meaning: '重大的；顯著的' },
+        { word: 'temporary', meaning: '暫時的；臨時的' },
+        { word: 'maintain', meaning: '維持；保養' },
+        { word: 'establish', meaning: '建立；設立' }
+      ];
+      let fIdx = 0;
+      while (distractors.length < 3 && fIdx < fallbackPool.length) {
+        if (fallbackPool[fIdx][field] !== correctWordObj[field]) {
+          distractors.push(fallbackPool[fIdx]);
+        }
+        fIdx++;
+      }
+
+      const choices = shuffleArray([correctWordObj, ...distractors]);
+      const grid = document.getElementById('quiz-options-grid');
+
+      grid.innerHTML = choices.map((choice, idx) => {
+        const isCorrect = choice[field] === correctWordObj[field];
+        return `
+          <button type="button" onclick="handleChoiceSelect(this, ${isCorrect})" data-correct="${isCorrect}"
+            class="choice-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-brand-500 dark:hover:border-brand-400 bg-slate-50/50 dark:bg-slate-900/40 transition flex items-center justify-between gap-3 group">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-xs font-bold flex items-center justify-center text-slate-500 group-hover:text-brand-600">${idx + 1}</span>
+              <span class="font-semibold text-base ${field === 'word' ? 'font-mono text-lg' : ''}">${escapeHtml(choice[field])}</span>
+            </div>
+            <span class="status-icon"></span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function handleChoiceSelect(btnEl, isCorrect) {
+      if (quizState.answered) return;
+      quizState.answered = true;
+
+      const currentWord = quizState.questions[quizState.currentIndex];
+      const allBtns = document.querySelectorAll('.choice-btn');
+
+      allBtns.forEach(b => {
+        b.disabled = true;
+        const btnIsCorrect = b.getAttribute('data-correct') === 'true';
+        if (btnIsCorrect) {
+          b.classList.remove('border-slate-200', 'dark:border-slate-700');
+          b.classList.add('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-900/30', 'text-emerald-800', 'dark:text-emerald-200');
+          b.querySelector('.status-icon').innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>`;
+        } else if (b === btnEl && !isCorrect) {
+          b.classList.remove('border-slate-200', 'dark:border-slate-700');
+          b.classList.add('border-rose-500', 'bg-rose-50', 'dark:bg-rose-900/30', 'text-rose-800', 'dark:text-rose-200', 'shake');
+          b.querySelector('.status-icon').innerHTML = `<i data-lucide="x-circle" class="w-5 h-5 text-rose-600"></i>`;
+        }
+      });
+
+      if (quizState.currentEffectiveMode === 'zh2en') {
+        speakText(currentWord.word);
+      }
+
+      recordAnswerResult(currentWord, isCorrect);
+      lucide.createIcons();
+    }
+
+    function revealSpellingHint() {
+      const q = quizState.questions[quizState.currentIndex];
+      quizState.hintLevel++;
+      const word = q.word;
+      let masked = '';
+      for (let i = 0; i < word.length; i++) {
+        if (word[i] === ' ' || word[i] === '-') {
+          masked += word[i];
+        } else if (i === 0 || (quizState.hintLevel >= 2 && i === word.length - 1)) {
+          masked += word[i];
+        } else {
+          masked += ' _ ';
+        }
+      }
+      document.getElementById('quiz-hint-text').textContent = `字母提示：${masked} (共 ${word.length} 字母)`;
+      document.getElementById('spelling-input').focus();
+    }
+
+    function handleSpellingSubmit() {
+      if (quizState.answered) {
+        nextQuestion();
+        return;
+      }
+
+      const input = document.getElementById('spelling-input');
+      const userAns = input.value.trim();
+      if (!userAns) {
+        input.classList.add('shake');
+        setTimeout(() => input.classList.remove('shake'), 400);
+        return;
+      }
+
+      quizState.answered = true;
+      input.disabled = true;
+      document.getElementById('spelling-submit-btn').disabled = true;
+
+      const currentWord = quizState.questions[quizState.currentIndex];
+      const isCorrect = userAns.toLowerCase() === currentWord.word.toLowerCase();
+
+      if (isCorrect) {
+        input.classList.add('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-900/30', 'text-emerald-700', 'dark:text-emerald-300');
+      } else {
+        input.classList.add('border-rose-500', 'bg-rose-50', 'dark:bg-rose-900/30', 'text-rose-700', 'dark:text-rose-300', 'shake');
+      }
+
+      speakText(currentWord.word);
+      recordAnswerResult(currentWord, isCorrect, userAns);
+    }
+
+    function recordAnswerResult(wordObj, isCorrect, userTyped = '') {
+      const feedback = document.getElementById('quiz-feedback');
+      const icon = document.getElementById('feedback-icon');
+      const title = document.getElementById('feedback-title');
+      const detail = document.getElementById('feedback-detail');
+      const p = getWordProgress(wordObj.id);
+
+      feedback.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'dark:bg-emerald-900/30', 'dark:border-emerald-800', 'dark:text-emerald-200', 'bg-rose-50', 'border-rose-200', 'text-rose-800', 'dark:bg-rose-900/30', 'dark:border-rose-800', 'dark:text-rose-200');
+
+      if (isCorrect) {
+        quizState.correctCount++;
+        const newStreak = (p.streak || 0) + 1;
+        const wasMistake = (p.status === 'learning' || p.wrongCount > 0);
+        let extraMsg = '';
+
+        if (wasMistake && newStreak >= 2) {
+          setWordProgress(wordObj.id, { status: 'mastered', wrongCount: 0, streak: newStreak }, false);
+          extraMsg = ' 🎉 連續答對 2 次，已自動移出錯題區！';
+        } else if (wasMistake) {
+          setWordProgress(wordObj.id, { streak: newStreak }, false);
+          extraMsg = `（再答對 ${2 - newStreak} 次即可移出錯題區）`;
+        } else {
+          setWordProgress(wordObj.id, { status: 'mastered', streak: newStreak }, false);
+        }
+
+        feedback.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'dark:bg-emerald-900/30', 'dark:border-emerald-800', 'dark:text-emerald-200');
+        icon.setAttribute('data-lucide', 'check-circle-2');
+        title.textContent = '答對了！' + extraMsg;
+        detail.textContent = `${wordObj.word} (${wordObj.pos || ''}) — ${wordObj.meaning}`;
+      } else {
+        quizState.wrongWords.push(wordObj);
+        setWordProgress(wordObj.id, {
+          status: 'learning',
+          wrongCount: (p.wrongCount || 0) + 1,
+          streak: 0,
+          lastMistakeDate: getTodayDateStr()
+        }, false);
+
+        feedback.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800', 'dark:bg-rose-900/30', 'dark:border-rose-800', 'dark:text-rose-200');
+        icon.setAttribute('data-lucide', 'alert-circle');
+        title.textContent = '答錯了，已自動收錄至「錯題複習區」！';
+
+        if (quizState.currentEffectiveMode === 'spelling' && userTyped) {
+          detail.innerHTML = `你的拼字：<span class="line-through font-mono">${escapeHtml(userTyped)}</span> ｜ 正確拼法：<strong class="font-mono text-base underline">${escapeHtml(wordObj.word)}</strong> (${escapeHtml(wordObj.meaning)})`;
+        } else {
+          detail.innerHTML = `正確答案：<strong>${escapeHtml(wordObj.word)}</strong> (${escapeHtml(wordObj.pos || '')}) — ${escapeHtml(wordObj.meaning)}`;
+        }
+      }
+
+      const nextBtn = document.getElementById('next-question-btn');
+      nextBtn.textContent = (quizState.currentIndex + 1 >= quizState.questions.length) ? '查看測驗結果 →' : '下一題 →';
+      updateStats();
+      lucide.createIcons();
+    }
+
+    function nextQuestion() {
+      if (quizState.currentIndex + 1 < quizState.questions.length) {
+        quizState.currentIndex++;
+        renderCurrentQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function formatDurationZh(sec) {
+      if (sec < 60) {
+        return `共 ${sec} 秒 (約 ${(sec / 60).toFixed(1)} 分)`;
+      }
+      const mins = Math.floor(sec / 60);
+      const remSec = sec % 60;
+      return remSec > 0 ? `共 ${mins} 分 ${remSec} 秒` : `共 ${mins} 分鐘`;
+    }
+
+    function finishQuiz() {
+      if (quizState.timerInterval) {
+        clearInterval(quizState.timerInterval);
+        quizState.timerInterval = null;
+      }
+
+      const durationSec = Math.max(1, Math.round((Date.now() - quizState.startTimeMs) / 1000));
+      const durationMinLabel = (durationSec / 60).toFixed(1) + ' 分鐘';
+
+      document.getElementById('quiz-arena').classList.add('hidden');
+      document.getElementById('quiz-summary').classList.remove('hidden');
+
+      const total = quizState.questions.length;
+      const accuracy = Math.round((quizState.correctCount / total) * 100);
+
+      document.getElementById('summary-total-words').textContent = `${total} 字`;
+      document.getElementById('summary-duration').textContent = durationMinLabel;
+      document.getElementById('summary-accuracy').textContent = `${accuracy}%`;
+      document.getElementById('summary-correct').textContent = quizState.correctCount;
+      document.getElementById('summary-wrong').textContent = quizState.wrongWords.length;
+
+      const deck = getActiveDeck();
+      const modeNames = { en2zh: '英翻中', zh2en: '中翻英', spelling: '拼字聽寫', mixed: '錯題綜合特訓' };
+      const now = new Date();
+      const dateOnly = getTodayDateStr();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      appState.records.unshift({
+        id: 'rec-' + Date.now(),
+        date: `${dateOnly} ${timeStr}`,
+        dateOnly: dateOnly,
+        studentName: currentUser ? currentUser.name : '訪客',
+        deckName: quizState.scope === 'mistakes' ? `[錯題特訓] ${deck.name}` : deck.name,
+        modeLabel: modeNames[quizState.mode] || quizState.mode,
+        wordsCount: total,
+        durationSec: durationSec,
+        correctCount: quizState.correctCount,
+        accuracy: accuracy
+      });
+      saveState(true);
+
+      const wrongBox = document.getElementById('summary-wrong-list-box');
+      const wrongList = document.getElementById('summary-wrong-list');
+      const retryBtn = document.getElementById('retry-wrong-btn');
+
+      if (quizState.wrongWords.length > 0) {
+        wrongBox.classList.remove('hidden');
+        retryBtn.classList.remove('hidden');
+        wrongList.innerHTML = quizState.wrongWords.map(w => `
+          <div class="flex items-center justify-between bg-rose-50/70 dark:bg-rose-900/20 px-3 py-2 rounded-xl text-xs">
+            <span class="font-bold text-rose-700 dark:text-rose-300">${escapeHtml(w.word)}</span>
+            <span class="text-slate-600 dark:text-slate-300">${escapeHtml(w.meaning)}</span>
+          </div>
+        `).join('');
+      } else {
+        wrongBox.classList.add('hidden');
+        retryBtn.classList.add('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    function retryWrongWords() {
+      if (quizState.wrongWords.length === 0) return;
+      startQuiz(quizState.mode, [...quizState.wrongWords]);
+    }
+
+    // ==================== ADMIN DASHBOARD FUNCTIONS ====================
+    function switchAdminSubTab(sub) {
+      const panels = ['decks', 'upload', 'records'];
+      panels.forEach(p => {
+        const panelEl = document.getElementById(`admin-panel-${p}`);
+        const btnEl = document.getElementById(`admin-subtab-${p}`);
+        if (!panelEl || !btnEl) return;
+        if (p === sub) {
+          panelEl.classList.remove('hidden');
+          btnEl.className = 'px-3.5 py-2 rounded-xl bg-white text-amber-700 font-bold text-xs sm:text-sm shadow-sm transition flex items-center gap-1';
+        } else {
+          panelEl.classList.add('hidden');
+          btnEl.className = 'px-3.5 py-2 rounded-xl bg-amber-700/40 text-white hover:bg-amber-700/60 font-semibold text-xs sm:text-sm transition flex items-center gap-1';
+        }
+      });
+
+      if (sub === 'decks') {
+        renderAdminDeckList();
+        renderAdminWordTable();
+      } else if (sub === 'upload') {
+        renderDeckSelector();
+      } else if (sub === 'records') {
+        renderAdminRecords();
+      }
+      lucide.createIcons();
+    }
+
+    function renderAdminDeckList() {
+      const container = document.getElementById('admin-deck-list');
+      if (!container) return;
+
+      container.innerHTML = appState.decks.map(d => {
+        const isActive = d.id === appState.activeDeckId;
+        return `
+          <div onclick="selectDeck('${d.id}')" class="p-3 rounded-xl border cursor-pointer transition flex items-center justify-between gap-2 ${isActive ? 'border-brand-500 bg-brand-50/70 dark:bg-brand-900/20' : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/40'}">
+            <div class="min-w-0">
+              <div class="font-bold text-sm truncate ${isActive ? 'text-brand-700 dark:text-brand-300' : 'text-slate-800 dark:text-slate-200'}">${escapeHtml(d.name)}</div>
+              <div class="text-xs text-slate-400 mt-0.5">共 ${d.words.length} 個單字</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
+              <button onclick="adminRenameDeck('${d.id}')" title="修改單字庫名稱" class="p-1.5 rounded-lg text-slate-500 hover:text-brand-600 hover:bg-white dark:hover:bg-slate-800 transition">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="adminDeleteDeck('${d.id}')" title="刪除整個單字庫" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-white dark:hover:bg-slate-800 transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function adminRenameDeck(deckId) {
+      const deck = appState.decks.find(d => d.id === deckId);
+      if (!deck) return;
+      const newName = prompt('請輸入新的單字庫名稱：', deck.name);
+      if (!newName || !newName.trim() || newName.trim() === deck.name) return;
+      deck.name = newName.trim();
+      saveState(true);
+      renderAll();
+      showToast(`已將單字庫改名為「${deck.name}」`);
+    }
+
+    function adminDeleteDeck(deckId) {
+      if (appState.decks.length <= 1) {
+        showToast('系統至少需保留一個單字庫！');
+        return;
+      }
+      const deck = appState.decks.find(d => d.id === deckId);
+      if (!deck) return;
+      if (!confirm(`確定要刪除單字庫「${deck.name}」及其中的 ${deck.words.length} 個單字嗎？`)) return;
+
+      appState.decks = appState.decks.filter(d => d.id !== deckId);
+      if (appState.activeDeckId === deckId) {
+        appState.activeDeckId = appState.decks[0].id;
+      }
+      selectedAdminWordIds.clear();
+      saveState(true);
+      renderAll();
+      showToast(`已刪除單字庫「${deck.name}」`);
+    }
+
+    function renderAdminWordTable() {
+      const deck = getActiveDeck();
+      const titleEl = document.getElementById('admin-current-deck-title');
+      if (titleEl) titleEl.textContent = `${deck.name} (${deck.words.length} 字)`;
+
+      const targetSelect = document.getElementById('admin-target-deck');
+      const otherDecks = appState.decks.filter(d => d.id !== deck.id);
+      if (targetSelect) {
+        if (otherDecks.length === 0) {
+          targetSelect.innerHTML = `<option value="">(請先新增其他單字庫)</option>`;
+        } else {
+          targetSelect.innerHTML = otherDecks.map(d => `<option value="${d.id}">移動至：${escapeHtml(d.name)}</option>`).join('');
+        }
+      }
+
+      document.getElementById('admin-selected-count').textContent = selectedAdminWordIds.size;
+      const selectAllCb = document.getElementById('admin-select-all');
+      if (selectAllCb) {
+        selectAllCb.checked = deck.words.length > 0 && selectedAdminWordIds.size === deck.words.length;
+      }
+
+      const tbody = document.getElementById('admin-word-tbody');
+      if (!tbody) return;
+
+      if (deck.words.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400 text-xs">此單字庫目前無單字，請切換至「2. 上傳匯入單字」新增內容</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = deck.words.map(w => {
+        const checked = selectedAdminWordIds.has(w.id) ? 'checked' : '';
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition">
+            <td class="py-2.5 px-3 text-center">
+              <input type="checkbox" ${checked} onchange="toggleAdminWordCheck('${w.id}', this.checked)" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
+            </td>
+            <td class="py-2.5 px-3 font-bold text-slate-800 dark:text-white">${escapeHtml(w.word)}</td>
+            <td class="py-2.5 px-3 text-xs font-mono text-slate-500">${escapeHtml(w.pos || '-')}</td>
+            <td class="py-2.5 px-3 text-slate-600 dark:text-slate-300">${escapeHtml(w.meaning)}</td>
+            <td class="py-2.5 px-3 text-right">
+              <button onclick="adminEditWord('${w.id}')" title="編輯單字" class="p-1 text-slate-400 hover:text-brand-600 transition">
+                <i data-lucide="edit-3" class="w-4 h-4"></i>
+              </button>
+              <button onclick="adminDeleteSingleWord('${w.id}')" title="刪除此字" class="p-1 text-slate-400 hover:text-rose-600 transition">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function toggleAdminWordCheck(wordId, isChecked) {
+      if (isChecked) {
+        selectedAdminWordIds.add(wordId);
+      } else {
+        selectedAdminWordIds.delete(wordId);
+      }
+      document.getElementById('admin-selected-count').textContent = selectedAdminWordIds.size;
+    }
+
+    function toggleAdminSelectAll(isChecked) {
+      const deck = getActiveDeck();
+      selectedAdminWordIds.clear();
+      if (isChecked) {
+        deck.words.forEach(w => selectedAdminWordIds.add(w.id));
+      }
+      renderAdminWordTable();
+    }
+
+    function adminBatchMoveWords() {
+      if (selectedAdminWordIds.size === 0) {
+        showToast('請先勾選要移動的單字！');
+        return;
+      }
+      const targetDeckId = document.getElementById('admin-target-deck').value;
+      const targetDeck = appState.decks.find(d => d.id === targetDeckId);
+      if (!targetDeck) {
+        showToast('請先建立另一個目標單字庫！');
+        return;
+      }
+
+      const sourceDeck = getActiveDeck();
+      const wordsToMove = sourceDeck.words.filter(w => selectedAdminWordIds.has(w.id));
+      sourceDeck.words = sourceDeck.words.filter(w => !selectedAdminWordIds.has(w.id));
+
+      wordsToMove.forEach(w => {
+        const exists = targetDeck.words.find(tw => tw.word.toLowerCase() === w.word.toLowerCase());
+        if (!exists) {
+          targetDeck.words.push(w);
+        }
+      });
+
+      const movedCount = wordsToMove.length;
+      selectedAdminWordIds.clear();
+      saveState(true);
+      renderAll();
+      showToast(`已成功將 ${movedCount} 個單字移動至「${targetDeck.name}」`);
+    }
+
+    function adminBatchDeleteWords() {
+      if (selectedAdminWordIds.size === 0) {
+        showToast('請先勾選要刪除的單字！');
+        return;
+      }
+      const count = selectedAdminWordIds.size;
+      if (!confirm(`確定要從目前單字庫刪除這 ${count} 個單字嗎？`)) return;
+
+      const sourceDeck = getActiveDeck();
+      sourceDeck.words = sourceDeck.words.filter(w => !selectedAdminWordIds.has(w.id));
+      selectedAdminWordIds.clear();
+      saveState(true);
+      renderAll();
+      showToast(`已刪除 ${count} 個單字`);
+    }
+
+    function adminEditWord(wordId) {
+      const deck = getActiveDeck();
+      const w = deck.words.find(item => item.id === wordId);
+      if (!w) return;
+
+      const newWord = prompt('修改英文單字：', w.word);
+      if (newWord === null || !newWord.trim()) return;
+      const newPos = prompt('修改詞性（例如 n. / v. / adj.）：', w.pos || '');
+      if (newPos === null) return;
+      const newMeaning = prompt('修改中文解釋：', w.meaning);
+      if (newMeaning === null || !newMeaning.trim()) return;
+
+      w.word = newWord.trim();
+      w.pos = newPos.trim();
+      w.meaning = newMeaning.trim();
+      saveState(true);
+      renderAll();
+      showToast(`已更新單字「${w.word}」`);
+    }
+
+    function adminDeleteSingleWord(wordId) {
+      const deck = getActiveDeck();
+      deck.words = deck.words.filter(w => w.id !== wordId);
+      selectedAdminWordIds.delete(wordId);
+      saveState(true);
+      renderAll();
+      showToast('已刪除該單字');
+    }
+
+    // ==================== ADMIN: STUDENT PRACTICE RECORDS ====================
+    function renderAdminRecords() {
+      const records = appState.records || [];
+      document.getElementById('admin-record-badge').textContent = records.length;
+
+      const studentFilter = (document.getElementById('admin-filter-student')?.value || '').trim().toLowerCase();
+      const dateFilter = document.getElementById('admin-filter-date')?.value || '';
+
+      const filtered = records.filter(r => {
+        const matchStudent = !studentFilter || r.studentName.toLowerCase().includes(studentFilter);
+        const matchDate = !dateFilter || r.dateOnly === dateFilter;
+        return matchStudent && matchDate;
+      });
+
+      const totalWords = filtered.reduce((acc, r) => acc + (r.wordsCount || 0), 0);
+      const totalSeconds = filtered.reduce((acc, r) => acc + (r.durationSec || 0), 0);
+      const totalMinutes = (totalSeconds / 60).toFixed(1);
+      const uniqueStudents = new Set(filtered.map(r => r.studentName.toLowerCase())).size;
+
+      document.getElementById('admin-stat-sessions').textContent = `${filtered.length} 次`;
+      document.getElementById('admin-stat-minutes').textContent = `共 ${totalMinutes} 分鐘`;
+      document.getElementById('admin-stat-words').textContent = `${totalWords} 字`;
+      document.getElementById('admin-stat-students').textContent = `${uniqueStudents} 人`;
+
+      const tbody = document.getElementById('admin-records-tbody');
+      const emptyBox = document.getElementById('admin-records-empty');
+      if (!tbody) return;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyBox.classList.remove('hidden');
+        return;
+      }
+
+      emptyBox.classList.add('hidden');
+      tbody.innerHTML = filtered.map(r => {
+        const accColor = r.accuracy >= 80 ? 'text-emerald-600 bg-emerald-50 dark:bg-emerald-900/30 dark:text-emerald-400' : (r.accuracy >= 60 ? 'text-amber-600 bg-amber-50 dark:bg-amber-900/30 dark:text-amber-400' : 'text-rose-600 bg-rose-50 dark:bg-rose-900/30 dark:text-rose-400');
+        const durationDisplay = r.durationSec ? formatDurationZh(r.durationSec) : '未記錄';
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition">
+            <td class="py-3 px-4 text-xs font-mono text-slate-600 dark:text-slate-300 font-semibold">${escapeHtml(r.date)}</td>
+            <td class="py-3 px-4 font-bold text-slate-900 dark:text-white">${escapeHtml(r.studentName)}</td>
+            <td class="py-3 px-4 text-xs text-slate-600 dark:text-slate-300">
+              <span class="font-medium">${escapeHtml(r.deckName)}</span>
+              <span class="ml-1.5 px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300">${escapeHtml(r.modeLabel)}</span>
+            </td>
+            <td class="py-3 px-4 text-center">
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300">
+                <i data-lucide="clock" class="w-3 h-3"></i> ${durationDisplay}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-center font-bold text-brand-600 dark:text-brand-400">練了 ${r.wordsCount} 個單字</td>
+            <td class="py-3 px-4 text-center">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${accColor}">${r.accuracy}% (${r.correctCount}/${r.wordsCount})</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function exportStudentRecordsCSV() {
+      const records = appState.records || [];
+      if (records.length === 0) {
+        showToast('目前尚無學生練習紀錄可匯出');
+        return;
+      }
+      const csvRows = ['練習日期時間,學生英文名字,單字庫,練習模式,練習時長(分鐘),練習單字數,答對題數,正確率(%)'];
+      records.forEach(r => {
+        const mins = r.durationSec ? (r.durationSec / 60).toFixed(1) : '0';
+        csvRows.push(`"${r.date}","${r.studentName}","${r.deckName}","${r.modeLabel}",${mins},${r.wordsCount},${r.correctCount},${r.accuracy}`);
+      });
+      const blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `優華單字練習系統_學生學習成果報表_${getTodayDateStr()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function clearStudentRecords() {
+      if (!confirm('確定要清空所有學生的練習成果紀錄嗎？此動作無法復原。')) return;
+      appState.records = [];
+      saveState(true);
+      renderAdminRecords();
+      showToast('已清空所有學生練習紀錄');
+    }
+
+    // ==================== SPEECH & KEYBOARD SHORTCUTS ====================
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = 0.92;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function speakCurrentQuizWord() {
+      const q = quizState.questions[quizState.currentIndex];
+      if (q) speakText(q.word);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('quiz-arena').classList.contains('hidden')) return;
+
+      if (quizState.answered && e.key === 'Enter' && quizState.currentEffectiveMode !== 'spelling') {
+        e.preventDefault();
+        nextQuestion();
+        return;
+      }
+
+      if (!quizState.answered && quizState.currentEffectiveMode !== 'spelling') {
+        const num = parseInt(e.key, 10);
+        if (num >= 1 && num <= 4) {
+          const btns = document.querySelectorAll('.choice-btn');
+          if (btns[num - 1]) btns[num - 1].click();
+        }
+      }
+    });
+
+    // ==================== UTILITIES ====================
+    function getTodayDateStr() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      if (!str) return '';
+      return str.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
