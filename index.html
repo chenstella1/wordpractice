@@ -46,6 +46,23 @@
       30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
       40%, 60% { transform: translate3d(4px, 0, 0); }
     }
+    .admin-row-selected {
+      background-color: rgba(99, 102, 241, 0.12) !important;
+    }
+    .dark .admin-row-selected {
+      background-color: rgba(99, 102, 241, 0.24) !important;
+    }
+    .inline-editable {
+      cursor: text;
+      border-radius: 6px;
+      padding: 2px 6px;
+      margin: -2px -6px;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .inline-editable:hover {
+      background-color: rgba(99, 102, 241, 0.12);
+      box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.35);
+    }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
@@ -580,26 +597,37 @@
         </div>
 
         <div class="lg:col-span-8 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 shadow-sm space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-700 pb-4">
-            <div>
-              <h3 class="font-bold text-base flex items-center gap-2">
-                <i data-lucide="arrow-left-right" class="w-4 h-4 text-brand-600"></i>
-                單字調度：<span id="admin-current-deck-title" class="text-brand-600 dark:text-brand-400"></span>
-              </h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">勾選下方單字可批次移動至其他單字庫，或進行刪除與編輯。</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <select id="admin-target-deck" class="bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-medium focus:outline-none"></select>
-              <button onclick="adminBatchMoveWords()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition flex items-center gap-1">
-                <i data-lucide="folder-input" class="w-3.5 h-3.5"></i> 移動選取 (<span id="admin-selected-count">0</span>)
+          <div class="flex flex-col gap-3 border-b border-slate-200 dark:border-slate-700 pb-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-base flex items-center gap-2">
+                  <i data-lucide="arrow-left-right" class="w-4 h-4 text-brand-600"></i>
+                  單字調度：<span id="admin-current-deck-title" class="text-brand-600 dark:text-brand-400"></span>
+                </h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  直接點擊<strong>英文單字、詞性或中文解釋</strong>即可修改；也可<strong>反白拖曳多行</strong>後複製至其他單字庫或刪行。
+                </p>
+              </div>
+              <button type="button" onclick="clearAdminSelection()" class="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-white underline self-start sm:self-auto">
+                取消反白 (<span id="admin-selected-count">0</span>)
               </button>
-              <button onclick="adminBatchDeleteWords()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition flex items-center gap-1">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> 刪除選取
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 bg-slate-50 dark:bg-slate-900/70 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700">
+              <select id="admin-target-deck" class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-medium focus:outline-none"></select>
+              <button type="button" onclick="adminBatchCopyWords()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition flex items-center gap-1">
+                <i data-lucide="copy-plus" class="w-3.5 h-3.5"></i> 複製反白至單字庫
+              </button>
+              <button type="button" onclick="adminBatchMoveWords()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition flex items-center gap-1">
+                <i data-lucide="folder-input" class="w-3.5 h-3.5"></i> 移動反白
+              </button>
+              <button type="button" onclick="adminBatchDeleteWords()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition flex items-center gap-1">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> 刪除反白行
               </button>
             </div>
           </div>
 
-          <div class="overflow-x-auto max-h-[480px]">
+          <div class="overflow-x-auto max-h-[480px] select-none">
             <table class="w-full text-left border-collapse">
               <thead class="sticky top-0 bg-slate-50 dark:bg-slate-900 z-10">
                 <tr class="border-b border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-500">
@@ -607,10 +635,10 @@
                     <input type="checkbox" id="admin-select-all" onchange="toggleAdminSelectAll(this.checked)" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
                   </th>
                   <th class="py-2.5 px-3 w-14 text-center">編號</th>
-                  <th class="py-2.5 px-3">英文單字</th>
-                  <th class="py-2.5 px-3 w-20">詞性</th>
-                  <th class="py-2.5 px-3">中文解釋</th>
-                  <th class="py-2.5 px-3 w-24 text-right">編輯 / 刪除</th>
+                  <th class="py-2.5 px-3">英文單字 <span class="font-normal text-[11px] text-slate-400">(點字修改)</span></th>
+                  <th class="py-2.5 px-3 w-24">詞性 <span class="font-normal text-[11px] text-slate-400">(點改)</span></th>
+                  <th class="py-2.5 px-3">中文解釋 <span class="font-normal text-[11px] text-slate-400">(點字修改)</span></th>
+                  <th class="py-2.5 px-3 w-16 text-right">刪行</th>
                 </tr>
               </thead>
               <tbody id="admin-word-tbody" class="divide-y divide-slate-100 dark:divide-slate-700/60 text-sm"></tbody>
@@ -1033,6 +1061,10 @@
 
     let appState = loadState();
     let selectedAdminWordIds = new Set();
+    let lastAdminClickedIndex = null;
+    let isDraggingAdminRows = false;
+    let dragSelectMode = true;
+    let activeInlineEdit = null; // { wordId, field }
 
     function getUserKey() {
       return currentUser ? `${currentUser.role}:${currentUser.name.toLowerCase()}` : 'guest';
@@ -1136,6 +1168,62 @@
       lucide.createIcons();
     });
 
+    document.addEventListener('mouseup', () => {
+      if (isDraggingAdminRows) {
+        isDraggingAdminRows = false;
+        syncAdminSelectionUI();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      // 管理者後台反白行快捷刪除（未在輸入框編輯時）
+      const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+      const isEditingField = activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select';
+      if (
+        !isEditingField &&
+        currentUser &&
+        currentUser.role === 'admin' &&
+        !document.getElementById('view-admin').classList.contains('hidden') &&
+        !document.getElementById('admin-panel-decks').classList.contains('hidden') &&
+        selectedAdminWordIds.size > 0 &&
+        (e.key === 'Delete' || e.key === 'Backspace')
+      ) {
+        e.preventDefault();
+        adminBatchDeleteWords();
+        return;
+      }
+
+      if (document.getElementById('quiz-arena').classList.contains('hidden')) return;
+
+      // 1. 已作答後：按 Space (空白鍵) 進入下一題
+      if (quizState.answered && (e.code === 'Space' || e.key === ' ')) {
+        e.preventDefault();
+        nextQuestion();
+        return;
+      }
+
+      // 2. 尚未作答時（選擇題模式）：數字鍵 1~4 選取，Enter 提交答案
+      if (!quizState.answered && quizState.currentEffectiveMode !== 'spelling') {
+        const num = parseInt(e.key, 10);
+        if (num >= 1 && num <= 4) {
+          const btns = document.querySelectorAll('.choice-btn');
+          if (btns[num - 1]) {
+            e.preventDefault();
+            highlightChoiceSelection(num - 1);
+          }
+          return;
+        }
+
+        if (e.key === 'Enter') {
+          const btns = document.querySelectorAll('.choice-btn');
+          if (quizState.selectedChoiceIndex >= 0 && btns[quizState.selectedChoiceIndex]) {
+            e.preventDefault();
+            btns[quizState.selectedChoiceIndex].click();
+          }
+        }
+      }
+    });
+
     function renderAll() {
       renderDeckSelector();
       renderWordTable();
@@ -1189,6 +1277,8 @@
         renderMistakeZone();
       } else if (tabName === 'admin') {
         selectedAdminWordIds.clear();
+        lastAdminClickedIndex = null;
+        activeInlineEdit = null;
         renderAdminDeckList();
         renderAdminWordTable();
         renderAdminRecords();
@@ -1228,6 +1318,8 @@
     function selectDeck(deckId) {
       appState.activeDeckId = deckId;
       selectedAdminWordIds.clear();
+      lastAdminClickedIndex = null;
+      activeInlineEdit = null;
       saveState(true);
       renderAll();
     }
@@ -2222,6 +2314,7 @@
         appState.activeDeckId = appState.decks[0].id;
       }
       selectedAdminWordIds.clear();
+      lastAdminClickedIndex = null;
       saveState(true);
       renderAll();
       showToast(`已刪除單字庫「${deck.name}」`);
@@ -2238,11 +2331,157 @@
         if (otherDecks.length === 0) {
           targetSelect.innerHTML = `<option value="">(請先新增其他單字庫)</option>`;
         } else {
-          targetSelect.innerHTML = otherDecks.map(d => `<option value="${d.id}">移動至：${escapeHtml(d.name)}</option>`).join('');
+          targetSelect.innerHTML = otherDecks.map(d => `<option value="${d.id}">目標單字庫：${escapeHtml(d.name)}</option>`).join('');
         }
       }
 
-      document.getElementById('admin-selected-count').textContent = selectedAdminWordIds.size;
+      const tbody = document.getElementById('admin-word-tbody');
+      if (!tbody) return;
+
+      if (deck.words.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400 text-xs">此單字庫目前無單字，請切換至「2. 上傳匯入單字」新增內容</td></tr>`;
+        syncAdminSelectionUI();
+        return;
+      }
+
+      tbody.innerHTML = deck.words.map((w, idx) => {
+        const isSelected = selectedAdminWordIds.has(w.id);
+        const isEditingWord = activeInlineEdit && activeInlineEdit.wordId === w.id && activeInlineEdit.field === 'word';
+        const isEditingPos = activeInlineEdit && activeInlineEdit.wordId === w.id && activeInlineEdit.field === 'pos';
+        const isEditingMeaning = activeInlineEdit && activeInlineEdit.wordId === w.id && activeInlineEdit.field === 'meaning';
+
+        const wordCellContent = isEditingWord
+          ? `<input type="text" data-inline-input="word" value="${escapeAttr(w.word)}" onmousedown="event.stopPropagation()" onkeydown="handleInlineKeydown(event, '${w.id}', 'word')" onblur="commitInlineEdit('${w.id}', 'word', this.value)" class="w-full px-2 py-1 rounded-lg border-2 border-brand-500 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold text-sm focus:outline-none" />`
+          : `<span class="inline-editable font-bold text-slate-800 dark:text-white block" title="點擊直接修改英文單字" onmousedown="event.stopPropagation()" onclick="startInlineEdit('${w.id}', 'word')">${escapeHtml(w.word)}</span>`;
+
+        const posCellContent = isEditingPos
+          ? `<input type="text" data-inline-input="pos" value="${escapeAttr(w.pos || '')}" placeholder="n./v./adj." onmousedown="event.stopPropagation()" onkeydown="handleInlineKeydown(event, '${w.id}', 'pos')" onblur="commitInlineEdit('${w.id}', 'pos', this.value)" class="w-20 px-2 py-1 rounded-lg border-2 border-brand-500 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-mono text-xs focus:outline-none" />`
+          : `<span class="inline-editable text-xs font-mono text-slate-500 dark:text-slate-300 inline-block min-w-[28px]" title="點擊直接修改詞性" onmousedown="event.stopPropagation()" onclick="startInlineEdit('${w.id}', 'pos')">${escapeHtml(w.pos || '無')}</span>`;
+
+        const meaningCellContent = isEditingMeaning
+          ? `<input type="text" data-inline-input="meaning" value="${escapeAttr(w.meaning)}" onmousedown="event.stopPropagation()" onkeydown="handleInlineKeydown(event, '${w.id}', 'meaning')" onblur="commitInlineEdit('${w.id}', 'meaning', this.value)" class="w-full px-2 py-1 rounded-lg border-2 border-brand-500 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:outline-none" />`
+          : `<span class="inline-editable text-slate-600 dark:text-slate-300 block" title="點擊直接修改中文解釋" onmousedown="event.stopPropagation()" onclick="startInlineEdit('${w.id}', 'meaning')">${escapeHtml(w.meaning)}</span>`;
+
+        return `
+          <tr data-admin-row-id="${w.id}" data-admin-row-index="${idx}"
+            onmousedown="handleAdminRowMouseDown(event, ${idx}, '${w.id}')"
+            onmouseenter="handleAdminRowMouseEnter(${idx}, '${w.id}')"
+            class="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition cursor-pointer ${isSelected ? 'admin-row-selected' : ''}">
+            <td class="py-2.5 px-3 text-center" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">
+              <input type="checkbox" class="admin-row-checkbox rounded border-slate-300 text-brand-600 focus:ring-brand-500" ${isSelected ? 'checked' : ''} onchange="toggleAdminWordCheck('${w.id}', this.checked, ${idx})" />
+            </td>
+            <td class="py-2.5 px-3 text-center text-xs font-mono text-slate-500 dark:text-slate-400">${idx + 1}</td>
+            <td class="py-2.5 px-3">${wordCellContent}</td>
+            <td class="py-2.5 px-3">${posCellContent}</td>
+            <td class="py-2.5 px-3">${meaningCellContent}</td>
+            <td class="py-2.5 px-3 text-right" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">
+              <button type="button" onclick="adminDeleteSingleWord('${w.id}')" title="刪除此行" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      syncAdminSelectionUI();
+      lucide.createIcons();
+
+      if (activeInlineEdit) {
+        const inputEl = tbody.querySelector(`input[data-inline-input="${activeInlineEdit.field}"]`);
+        if (inputEl) {
+          inputEl.focus();
+          inputEl.select();
+        }
+      }
+    }
+
+    function startInlineEdit(wordId, field) {
+      activeInlineEdit = { wordId, field };
+      renderAdminWordTable();
+    }
+
+    function handleInlineKeydown(event, wordId, field) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        commitInlineEdit(wordId, field, event.target.value);
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        activeInlineEdit = null;
+        renderAdminWordTable();
+      }
+    }
+
+    function commitInlineEdit(wordId, field, rawValue) {
+      if (!activeInlineEdit || activeInlineEdit.wordId !== wordId || activeInlineEdit.field !== field) return;
+      activeInlineEdit = null;
+
+      const deck = getActiveDeck();
+      const w = deck.words.find(item => item.id === wordId);
+      if (!w) {
+        renderAdminWordTable();
+        return;
+      }
+
+      const trimmed = (rawValue || '').trim();
+      if ((field === 'word' || field === 'meaning') && !trimmed) {
+        showToast(field === 'word' ? '英文單字不可為空' : '中文解釋不可為空');
+        renderAdminWordTable();
+        return;
+      }
+
+      const fieldLabels = { word: '英文單字', pos: '詞性', meaning: '中文解釋' };
+      if (w[field] !== trimmed) {
+        w[field] = trimmed;
+        saveState(true);
+        renderAll();
+        showToast(`已更新「${w.word}」的${fieldLabels[field]}`);
+      } else {
+        renderAdminWordTable();
+      }
+    }
+
+    function handleAdminRowMouseDown(event, rowIndex, wordId) {
+      if (event.button !== 0) return;
+      const deck = getActiveDeck();
+
+      if (event.shiftKey && lastAdminClickedIndex !== null) {
+        const start = Math.min(lastAdminClickedIndex, rowIndex);
+        const end = Math.max(lastAdminClickedIndex, rowIndex);
+        for (let i = start; i <= end; i++) {
+          if (deck.words[i]) selectedAdminWordIds.add(deck.words[i].id);
+        }
+        syncAdminSelectionUI();
+        return;
+      }
+
+      isDraggingAdminRows = true;
+      if (selectedAdminWordIds.has(wordId)) {
+        selectedAdminWordIds.delete(wordId);
+        dragSelectMode = false;
+      } else {
+        selectedAdminWordIds.add(wordId);
+        dragSelectMode = true;
+      }
+      lastAdminClickedIndex = rowIndex;
+      syncAdminSelectionUI();
+    }
+
+    function handleAdminRowMouseEnter(rowIndex, wordId) {
+      if (!isDraggingAdminRows) return;
+      if (dragSelectMode) {
+        selectedAdminWordIds.add(wordId);
+      } else {
+        selectedAdminWordIds.delete(wordId);
+      }
+      lastAdminClickedIndex = rowIndex;
+      syncAdminSelectionUI();
+    }
+
+    function syncAdminSelectionUI() {
+      const deck = getActiveDeck();
+      const countEl = document.getElementById('admin-selected-count');
+      if (countEl) countEl.textContent = selectedAdminWordIds.size;
+
       const selectAllCb = document.getElementById('admin-select-all');
       if (selectAllCb) {
         selectAllCb.checked = deck.words.length > 0 && selectedAdminWordIds.size === deck.words.length;
@@ -2251,43 +2490,29 @@
       const tbody = document.getElementById('admin-word-tbody');
       if (!tbody) return;
 
-      if (deck.words.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400 text-xs">此單字庫目前無單字，請切換至「2. 上傳匯入單字」新增內容</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = deck.words.map((w, idx) => {
-        const checked = selectedAdminWordIds.has(w.id) ? 'checked' : '';
-        return `
-          <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition">
-            <td class="py-2.5 px-3 text-center">
-              <input type="checkbox" ${checked} onchange="toggleAdminWordCheck('${w.id}', this.checked)" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
-            </td>
-            <td class="py-2.5 px-3 text-center text-xs font-mono text-slate-500 dark:text-slate-400">${idx + 1}</td>
-            <td class="py-2.5 px-3 font-bold text-slate-800 dark:text-white">${escapeHtml(w.word)}</td>
-            <td class="py-2.5 px-3 text-xs font-mono text-slate-500">${escapeHtml(w.pos || '-')}</td>
-            <td class="py-2.5 px-3 text-slate-600 dark:text-slate-300">${escapeHtml(w.meaning)}</td>
-            <td class="py-2.5 px-3 text-right">
-              <button onclick="adminEditWord('${w.id}')" title="編輯單字" class="p-1 text-slate-400 hover:text-brand-600 transition">
-                <i data-lucide="edit-3" class="w-4 h-4"></i>
-              </button>
-              <button onclick="adminDeleteSingleWord('${w.id}')" title="刪除此字" class="p-1 text-slate-400 hover:text-rose-600 transition">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-      lucide.createIcons();
+      tbody.querySelectorAll('tr[data-admin-row-id]').forEach(tr => {
+        const id = tr.getAttribute('data-admin-row-id');
+        const checked = selectedAdminWordIds.has(id);
+        tr.classList.toggle('admin-row-selected', checked);
+        const cb = tr.querySelector('.admin-row-checkbox');
+        if (cb) cb.checked = checked;
+      });
     }
 
-    function toggleAdminWordCheck(wordId, isChecked) {
+    function clearAdminSelection() {
+      selectedAdminWordIds.clear();
+      lastAdminClickedIndex = null;
+      syncAdminSelectionUI();
+    }
+
+    function toggleAdminWordCheck(wordId, isChecked, rowIndex) {
       if (isChecked) {
         selectedAdminWordIds.add(wordId);
       } else {
         selectedAdminWordIds.delete(wordId);
       }
-      document.getElementById('admin-selected-count').textContent = selectedAdminWordIds.size;
+      if (typeof rowIndex === 'number') lastAdminClickedIndex = rowIndex;
+      syncAdminSelectionUI();
     }
 
     function toggleAdminSelectAll(isChecked) {
@@ -2296,12 +2521,51 @@
       if (isChecked) {
         deck.words.forEach(w => selectedAdminWordIds.add(w.id));
       }
-      renderAdminWordTable();
+      syncAdminSelectionUI();
+    }
+
+    function adminBatchCopyWords() {
+      if (selectedAdminWordIds.size === 0) {
+        showToast('請先反白或勾選要複製的單字行！');
+        return;
+      }
+      const targetDeckId = document.getElementById('admin-target-deck').value;
+      const targetDeck = appState.decks.find(d => d.id === targetDeckId);
+      if (!targetDeck) {
+        showToast('請先建立另一個目標單字庫！');
+        return;
+      }
+
+      const sourceDeck = getActiveDeck();
+      const wordsToCopy = sourceDeck.words.filter(w => selectedAdminWordIds.has(w.id));
+      let added = 0;
+      let updated = 0;
+
+      wordsToCopy.forEach(w => {
+        const existing = targetDeck.words.find(tw => tw.word.toLowerCase() === w.word.toLowerCase());
+        if (existing) {
+          existing.meaning = w.meaning;
+          if (w.pos) existing.pos = w.pos;
+          updated++;
+        } else {
+          targetDeck.words.push({
+            id: 'w-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+            word: w.word,
+            pos: w.pos || '',
+            meaning: w.meaning
+          });
+          added++;
+        }
+      });
+
+      saveState(true);
+      renderAll();
+      showToast(`已複製 ${wordsToCopy.length} 行至「${targetDeck.name}」（新增 ${added}、更新 ${updated}）`);
     }
 
     function adminBatchMoveWords() {
       if (selectedAdminWordIds.size === 0) {
-        showToast('請先勾選要移動的單字！');
+        showToast('請先反白或勾選要移動的單字行！');
         return;
       }
       const targetDeckId = document.getElementById('admin-target-deck').value;
@@ -2324,6 +2588,7 @@
 
       const movedCount = wordsToMove.length;
       selectedAdminWordIds.clear();
+      lastAdminClickedIndex = null;
       saveState(true);
       renderAll();
       showToast(`已成功將 ${movedCount} 個單字移動至「${targetDeck.name}」`);
@@ -2331,38 +2596,19 @@
 
     function adminBatchDeleteWords() {
       if (selectedAdminWordIds.size === 0) {
-        showToast('請先勾選要刪除的單字！');
+        showToast('請先反白或勾選要刪除的單字行！');
         return;
       }
       const count = selectedAdminWordIds.size;
-      if (!confirm(`確定要從目前單字庫刪除這 ${count} 個單字嗎？`)) return;
+      if (!confirm(`確定要從目前單字庫刪除反白的這 ${count} 行單字嗎？`)) return;
 
       const sourceDeck = getActiveDeck();
       sourceDeck.words = sourceDeck.words.filter(w => !selectedAdminWordIds.has(w.id));
       selectedAdminWordIds.clear();
+      lastAdminClickedIndex = null;
       saveState(true);
       renderAll();
-      showToast(`已刪除 ${count} 個單字`);
-    }
-
-    function adminEditWord(wordId) {
-      const deck = getActiveDeck();
-      const w = deck.words.find(item => item.id === wordId);
-      if (!w) return;
-
-      const newWord = prompt('修改英文單字：', w.word);
-      if (newWord === null || !newWord.trim()) return;
-      const newPos = prompt('修改詞性（例如 n. / v. / adj.）：', w.pos || '');
-      if (newPos === null) return;
-      const newMeaning = prompt('修改中文解釋：', w.meaning);
-      if (newMeaning === null || !newMeaning.trim()) return;
-
-      w.word = newWord.trim();
-      w.pos = newPos.trim();
-      w.meaning = newMeaning.trim();
-      saveState(true);
-      renderAll();
-      showToast(`已更新單字「${w.word}」`);
+      showToast(`已刪除 ${count} 行單字`);
     }
 
     function adminDeleteSingleWord(wordId) {
@@ -2371,7 +2617,7 @@
       selectedAdminWordIds.delete(wordId);
       saveState(true);
       renderAll();
-      showToast('已刪除該單字');
+      showToast('已刪除該行單字');
     }
 
     // ==================== ADMIN: STUDENT PRACTICE RECORDS ====================
@@ -2477,38 +2723,6 @@
       const q = quizState.questions[quizState.currentIndex];
       if (q) speakText(q.word);
     }
-
-    document.addEventListener('keydown', (e) => {
-      if (document.getElementById('quiz-arena').classList.contains('hidden')) return;
-
-      // 1. 已作答後：按 Space (空白鍵) 進入下一題
-      if (quizState.answered && (e.code === 'Space' || e.key === ' ')) {
-        e.preventDefault();
-        nextQuestion();
-        return;
-      }
-
-      // 2. 尚未作答時（選擇題模式）：數字鍵 1~4 選取，Enter 提交答案
-      if (!quizState.answered && quizState.currentEffectiveMode !== 'spelling') {
-        const num = parseInt(e.key, 10);
-        if (num >= 1 && num <= 4) {
-          const btns = document.querySelectorAll('.choice-btn');
-          if (btns[num - 1]) {
-            e.preventDefault();
-            highlightChoiceSelection(num - 1);
-          }
-          return;
-        }
-
-        if (e.key === 'Enter') {
-          const btns = document.querySelectorAll('.choice-btn');
-          if (quizState.selectedChoiceIndex >= 0 && btns[quizState.selectedChoiceIndex]) {
-            e.preventDefault();
-            btns[quizState.selectedChoiceIndex].click();
-          }
-        }
-      }
-    });
 
     // ==================== UTILITIES ====================
     function getTodayDateStr() {
