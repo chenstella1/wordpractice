@@ -371,7 +371,7 @@
 
           <div id="quiz-spelling-area" class="hidden space-y-4">
             <div class="relative max-w-md mx-auto">
-              <input type="text" id="spelling-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="請輸入英文單字..." onkeydown="if(event.key==='Enter') handleSpellingSubmit()" class="w-full text-center text-2xl font-mono font-bold tracking-wider py-3.5 px-4 rounded-2xl border-2 border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 focus:outline-none focus:border-brand-500 transition" />
+              <input type="text" id="spelling-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="請輸入英文單字..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); handleSpellingSubmit(); }" class="w-full text-center text-2xl font-mono font-bold tracking-wider py-3.5 px-4 rounded-2xl border-2 border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 focus:outline-none focus:border-brand-500 transition" />
             </div>
 
             <div class="flex items-center justify-center gap-3">
@@ -394,7 +394,7 @@
                 </div>
               </div>
               <button id="next-question-btn" onclick="nextQuestion()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shrink-0 hover:opacity-90 transition">
-                下一題 →
+                下一題 (空白鍵) →
               </button>
             </div>
           </div>
@@ -1085,6 +1085,7 @@
       correctCount: 0,
       wrongWords: [],
       answered: false,
+      selectedChoiceIndex: -1,
       hintLevel: 0,
       startTimeMs: 0,
       timerInterval: null
@@ -1514,6 +1515,7 @@
         correctCount: 0,
         wrongWords: [],
         answered: false,
+        selectedChoiceIndex: -1,
         hintLevel: 0,
         startTimeMs: Date.now(),
         timerInterval: null
@@ -1773,6 +1775,7 @@
         correctCount: 0,
         wrongWords: [],
         answered: false,
+        selectedChoiceIndex: -1,
         hintLevel: 0,
         startTimeMs: Date.now(),
         timerInterval: null
@@ -1805,6 +1808,7 @@
       const q = quizState.questions[quizState.currentIndex];
       const total = quizState.questions.length;
       quizState.answered = false;
+      quizState.selectedChoiceIndex = -1;
       quizState.hintLevel = 0;
 
       const effectiveMode = quizState.mode === 'mixed'
@@ -1843,7 +1847,7 @@
 
       if (effectiveMode === 'en2zh') {
         qText.textContent = q.word;
-        hintText.textContent = '請選出正確的中文解釋';
+        hintText.textContent = '請選出正確的中文解釋（可按數字鍵 1~4 選擇，按 Enter 提交）';
         audioBtn.classList.remove('hidden');
         optionsGrid.classList.remove('hidden');
         spellingArea.classList.add('hidden');
@@ -1851,14 +1855,14 @@
         renderMultipleChoiceOptions(q, 'meaning');
       } else if (effectiveMode === 'zh2en') {
         qText.textContent = q.meaning;
-        hintText.textContent = '請選出對應的英文單字';
+        hintText.textContent = '請選出對應的英文單字（可按數字鍵 1~4 選擇，按 Enter 提交）';
         audioBtn.classList.add('hidden');
         optionsGrid.classList.remove('hidden');
         spellingArea.classList.add('hidden');
         renderMultipleChoiceOptions(q, 'word');
       } else if (effectiveMode === 'spelling') {
         qText.textContent = q.meaning;
-        hintText.textContent = `提示：共 ${q.word.length} 個字母（可點擊右側喇叭聽發音）`;
+        hintText.textContent = `提示：共 ${q.word.length} 個字母（按 Enter 提交答案）`;
         audioBtn.classList.remove('hidden');
         optionsGrid.classList.add('hidden');
         spellingArea.classList.remove('hidden');
@@ -1911,6 +1915,18 @@
       }).join('');
     }
 
+    function highlightChoiceSelection(index) {
+      const btns = document.querySelectorAll('.choice-btn');
+      btns.forEach((b, i) => {
+        if (i === index) {
+          b.classList.add('border-brand-500', 'bg-brand-50/60', 'dark:bg-brand-900/20', 'ring-2', 'ring-brand-500/30');
+        } else {
+          b.classList.remove('border-brand-500', 'bg-brand-50/60', 'dark:bg-brand-900/20', 'ring-2', 'ring-brand-500/30');
+        }
+      });
+      quizState.selectedChoiceIndex = index;
+    }
+
     function handleChoiceSelect(btnEl, isCorrect) {
       if (quizState.answered) return;
       quizState.answered = true;
@@ -1920,13 +1936,14 @@
 
       allBtns.forEach(b => {
         b.disabled = true;
+        b.classList.remove('ring-2', 'ring-brand-500/30', 'bg-brand-50/60', 'dark:bg-brand-900/20');
         const btnIsCorrect = b.getAttribute('data-correct') === 'true';
         if (btnIsCorrect) {
-          b.classList.remove('border-slate-200', 'dark:border-slate-700');
+          b.classList.remove('border-slate-200', 'dark:border-slate-700', 'border-brand-500');
           b.classList.add('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-900/30', 'text-emerald-800', 'dark:text-emerald-200');
           b.querySelector('.status-icon').innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>`;
         } else if (b === btnEl && !isCorrect) {
-          b.classList.remove('border-slate-200', 'dark:border-slate-700');
+          b.classList.remove('border-slate-200', 'dark:border-slate-700', 'border-brand-500');
           b.classList.add('border-rose-500', 'bg-rose-50', 'dark:bg-rose-900/30', 'text-rose-800', 'dark:text-rose-200', 'shake');
           b.querySelector('.status-icon').innerHTML = `<i data-lucide="x-circle" class="w-5 h-5 text-rose-600"></i>`;
         }
@@ -1960,7 +1977,6 @@
 
     function handleSpellingSubmit() {
       if (quizState.answered) {
-        nextQuestion();
         return;
       }
 
@@ -2039,7 +2055,7 @@
       }
 
       const nextBtn = document.getElementById('next-question-btn');
-      nextBtn.textContent = (quizState.currentIndex + 1 >= quizState.questions.length) ? '查看測驗結果 →' : '下一題 →';
+      nextBtn.textContent = (quizState.currentIndex + 1 >= quizState.questions.length) ? '查看測驗結果 (空白鍵) →' : '下一題 (空白鍵) →';
       updateStats();
       lucide.createIcons();
     }
@@ -2465,17 +2481,31 @@
     document.addEventListener('keydown', (e) => {
       if (document.getElementById('quiz-arena').classList.contains('hidden')) return;
 
-      if (quizState.answered && e.key === 'Enter' && quizState.currentEffectiveMode !== 'spelling') {
+      // 1. 已作答後：按 Space (空白鍵) 進入下一題
+      if (quizState.answered && (e.code === 'Space' || e.key === ' ')) {
         e.preventDefault();
         nextQuestion();
         return;
       }
 
+      // 2. 尚未作答時（選擇題模式）：數字鍵 1~4 選取，Enter 提交答案
       if (!quizState.answered && quizState.currentEffectiveMode !== 'spelling') {
         const num = parseInt(e.key, 10);
         if (num >= 1 && num <= 4) {
           const btns = document.querySelectorAll('.choice-btn');
-          if (btns[num - 1]) btns[num - 1].click();
+          if (btns[num - 1]) {
+            e.preventDefault();
+            highlightChoiceSelection(num - 1);
+          }
+          return;
+        }
+
+        if (e.key === 'Enter') {
+          const btns = document.querySelectorAll('.choice-btn');
+          if (quizState.selectedChoiceIndex >= 0 && btns[quizState.selectedChoiceIndex]) {
+            e.preventDefault();
+            btns[quizState.selectedChoiceIndex].click();
+          }
         }
       }
     });
