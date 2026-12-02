@@ -356,8 +356,6 @@
               開始配對 <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition"></i>
             </span>
           </div>
-
-
         </div>
       </div>
 
@@ -1598,7 +1596,8 @@
       deck.words.forEach(w => {
         csvRows.push(`"${w.word.replace(/"/g, '""')}","${(w.pos || '').replace(/"/g, '""')}","${w.meaning.replace(/"/g, '""')}"`);
       });
-      const blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(['﻿' + csvRows.join('
+')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -1721,18 +1720,19 @@
     let parsedImportBuffer = [];
 
     function parseRawTextToWords(rawText) {
-      const lines = rawText.split(/\r?\n/);
+      const lines = rawText.split(/?
+/);
       const results = [];
       const posRegex = /^(n\.|v\.|vt\.|vi\.|adj\.|adv\.|prep\.|conj\.|pron\.|phr\.|aux\.|art\.|interj\.|名詞|動詞|形容詞|副詞|片語)$/i;
 
       for (let line of lines) {
         line = line.trim();
         if (!line) continue;
-        if (/^(word|english|單字|英文)[\t,|\-:]/i.test(line)) continue;
+        if (/^(word|english|單字|英文)[	,|\-:]/i.test(line)) continue;
 
         let parts = [];
-        if (line.includes('\t')) {
-          parts = line.split('\t').map(s => s.trim()).filter(Boolean);
+        if (line.includes('	')) {
+          parts = line.split('	').map(s => s.trim()).filter(Boolean);
         } else if (line.includes(',')) {
           parts = line.split(',').map(s => s.trim()).filter(Boolean);
         } else if (line.includes('，')) {
@@ -1804,7 +1804,8 @@
         'flexible, adj., 有彈性的；靈活的',
         'guarantee, v., 保證；擔保',
         'hesitate, v., 猶豫；躊躇'
-      ].join('\n');
+      ].join('
+');
       previewBulkImport();
     }
 
@@ -2062,23 +2063,11 @@
     }
 
     function renderMultipleChoiceOptions(correctWordObj, field) {
-      const allPoolWords = appState.decks.flatMap(d => d.words);
-      let distractors = allPoolWords.filter(w => w.id !== correctWordObj.id && w[field] !== correctWordObj[field]);
-      distractors = shuffleArray(distractors).slice(0, 3);
-
-      const fallbackPool = [
-        { word: 'significant', meaning: '重大的；顯著的' },
-        { word: 'temporary', meaning: '暫時的；臨時的' },
-        { word: 'maintain', meaning: '維持；保養' },
-        { word: 'establish', meaning: '建立；設立' }
-      ];
-      let fIdx = 0;
-      while (distractors.length < 3 && fIdx < fallbackPool.length) {
-        if (fallbackPool[fIdx][field] !== correctWordObj[field]) {
-          distractors.push(fallbackPool[fIdx]);
-        }
-        fIdx++;
-      }
+      // 僅從學生目前正在練習的單字庫挑選干擾選項，不跨庫出題
+      const activeDeckWords = getActiveDeck().words || [];
+      const distractors = shuffleArray(
+        activeDeckWords.filter(w => w.id !== correctWordObj.id && w[field] !== correctWordObj[field])
+      ).slice(0, 3);
 
       const choices = shuffleArray([correctWordObj, ...distractors]);
       const grid = document.getElementById('quiz-options-grid');
@@ -2783,7 +2772,8 @@
         const mins = r.durationSec ? (r.durationSec / 60).toFixed(1) : '0';
         csvRows.push(`"${r.date}","${r.studentName}","${r.deckName}","${r.modeLabel}",${mins},${r.wordsCount},${r.correctCount},${r.accuracy}`);
       });
-      const blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(['﻿' + csvRows.join('
+')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -3001,7 +2991,7 @@
 
     function escapeAttr(str) {
       if (!str) return '';
-      return str.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      return str.replace(/'/g, "\'").replace(/"/g, '&quot;');
     }
   </script>
 </body>
