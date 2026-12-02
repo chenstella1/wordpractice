@@ -312,7 +312,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-4xl mx-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-5xl mx-auto">
           <div onclick="startQuiz('en2zh')" class="group cursor-pointer bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-brand-500 dark:hover:border-brand-500 rounded-2xl p-6 shadow-sm hover:shadow-md transition relative overflow-hidden">
             <div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-4 group-hover:scale-110 transition">
               <i data-lucide="languages" class="w-6 h-6"></i>
@@ -343,6 +343,17 @@
             <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">看中文提示與聽發音，親自鍵盤拼寫出完整英文單字，即時比對拼錯字母。</p>
             <span class="inline-flex items-center gap-1 text-xs font-semibold text-purple-600 dark:text-purple-400">
               開始練習 <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition"></i>
+            </span>
+          </div>
+
+          <div onclick="startMatchingGame()" class="group cursor-pointer bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-amber-500 dark:hover:border-amber-400 rounded-2xl p-6 shadow-sm hover:shadow-md transition relative overflow-hidden">
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-4 group-hover:scale-110 transition">
+              <i data-lucide="shuffle" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold mb-1">配對練習</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">系統隨機挑 6 個單字進行中英文配對，可隨時點選「換新的一組單字」重新配對。</p>
+            <span class="inline-flex items-center gap-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
+              開始配對 <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition"></i>
             </span>
           </div>
         </div>
@@ -466,6 +477,43 @@
           <button onclick="switchTab('mistakes')" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold transition flex items-center gap-1.5">
             <i data-lucide="flame" class="w-4 h-4"></i> 前往錯題集中區
           </button>
+        </div>
+      </div>
+
+      <!-- Matching Game Arena -->
+      <div id="matching-arena" class="hidden max-w-3xl mx-auto space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 shadow-sm">
+          <button type="button" onclick="exitMatchingGame()" class="text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white flex items-center gap-1">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> 返回測驗大廳
+          </button>
+
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300">
+              已配對：<span id="match-solved-count">0</span> / <span id="match-total-count">6</span>
+            </span>
+            <button type="button" onclick="loadNewMatchingSet()" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> 換新的一組單字
+            </button>
+          </div>
+        </div>
+
+        <div id="match-complete-banner" class="hidden bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div class="text-sm font-bold">🎉 本組 6 個單字全部配對完成了！</div>
+          <button type="button" onclick="loadNewMatchingSet()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+            換新的一組單字
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 space-y-2.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">英文單字（點選後配對右側中文）</div>
+            <div id="match-en-column" class="space-y-2.5"></div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 space-y-2.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">中文解釋</div>
+            <div id="match-zh-column" class="space-y-2.5"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -624,6 +672,9 @@
               <button type="button" onclick="adminBatchDeleteWords()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition flex items-center gap-1">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> 刪除反白行
               </button>
+              <button type="button" id="btn-admin-upload-sync-top" onclick="adminUploadAndSync()" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition flex items-center gap-1">
+                <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i> 上傳同步
+              </button>
             </div>
           </div>
 
@@ -728,9 +779,14 @@
                   <input type="text" id="single-meaning" required placeholder="例如：完成；實現" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
                 </div>
               </div>
-              <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white text-sm font-semibold transition mt-2">
-                加入單字庫
-              </button>
+              <div class="grid grid-cols-2 gap-2 mt-2">
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white text-sm font-semibold transition">
+                  加入單字庫
+                </button>
+                <button type="button" id="btn-admin-upload-sync" onclick="adminUploadAndSync()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-1.5">
+                  <i data-lucide="cloud-upload" class="w-4 h-4"></i> 上傳同步
+                </button>
+              </div>
             </form>
           </div>
 
@@ -876,6 +932,8 @@
       if (!CLOUD_SYNC_URL || !CLOUD_SYNC_URL.includes('/exec')) return;
       setSyncStatus('syncing', '正在儲存至雲端...');
       try {
+        appState.lastUpdated = Date.now();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
         await fetch(CLOUD_SYNC_URL, {
           method: 'POST',
           mode: 'no-cors',
@@ -890,6 +948,28 @@
         console.error('Cloud push error:', err);
         setSyncStatus('error', '雲端寫入失敗，已存本機');
       }
+    }
+
+    async function adminUploadAndSync() {
+      if (!currentUser || currentUser.role !== 'admin') {
+        showToast('僅限老師管理者執行上傳同步');
+        return;
+      }
+      const btn1 = document.getElementById('btn-admin-upload-sync');
+      const btn2 = document.getElementById('btn-admin-upload-sync-top');
+      if (btn1) btn1.disabled = true;
+      if (btn2) btn2.disabled = true;
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      updateStats();
+      await pushToCloud();
+
+      setTimeout(async () => {
+        await pullFromCloud(false);
+        if (btn1) btn1.disabled = false;
+        if (btn2) btn2.disabled = false;
+        showToast('單字庫已上傳同步至雲端！使用者重新整理即可看到最新單字');
+      }, 900);
     }
 
     // ==================== AUTH & ROLE STATE ====================
@@ -1166,6 +1246,12 @@
       applyAuthUI();
       await pullFromCloud(false);
       lucide.createIcons();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && currentUser && currentUser.role === 'student') {
+        pullFromCloud(false);
+      }
     });
 
     document.addEventListener('mouseup', () => {
@@ -1815,6 +1901,8 @@
       document.getElementById('practice-lobby').classList.remove('hidden');
       document.getElementById('quiz-arena').classList.add('hidden');
       document.getElementById('quiz-summary').classList.add('hidden');
+      const matchArena = document.getElementById('matching-arena');
+      if (matchArena) matchArena.classList.add('hidden');
       updateStats();
     }
 
@@ -2722,6 +2810,171 @@
     function speakCurrentQuizWord() {
       const q = quizState.questions[quizState.currentIndex];
       if (q) speakText(q.word);
+    }
+
+    // ==================== MATCHING GAME (6 WORDS) ====================
+    let matchState = {
+      pairs: [],
+      leftItems: [],
+      rightItems: [],
+      selectedEnId: null,
+      selectedZhId: null,
+      matchedIds: new Set(),
+      startTimeMs: 0,
+      recordedThisSet: false
+    };
+
+    function startMatchingGame() {
+      const deck = getActiveDeck();
+      if (!deck || deck.words.length === 0) {
+        showToast('目前單字庫沒有單字，請先切換或新增單字！');
+        return;
+      }
+      document.getElementById('practice-lobby').classList.add('hidden');
+      document.getElementById('quiz-arena').classList.add('hidden');
+      document.getElementById('quiz-summary').classList.add('hidden');
+      document.getElementById('matching-arena').classList.remove('hidden');
+      loadNewMatchingSet();
+    }
+
+    function exitMatchingGame() {
+      document.getElementById('matching-arena').classList.add('hidden');
+      document.getElementById('practice-lobby').classList.remove('hidden');
+      updateStats();
+    }
+
+    function loadNewMatchingSet() {
+      const deck = getActiveDeck();
+      const pool = [...deck.words];
+      const picked = shuffleArray(pool).slice(0, Math.min(6, pool.length));
+
+      matchState = {
+        pairs: picked,
+        leftItems: shuffleArray([...picked]),
+        rightItems: shuffleArray([...picked]),
+        selectedEnId: null,
+        selectedZhId: null,
+        matchedIds: new Set(),
+        startTimeMs: Date.now(),
+        recordedThisSet: false
+      };
+
+      document.getElementById('match-complete-banner').classList.add('hidden');
+      document.getElementById('match-total-count').textContent = picked.length;
+      renderMatchingColumns();
+      lucide.createIcons();
+    }
+
+    function renderMatchingColumns() {
+      document.getElementById('match-solved-count').textContent = matchState.matchedIds.size;
+
+      const enCol = document.getElementById('match-en-column');
+      const zhCol = document.getElementById('match-zh-column');
+
+      enCol.innerHTML = matchState.leftItems.map(item => {
+        const isMatched = matchState.matchedIds.has(item.id);
+        const isSelected = matchState.selectedEnId === item.id;
+        let cls = 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/40 hover:border-brand-500';
+        if (isMatched) {
+          cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 opacity-75 cursor-default';
+        } else if (isSelected) {
+          cls = 'border-brand-600 bg-brand-50 dark:bg-brand-900/30 ring-2 ring-brand-500/30 text-brand-700 dark:text-brand-300';
+        }
+        return `
+          <button type="button" ${isMatched ? 'disabled' : ''} onclick="selectMatchEn('${item.id}')"
+            class="w-full text-left px-4 py-3 rounded-xl border-2 font-bold text-sm transition flex items-center justify-between ${cls}">
+            <span>${escapeHtml(item.word)}</span>
+            ${isMatched ? '<span class="text-xs font-semibold">✓ 已配對</span>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      zhCol.innerHTML = matchState.rightItems.map(item => {
+        const isMatched = matchState.matchedIds.has(item.id);
+        const isSelected = matchState.selectedZhId === item.id;
+        let cls = 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/40 hover:border-amber-500';
+        if (isMatched) {
+          cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 opacity-75 cursor-default';
+        } else if (isSelected) {
+          cls = 'border-amber-500 bg-amber-50 dark:bg-amber-900/30 ring-2 ring-amber-500/30 text-amber-800 dark:text-amber-200';
+        }
+        return `
+          <button type="button" ${isMatched ? 'disabled' : ''} onclick="selectMatchZh('${item.id}')"
+            class="w-full text-left px-4 py-3 rounded-xl border-2 font-medium text-sm transition flex items-center justify-between ${cls}">
+            <span>${escapeHtml(item.meaning)}</span>
+            ${isMatched ? '<span class="text-xs font-semibold">✓</span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectMatchEn(id) {
+      if (matchState.matchedIds.has(id)) return;
+      matchState.selectedEnId = (matchState.selectedEnId === id) ? null : id;
+      const wordObj = matchState.pairs.find(p => p.id === id);
+      if (wordObj && matchState.selectedEnId) speakText(wordObj.word);
+      evaluateMatchingSelection();
+    }
+
+    function selectMatchZh(id) {
+      if (matchState.matchedIds.has(id)) return;
+      matchState.selectedZhId = (matchState.selectedZhId === id) ? null : id;
+      evaluateMatchingSelection();
+    }
+
+    function evaluateMatchingSelection() {
+      if (!matchState.selectedEnId || !matchState.selectedZhId) {
+        renderMatchingColumns();
+        return;
+      }
+
+      if (matchState.selectedEnId === matchState.selectedZhId) {
+        const matchedId = matchState.selectedEnId;
+        matchState.matchedIds.add(matchedId);
+        matchState.selectedEnId = null;
+        matchState.selectedZhId = null;
+        setWordProgress(matchedId, { status: 'mastered', streak: 2 }, false);
+        renderMatchingColumns();
+
+        if (matchState.matchedIds.size === matchState.pairs.length && !matchState.recordedThisSet) {
+          matchState.recordedThisSet = true;
+          document.getElementById('match-complete-banner').classList.remove('hidden');
+          const durationSec = Math.max(1, Math.round((Date.now() - matchState.startTimeMs) / 1000));
+          const now = new Date();
+          const dateOnly = getTodayDateStr();
+          const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+          appState.records.unshift({
+            id: 'rec-' + Date.now(),
+            date: `${dateOnly} ${timeStr}`,
+            dateOnly: dateOnly,
+            studentName: currentUser ? currentUser.name : '訪客',
+            deckName: getActiveDeck().name,
+            modeLabel: '中英文配對 (6字)',
+            wordsCount: matchState.pairs.length,
+            durationSec: durationSec,
+            correctCount: matchState.pairs.length,
+            accuracy: 100
+          });
+          saveState(true);
+          showToast('本組 6 個單字配對完成，已同步至雲端！');
+        }
+      } else {
+        const wrongEnId = matchState.selectedEnId;
+        const p = getWordProgress(wrongEnId);
+        setWordProgress(wrongEnId, {
+          status: 'learning',
+          wrongCount: (p.wrongCount || 0) + 1,
+          streak: 0,
+          lastMistakeDate: getTodayDateStr()
+        }, false);
+        showToast('配對不符，請再試一次！');
+        renderMatchingColumns();
+        setTimeout(() => {
+          matchState.selectedEnId = null;
+          matchState.selectedZhId = null;
+          renderMatchingColumns();
+        }, 350);
+      }
     }
 
     // ==================== UTILITIES ====================
