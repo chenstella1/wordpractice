@@ -227,6 +227,32 @@
 
     <!-- ==================== VIEW 1: WORD DATABASE LIBRARY ==================== -->
     <section id="view-library" class="fade-in space-y-4">
+      <!-- Range Word Download Card (Word .doc) -->
+      <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+            <i data-lucide="file-text" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 dark:text-white">下載可編輯單字表（Word 檔）</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">設定起訖編號（如 <code class="font-mono">1</code> ～ <code class="font-mono">30</code>），匯出為 Word 文件後學生可自行編輯與補充筆記。</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">下載範圍：</span>
+          <input type="number" id="download-range-start" min="1" value="1" class="w-20 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-mono font-bold text-center focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <span class="text-xs text-slate-400">～</span>
+          <input type="number" id="download-range-end" min="1" value="30" class="w-20 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-mono font-bold text-center focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <button type="button" onclick="setDownloadFullRange()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-xs font-medium text-slate-700 dark:text-slate-200 transition">
+            全部
+          </button>
+          <button type="button" onclick="downloadWordRange()" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> 下載 Word 檔
+          </button>
+        </div>
+      </div>
+
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="relative flex-1 max-w-md">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
@@ -288,27 +314,27 @@
           <p class="text-sm text-slate-500 dark:text-slate-400">練習成果與錯題進度會自動同步至雲端，換裝置登入同一 Email 也能接續。</p>
         </div>
 
-        <div class="max-w-3xl mx-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div class="flex items-center gap-2 w-full sm:w-auto">
-            <span class="text-xs font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap">練習範圍：</span>
+        <div class="max-w-4xl mx-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 shadow-sm flex flex-col lg:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-2 w-full lg:w-auto">
+            <span class="text-xs font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap">題源：</span>
             <div class="grid grid-cols-2 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl w-full sm:w-auto">
               <button type="button" id="scope-btn-all" onclick="setPracticeScope('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-brand-600 dark:text-brand-400 shadow-sm transition">
-                本單元全部單字
+                本單元單字庫
               </button>
               <button type="button" id="scope-btn-mistakes" onclick="setPracticeScope('mistakes')" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-rose-600 transition flex items-center justify-center gap-1">
-                <i data-lucide="flame" class="w-3.5 h-3.5 text-rose-500"></i> 僅錯題與不熟 (<span id="lobby-mistake-count">0</span>)
+                <i data-lucide="flame" class="w-3.5 h-3.5 text-rose-500"></i> 僅錯題 (<span id="lobby-mistake-count">0</span>)
               </button>
             </div>
           </div>
 
-          <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
-            <span class="text-xs font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap">測驗題數：</span>
-            <select id="quiz-count" class="bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold focus:outline-none">
-              <option value="5">5 題 (快速暖身)</option>
-              <option value="10" selected>10 題 (標準練習)</option>
-              <option value="20">20 題 (深度特訓)</option>
-              <option value="9999">全部單字</option>
-            </select>
+          <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-start lg:justify-end">
+            <span class="text-xs font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap">測驗範圍（至少20個）：</span>
+            <input type="number" id="quiz-range-start" min="1" value="1" oninput="updateQuizRangeInfo()" class="w-16 px-2 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-mono font-bold text-center focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            <span class="text-xs text-slate-400">～</span>
+            <input type="number" id="quiz-range-end" min="1" value="30" oninput="updateQuizRangeInfo()" class="w-16 px-2 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-mono font-bold text-center focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            <span id="quiz-range-summary" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300">
+              共 0 題（亂數全考）
+            </span>
           </div>
         </div>
 
@@ -1145,7 +1171,8 @@
     let lastAdminClickedIndex = null;
     let isDraggingAdminRows = false;
     let dragSelectMode = true;
-    let activeInlineEdit = null; // { wordId, field }
+    let activeInlineEdit = null;
+    let lastRangeDeckId = null;
 
     function getUserKey() {
       return currentUser ? `${currentUser.role}:${currentUser.name.toLowerCase()}` : 'guest';
@@ -1231,6 +1258,192 @@
       return appState.decks.find(d => d.id === appState.activeDeckId) || appState.decks[0];
     }
 
+    // ==================== RANGE HELPER FUNCTIONS ====================
+    function getPracticeSourceWords() {
+      const deck = getActiveDeck();
+      if (quizState.scope === 'mistakes') {
+        const mistakes = deck.words.filter(w => {
+          const p = getWordProgress(w.id);
+          return p.status === 'learning' || p.wrongCount > 0;
+        });
+        return mistakes.length > 0 ? mistakes : deck.words;
+      }
+      return deck.words;
+    }
+
+    function syncRangeInputsForDeck(forceReset = false) {
+      const deck = getActiveDeck();
+      const total = deck.words.length;
+      const dlStart = document.getElementById('download-range-start');
+      const dlEnd = document.getElementById('download-range-end');
+      const qStart = document.getElementById('quiz-range-start');
+      const qEnd = document.getElementById('quiz-range-end');
+
+      const deckChanged = lastRangeDeckId !== deck.id;
+      lastRangeDeckId = deck.id;
+
+      if (total === 0) {
+        if (dlStart) { dlStart.value = 0; dlStart.max = 0; }
+        if (dlEnd) { dlEnd.value = 0; dlEnd.max = 0; }
+        if (qStart) { qStart.value = 0; qStart.max = 0; }
+        if (qEnd) { qEnd.value = 0; qEnd.max = 0; }
+        updateQuizRangeInfo();
+        return;
+      }
+
+      if (dlStart) { dlStart.min = 1; dlStart.max = total; }
+      if (dlEnd) { dlEnd.min = 1; dlEnd.max = total; }
+      if (qStart) { qStart.min = 1; qStart.max = total; }
+      if (qEnd) { qEnd.min = 1; qEnd.max = total; }
+
+      if (forceReset || deckChanged) {
+        if (dlStart) dlStart.value = 1;
+        if (dlEnd) dlEnd.value = Math.min(30, total);
+        if (qStart) qStart.value = 1;
+        if (qEnd) qEnd.value = total >= 30 ? 30 : (total >= 20 ? 20 : total);
+      }
+      updateQuizRangeInfo();
+    }
+
+    function updateQuizRangeInfo() {
+      const sourceWords = getPracticeSourceWords();
+      const total = sourceWords.length;
+      const summaryEl = document.getElementById('quiz-range-summary');
+      const startInput = document.getElementById('quiz-range-start');
+      const endInput = document.getElementById('quiz-range-end');
+      if (!summaryEl || !startInput || !endInput) return;
+
+      if (total === 0) {
+        summaryEl.textContent = '無可用單字';
+        return;
+      }
+
+      let s = parseInt(startInput.value, 10) || 1;
+      let e = parseInt(endInput.value, 10) || total;
+      s = Math.max(1, Math.min(s, total));
+      e = Math.max(1, Math.min(e, total));
+
+      const span = e >= s ? (e - s + 1) : 0;
+      if (total >= 20 && span < 20) {
+        summaryEl.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-300';
+        summaryEl.textContent = `目前 ${span} 題（需至少 20 個）`;
+      } else {
+        summaryEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300';
+        summaryEl.textContent = `共 ${span} 題（亂數全考）`;
+      }
+    }
+
+    function getValidatedRangeSlice(words, startVal, endVal, enforceMin20 = false) {
+      const total = words.length;
+      if (total === 0) {
+        return { ok: false, message: '目前沒有可使用的單字！' };
+      }
+      const s = parseInt(startVal, 10);
+      const e = parseInt(endVal, 10);
+
+      if (Number.isNaN(s) || Number.isNaN(e) || s < 1 || e < 1) {
+        return { ok: false, message: '請輸入有效的起始與結束編號（大於等於 1）！' };
+      }
+      if (s > total || e > total) {
+        return { ok: false, message: `範圍不可超過目前單字總數（共 ${total} 個單字）！` };
+      }
+      if (s > e) {
+        return { ok: false, message: `起始編號（${s}）不可大於結束編號（${e}）！` };
+      }
+
+      const span = e - s + 1;
+      if (enforceMin20 && total >= 20 && span < 20) {
+        return { ok: false, message: `測驗範圍至少需要 20 個單字（目前 ${s}-${e} 只有 ${span} 個），請調整範圍如 1-30！` };
+      }
+
+      const sliced = words.slice(s - 1, e).map((w, idx) => ({
+        wordObj: w,
+        deckNumber: s + idx
+      }));
+      return { ok: true, items: sliced, start: s, end: e, count: span };
+    }
+
+    // ==================== WORD (.DOC) DOWNLOAD BY RANGE ====================
+    function setDownloadFullRange() {
+      const deck = getActiveDeck();
+      if (!deck || deck.words.length === 0) {
+        showToast('目前單字庫沒有單字可下載');
+        return;
+      }
+      document.getElementById('download-range-start').value = 1;
+      document.getElementById('download-range-end').value = deck.words.length;
+    }
+
+    function downloadWordRange() {
+      const deck = getActiveDeck();
+      const startVal = document.getElementById('download-range-start').value;
+      const endVal = document.getElementById('download-range-end').value;
+
+      const check = getValidatedRangeSlice(deck.words, startVal, endVal, false);
+      if (!check.ok) {
+        showToast(check.message);
+        return;
+      }
+
+      const rowsHtml = check.items.map(({ wordObj, deckNumber }) => `
+        <tr>
+          <td style="border:1px solid #cbd5e1;padding:8px;text-align:center;color:#475569;">${deckNumber}</td>
+          <td style="border:1px solid #cbd5e1;padding:8px;font-weight:bold;color:#0f172a;">${escapeHtml(wordObj.word)}</td>
+          <td style="border:1px solid #cbd5e1;padding:8px;text-align:center;color:#475569;">${escapeHtml(wordObj.pos || '-')}</td>
+          <td style="border:1px solid #cbd5e1;padding:8px;color:#1e293b;">${escapeHtml(wordObj.meaning)}</td>
+          <td style="border:1px solid #cbd5e1;padding:8px;color:#64748b;">&nbsp;</td>
+        </tr>
+      `).join('');
+
+      const docHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:w="urn:schemas-microsoft-com:office:word"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="utf-8" />
+          <title>${escapeHtml(deck.name)} (${check.start}-${check.end})</title>
+          <style>
+            body { font-family: "Microsoft JhengHei", "Noto Sans TC", Arial, sans-serif; color: #1e293b; padding: 20px; }
+            h1 { font-size: 20px; margin-bottom: 4px; color: #312e81; }
+            p.meta { font-size: 12px; color: #64748b; margin-top: 0; margin-bottom: 16px; }
+            table { width: 100%; border-collapse: collapse; font-size: 13px; }
+            th { background-color: #eef2ff; color: #1e1b4b; border: 1px solid #94a3b8; padding: 9px 8px; text-align: left; }
+          </style>
+        </head>
+        <body>
+          <h1>${escapeHtml(deck.name)} — 單字表（第 ${check.start} ～ ${check.end} 題）</h1>
+          <p class="meta">共 ${check.count} 個單字｜匯出日期：${getTodayDateStr()}｜可於 Word 中直接編輯與補充筆記</p>
+          <table>
+            <thead>
+              <tr>
+                <th style="width:60px;text-align:center;">編號</th>
+                <th style="width:170px;">英文單字</th>
+                <th style="width:75px;text-align:center;">詞性</th>
+                <th>中文解釋</th>
+                <th style="width:180px;">我的筆記（可編輯）</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(['\ufeff' + docHtml], { type: 'application/msword;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeDeckName = deck.name.replace(/[\\/:*?"<>|]/g, '_');
+      a.href = url;
+      a.download = `${safeDeckName}_第${check.start}-${check.end}字.doc`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`已下載「${deck.name}」第 ${check.start}～${check.end} 題 Word 檔！`);
+    }
+
     // ==================== INITIALIZATION ====================
     document.addEventListener('DOMContentLoaded', async () => {
       if (localStorage.getItem('lexiflow_theme') === 'dark') {
@@ -1263,7 +1476,6 @@
     });
 
     document.addEventListener('keydown', (e) => {
-      // 管理者後台反白行快捷刪除（未在輸入框編輯時）
       const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
       const isEditingField = activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select';
       if (
@@ -1282,14 +1494,12 @@
 
       if (document.getElementById('quiz-arena').classList.contains('hidden')) return;
 
-      // 1. 已作答後：按 Space (空白鍵) 進入下一題
       if (quizState.answered && (e.code === 'Space' || e.key === ' ')) {
         e.preventDefault();
         nextQuestion();
         return;
       }
 
-      // 2. 尚未作答時（選擇題模式）：數字鍵 1~4 選取，Enter 提交答案
       if (!quizState.answered && quizState.currentEffectiveMode !== 'spelling') {
         const num = parseInt(e.key, 10);
         if (num >= 1 && num <= 4) {
@@ -1313,6 +1523,7 @@
 
     function renderAll() {
       renderDeckSelector();
+      syncRangeInputsForDeck(false);
       renderWordTable();
       renderMistakeZone();
       updateStats();
@@ -1408,6 +1619,7 @@
       lastAdminClickedIndex = null;
       activeInlineEdit = null;
       saveState(true);
+      syncRangeInputsForDeck(true);
       renderAll();
     }
 
@@ -1426,6 +1638,7 @@
       appState.decks.push(newDeck);
       appState.activeDeckId = newDeck.id;
       saveState(true);
+      syncRangeInputsForDeck(true);
       renderAll();
       showToast(`已建立單字庫「${newDeck.name}」`);
     }
@@ -1582,6 +1795,7 @@
       const deck = getActiveDeck();
       deck.words = deck.words.filter(w => w.id !== wordId);
       saveState(true);
+      syncRangeInputsForDeck(false);
       renderAll();
       showToast('已刪除單字');
     }
@@ -1596,8 +1810,7 @@
       deck.words.forEach(w => {
         csvRows.push(`"${w.word.replace(/"/g, '""')}","${(w.pos || '').replace(/"/g, '""')}","${w.meaning.replace(/"/g, '""')}"`);
       });
-      const blob = new Blob(['﻿' + csvRows.join('
-')], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(['\ufeff' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -1720,19 +1933,18 @@
     let parsedImportBuffer = [];
 
     function parseRawTextToWords(rawText) {
-      const lines = rawText.split(/?
-/);
+      const lines = rawText.split(/\r?\n/);
       const results = [];
       const posRegex = /^(n\.|v\.|vt\.|vi\.|adj\.|adv\.|prep\.|conj\.|pron\.|phr\.|aux\.|art\.|interj\.|名詞|動詞|形容詞|副詞|片語)$/i;
 
       for (let line of lines) {
         line = line.trim();
         if (!line) continue;
-        if (/^(word|english|單字|英文)[	,|\-:]/i.test(line)) continue;
+        if (/^(word|english|單字|英文)[\t,|\-:]/i.test(line)) continue;
 
         let parts = [];
-        if (line.includes('	')) {
-          parts = line.split('	').map(s => s.trim()).filter(Boolean);
+        if (line.includes('\t')) {
+          parts = line.split('\t').map(s => s.trim()).filter(Boolean);
         } else if (line.includes(',')) {
           parts = line.split(',').map(s => s.trim()).filter(Boolean);
         } else if (line.includes('，')) {
@@ -1804,8 +2016,7 @@
         'flexible, adj., 有彈性的；靈活的',
         'guarantee, v., 保證；擔保',
         'hesitate, v., 猶豫；躊躇'
-      ].join('
-');
+      ].join('\n');
       previewBulkImport();
     }
 
@@ -1852,6 +2063,7 @@
 
       saveState(true);
       clearImportBox();
+      syncRangeInputsForDeck(false);
       renderAll();
       switchAdminSubTab('decks');
       showToast(`匯入完成至「${deck.name}」！新增 ${addedCount} 筆，更新 ${updatedCount} 筆`);
@@ -1879,6 +2091,7 @@
       saveState(true);
       document.getElementById('single-word').value = '';
       document.getElementById('single-meaning').value = '';
+      syncRangeInputsForDeck(false);
       renderAll();
       showToast(`已將「${word}」加入「${deck.name}」`);
     }
@@ -1895,6 +2108,7 @@
         btnMistakes.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white shadow-sm transition flex items-center justify-center gap-1';
         btnAll.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-800 transition';
       }
+      syncRangeInputsForDeck(true);
     }
 
     function backToPracticeLobby() {
@@ -1907,6 +2121,7 @@
       document.getElementById('quiz-summary').classList.add('hidden');
       const matchArena = document.getElementById('matching-arena');
       if (matchArena) matchArena.classList.add('hidden');
+      updateQuizRangeInfo();
       updateStats();
     }
 
@@ -1924,32 +2139,46 @@
     }
 
     function startQuiz(mode, customWordList = null) {
-      const deck = getActiveDeck();
       let sourceWords = customWordList;
+      let quizWords = [];
 
       if (!sourceWords) {
         if (quizState.scope === 'mistakes') {
-          sourceWords = deck.words.filter(w => {
+          const deck = getActiveDeck();
+          const mistakes = deck.words.filter(w => {
             const p = getWordProgress(w.id);
             return p.status === 'learning' || p.wrongCount > 0;
           });
-          if (sourceWords.length === 0) {
-            showToast('本單元目前沒有錯題！已為您切換為「本單元全部單字」');
+          if (mistakes.length === 0) {
+            showToast('本單元目前沒有錯題！已為您切換為「本單元單字庫」');
             setPracticeScope('all');
             sourceWords = deck.words;
+          } else {
+            sourceWords = mistakes;
           }
         } else {
-          sourceWords = deck.words;
+          sourceWords = getActiveDeck().words;
         }
+
+        const startVal = document.getElementById('quiz-range-start').value;
+        const endVal = document.getElementById('quiz-range-end').value;
+        const rangeCheck = getValidatedRangeSlice(sourceWords, startVal, endVal, true);
+        if (!rangeCheck.ok) {
+          showToast(rangeCheck.message);
+          return;
+        }
+        quizWords = rangeCheck.items.map(item => item.wordObj);
+      } else {
+        quizWords = [...sourceWords];
       }
 
-      if (sourceWords.length === 0) {
+      if (quizWords.length === 0) {
         showToast('單字庫是空的，請切換其他單字庫或請老師上傳單字！');
         return;
       }
 
-      const maxCount = parseInt(document.getElementById('quiz-count').value, 10) || 10;
-      const shuffled = shuffleArray([...sourceWords]).slice(0, maxCount);
+      // 亂數出題，將範圍內每個單字打亂順序並完整納入本輪測驗
+      const shuffled = shuffleArray([...quizWords]);
 
       quizState = {
         mode,
@@ -1971,7 +2200,7 @@
       document.getElementById('quiz-arena').classList.remove('hidden');
 
       const modeNames = { en2zh: '英翻中', zh2en: '中翻英', spelling: '拼字聽寫', mixed: '綜合挑戰' };
-      document.getElementById('quiz-mode-badge').textContent = modeNames[mode] || mode;
+      document.getElementById('quiz-mode-badge').textContent = `${modeNames[mode] || mode} (${shuffled.length}題)`;
 
       renderCurrentQuestion();
     }
@@ -2063,7 +2292,6 @@
     }
 
     function renderMultipleChoiceOptions(correctWordObj, field) {
-      // 僅從學生目前正在練習的單字庫挑選干擾選項，不跨庫出題
       const activeDeckWords = getActiveDeck().words || [];
       const distractors = shuffleArray(
         activeDeckWords.filter(w => w.id !== correctWordObj.id && w[field] !== correctWordObj[field])
@@ -2396,6 +2624,7 @@
       selectedAdminWordIds.clear();
       lastAdminClickedIndex = null;
       saveState(true);
+      syncRangeInputsForDeck(true);
       renderAll();
       showToast(`已刪除單字庫「${deck.name}」`);
     }
@@ -2670,6 +2899,7 @@
       selectedAdminWordIds.clear();
       lastAdminClickedIndex = null;
       saveState(true);
+      syncRangeInputsForDeck(false);
       renderAll();
       showToast(`已成功將 ${movedCount} 個單字移動至「${targetDeck.name}」`);
     }
@@ -2687,6 +2917,7 @@
       selectedAdminWordIds.clear();
       lastAdminClickedIndex = null;
       saveState(true);
+      syncRangeInputsForDeck(false);
       renderAll();
       showToast(`已刪除 ${count} 行單字`);
     }
@@ -2696,6 +2927,7 @@
       deck.words = deck.words.filter(w => w.id !== wordId);
       selectedAdminWordIds.delete(wordId);
       saveState(true);
+      syncRangeInputsForDeck(false);
       renderAll();
       showToast('已刪除該行單字');
     }
@@ -2772,8 +3004,7 @@
         const mins = r.durationSec ? (r.durationSec / 60).toFixed(1) : '0';
         csvRows.push(`"${r.date}","${r.studentName}","${r.deckName}","${r.modeLabel}",${mins},${r.wordsCount},${r.correctCount},${r.accuracy}`);
       });
-      const blob = new Blob(['﻿' + csvRows.join('
-')], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(['\ufeff' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -2986,12 +3217,12 @@
 
     function escapeHtml(str) {
       if (!str) return '';
-      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     function escapeAttr(str) {
       if (!str) return '';
-      return str.replace(/'/g, "\'").replace(/"/g, '&quot;');
+      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
     }
   </script>
 </body>
