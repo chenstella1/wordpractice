@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>優華單字訓練平台 | 試算表同步版</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50: '#eef2ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Login -->
+  <div id="login-screen" class="fixed inset-0 z-50 bg-slate-100 dark:bg-slate-950 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div class="bg-gradient-to-br from-brand-600 to-indigo-700 p-7 text-white text-center">
+        <h1 class="text-2xl font-bold">優華單字訓練平台</h1>
+        <p class="text-indigo-100 text-xs mt-1">學生・單元日期・英文・詞性・中文</p>
+      </div>
+      <div class="grid grid-cols-2 border-b border-slate-200 dark:border-slate-800">
+        <button type="button" id="role-tab-student" onclick="switchLoginRole('student')" class="py-3.5 text-sm font-bold text-brand-600 border-b-2 border-brand-600">學生登入</button>
+        <button type="button" id="role-tab-admin" onclick="switchLoginRole('admin')" class="py-3.5 text-sm font-medium text-slate-500">老師管理者</button>
+      </div>
+      <form onsubmit="handleLoginSubmit(event)" class="p-7 space-y-4">
+        <div id="student-group">
+          <label class="block text-xs font-bold text-slate-500 mb-1.5">學生名稱或 Email</label>
+          <input type="text" id="login-student" placeholder="例如：Daniel 或 student@gmail.com" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+        </div>
+        <div id="admin-group" class="hidden">
+          <label class="block text-xs font-bold text-slate-500 mb-1.5">管理者帳號</label>
+          <input type="email" id="login-admin-email" placeholder="yhstella2@gmail.com" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1.5">登入密碼</label>
+          <input type="password" id="login-password" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+        </div>
+        <div id="login-error" class="hidden p-3 rounded-xl bg-rose-50 text-rose-600 text-xs font-medium"></div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm">登入並同步</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold">優</div>
+        <div>
+          <div class="font-bold text-base leading-none">優華單字訓練平台</div>
+          <div class="flex items-center gap-1.5 mt-1">
+            <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="sync-text" class="text-[11px] text-slate-500">尚未同步</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+        <button onclick="switchTab('library')" id="tab-library" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-700 text-brand-600">單字總覽</button>
+        <button onclick="switchTab('practice')" id="tab-practice" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">互動測驗</button>
+        <button onclick="switchTab('mistakes')" id="tab-mistakes" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">錯題區 <span id="mistake-badge" class="hidden px-1.5 rounded-full text-[11px] bg-rose-500 text-white">0</span></button>
+        <button onclick="switchTab('admin')" id="tab-admin" class="hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-amber-600">管理者</button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button onclick="syncSheetWords(true)" class="px-3 py-1.5 rounded-xl bg-brand-50 text-brand-600 text-xs font-bold hover:bg-brand-100">立即同步</button>
+        <span id="user-label" class="hidden sm:inline text-xs font-semibold px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800"></span>
+        <button onclick="toggleDarkMode()" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="moon" class="w-4 h-4"></i></button>
+        <button onclick="logoutUser()" class="px-2.5 py-1.5 rounded-lg text-xs text-rose-600 border border-rose-200">登出</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-5">
+    <!-- Deck bar -->
+    <div id="deck-bar" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="text-xs font-bold text-slate-400">單元日期：</label>
+        <select id="deck-select" onchange="selectDeck(this.value)" class="bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold"></select>
+        <select id="admin-student-filter" onchange="rebuildDecks(); renderAll();" class="hidden bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold"></select>
+      </div>
+      <div class="flex items-center gap-4 text-sm">
+        <span>總字數：<strong id="stat-total">0</strong></span>
+        <span>已精熟：<strong id="stat-mastered" class="text-emerald-600">0</strong></span>
+        <span>錯題：<strong id="stat-mistakes" class="text-rose-600">0</strong></span>
+      </div>
+    </div>
+
+    <!-- Library -->
+    <section id="view-library" class="space-y-3">
+      <div class="flex flex-wrap gap-2 justify-between">
+        <input type="text" id="search-input" oninput="renderTable()" placeholder="搜尋英文、詞性、中文..." class="w-full sm:w-72 px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        <select id="status-filter" onchange="renderTable()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+          <option value="all">全部狀態</option>
+          <option value="mistake">錯題／不熟</option>
+          <option value="mastered">已精熟</option>
+        </select>
+      </div>
+      <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 text-xs text-slate-500">
+              <th class="py-3 px-4">#</th>
+              <th class="py-3 px-4">學生</th>
+              <th class="py-3 px-4">單元日期</th>
+              <th class="py-3 px-4">英文</th>
+              <th class="py-3 px-4">詞性</th>
+              <th class="py-3 px-4">中文</th>
+              <th class="py-3 px-4 text-center">狀態</th>
+              <th class="py-3 px-4 text-right">操作</th>
+            </tr>
+          </thead>
+          <tbody id="word-tbody" class="divide-y divide-slate-100 dark:divide-slate-700/60"></tbody>
+        </table>
+        <div id="empty-words" class="hidden py-12 text-center text-sm text-slate-400">目前沒有符合的單字，請確認試算表「單字表」與登入學生名稱。</div>
+      </div>
+    </section>
+
+    <!-- Practice -->
+    <section id="view-practice" class="hidden space-y-5">
+      <div id="practice-lobby" class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto">
+        <button onclick="startQuiz('en2zh')" class="p-6 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-brand-500 text-left">
+          <div class="font-bold text-lg">英翻中測驗</div>
+          <p class="text-xs text-slate-500 mt-1">看英文與聽發音，選中文</p>
+        </button>
+        <button onclick="startQuiz('zh2en')" class="p-6 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 text-left">
+          <div class="font-bold text-lg">中翻英測驗</div>
+          <p class="text-xs text-slate-500 mt-1">看中文與詞性，選英文</p>
+        </button>
+        <button onclick="startQuiz('spelling')" class="p-6 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-purple-500 text-left">
+          <div class="font-bold text-lg">拼字聽寫</div>
+          <p class="text-xs text-slate-500 mt-1">聽發音並鍵盤拼出單字</p>
+        </button>
+      </div>
+
+      <div id="quiz-arena" class="hidden max-w-2xl mx-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 space-y-5">
+        <div class="flex justify-between text-xs text-slate-500">
+          <button onclick="backToLobby()">← 結束</button>
+          <span>第 <strong id="q-num">1</strong> / <strong id="q-total">1</strong> 題</span>
+        </div>
+        <div class="text-center space-y-2">
+          <span id="q-pos" class="inline-block text-xs px-2.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700"></span>
+          <div class="flex items-center justify-center gap-2">
+            <h2 id="q-prompt" class="text-3xl font-bold"></h2>
+            <button id="q-audio" onclick="speakCurrent()" class="p-2 rounded-full bg-brand-50 text-brand-600">🔊</button>
+          </div>
+        </div>
+        <div id="q-options" class="grid grid-cols-1 gap-2.5"></div>
+        <div id="q-spell" class="hidden space-y-3 max-w-md mx-auto">
+          <input id="spell-input" type="text" onkeydown="if(event.key==='Enter')submitSpell()" class="w-full text-center text-xl font-mono py-3 rounded-xl border-2 border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900" placeholder="輸入英文單字" />
+          <button onclick="submitSpell()" class="w-full py-2.5 rounded-xl bg-brand-600 text-white font-bold text-sm">送出</button>
+        </div>
+        <div id="q-feedback" class="hidden p-4 rounded-2xl border text-sm flex items-center justify-between gap-3">
+          <div id="q-feedback-text"></div>
+          <button onclick="nextQ()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold shrink-0">下一題 →</button>
+        </div>
+      </div>
+
+      <div id="quiz-summary" class="hidden max-w-xl mx-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-8 text-center space-y-4">
+        <h3 class="text-2xl font-bold">練習完成！已同步至試算表</h3>
+        <div class="text-lg">正確率：<strong id="sum-acc" class="text-brand-600">0%</strong>（<span id="sum-ok">0</span> / <span id="sum-all">0</span>）</div>
+        <button onclick="backToLobby()" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-bold">返回測驗大廳</button>
+      </div>
+    </section>
+
+    <!-- Mistakes -->
+    <section id="view-mistakes" class="hidden space-y-3">
+      <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead><tr class="border-b bg-rose-50/50 text-xs text-slate-500"><th class="py-3 px-4">學生</th><th class="py-3 px-4">單元日期</th><th class="py-3 px-4">英文</th><th class="py-3 px-4">中文</th><th class="py-3 px-4 text-center">錯誤次數</th><th class="py-3 px-4 text-right">操作</th></tr></thead>
+          <tbody id="mistake-tbody" class="divide-y divide-slate-100 dark:divide-slate-700/60"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Admin -->
+    <section id="view-admin" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 overflow-x-auto">
+        <h3 class="font-bold mb-3">學生練習紀錄</h3>
+        <table class="w-full text-left text-sm">
+          <thead><tr class="border-b text-xs text-slate-500"><th class="py-2.5 px-3">時間</th><th class="py-2.5 px-3">學生</th><th class="py-2.5 px-3">單元日期</th><th class="py-2.5 px-3">模式</th><th class="py-2.5 px-3 text-center">字數</th><th class="py-2.5 px-3 text-center">正確率</th></tr></thead>
+          <tbody id="admin-tbody" class="divide-y divide-slate-100 dark:divide-slate-700/60"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SHEET_SYNC_URL = 'https://script.google.com/macros/s/AKfycbzWPZBeqjfRsJq3tO9adD3S7CwWuloDGOULLgZWvu2kPGsTPtJQAMGqVXgSwS-T5pi19A/exec';
+    const STORAGE_KEY = 'youhua_vocab_5col_v1';
+    const SESSION_KEY = 'youhua_vocab_session_v1';
+    const ADMIN_EMAIL = 'yhstella2@gmail.com';
+    const ADMIN_PWD = 'a18177300';
+    const STUDENT_PWD = '4433221';
+
+    let loginRole = 'student';
+    let currentUser = null;
+    let rawWords = [];
+    let decks = [];
+    let activeDeckId = '';
+    let records = [];
+    let userProgress = {};
+    let quiz = { mode: 'en2zh', list: [], idx: 0, ok: 0, done: false, start: 0 };
+
+    function setSync(state, text) {
+      document.getElementById('sync-text').textContent = text;
+      document.getElementById('sync-dot').className = 'w-2 h-2 rounded-full ' + (state === 'ok' ? 'bg-emerald-500' : state === 'syncing' ? 'bg-blue-500 animate-pulse' : 'bg-rose-500');
+    }
+
+    function normalizeWords(payload) {
+      const arr = Array.isArray(payload) ? payload : (payload.words || payload.data || payload.rows || []);
+      return arr.map((r, i) => {
+        const student = String(r.student ?? r['學生'] ?? '全部').trim() || '全部';
+        const unitDate = String(r.unitDate ?? r['單元日期'] ?? '未分類單元').trim() || '未分類單元';
+        const word = String(r.word ?? r['英文'] ?? '').trim();
+        const pos = String(r.pos ?? r['詞性'] ?? '').trim();
+        const meaning = String(r.meaning ?? r['中文'] ?? '').trim();
+        if (!word || !meaning) return null;
+        return { id: r.id || `w-${i}-${word.toLowerCase().replace(/[^a-z0-9]+/g,'_')}`, student, unitDate, word, pos, meaning };
+      }).filter(Boolean);
+    }
+
+    async function syncSheetWords(notify = false) {
+      setSync('syncing', '同步中...');
+      try {
+        const res = await fetch(`${SHEET_SYNC_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        const data = await res.json();
+        const parsed = normalizeWords(data);
+        if (parsed.length) rawWords = parsed;
+        if (Array.isArray(data.records)) records = data.records;
+        if (data.userProgress && typeof data.userProgress === 'object') userProgress = Object.assign({}, data.userProgress, userProgress);
+        saveLocal();
+        rebuildDecks();
+        renderAll();
+        setSync('ok', `已同步 (${rawWords.length} 字)`);
+        if (notify) alert(`已同步 ${rawWords.length} 筆單字`);
+      } catch (err) {
+        console.error(err);
+        setSync('error', '同步失敗，請檢查部署權限');
+        if (notify) alert('無法同步，請確認 Apps Script 權限為「所有人」且已部署新版本');
+      }
+    }
+
+    function saveLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify({ rawWords, records, userProgress })); }
+    function loadLocal() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        rawWords = s.rawWords || []; records = s.records || []; userProgress = s.userProgress || {};
+      } catch (e) {}
+    }
+
+    function switchLoginRole(role) {
+      loginRole = role;
+      document.getElementById('student-group').classList.toggle('hidden', role !== 'student');
+      document.getElementById('admin-group').classList.toggle('hidden', role !== 'admin');
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const pwd = document.getElementById('login-password').value.trim();
+      const err = document.getElementById('login-error');
+      if (loginRole === 'admin') {
+        const email = document.getElementById('login-admin-email').value.trim().toLowerCase();
+        if (email !== ADMIN_EMAIL || pwd !== ADMIN_PWD) { err.textContent = '管理者帳號或密碼錯誤'; err.classList.remove('hidden'); return; }
+        currentUser = { role: 'admin', name: '老師管理者' };
+      } else {
+        const name = document.getElementById('login-student').value.trim();
+        if (!name || pwd !== STUDENT_PWD) { err.textContent = '學生名稱或密碼錯誤'; err.classList.remove('hidden'); return; }
+        currentUser = { role: 'student', name };
+      }
+      localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+      applySession();
+      await syncSheetWords(false);
+    }
+
+    function applySession() {
+      const screen = document.getElementById('login-screen');
+      if (!currentUser) { screen.classList.remove('hidden'); return; }
+      screen.classList.add('hidden');
+      document.getElementById('user-label').textContent = currentUser.name;
+      document.getElementById('tab-admin').classList.toggle('hidden', currentUser.role !== 'admin');
+      rebuildDecks();
+      renderAll();
+    }
+
+    function logoutUser() { currentUser = null; localStorage.removeItem(SESSION_KEY); applySession(); }
+
+    function rebuildDecks() {
+      const isAdmin = currentUser?.role === 'admin';
+      const sf = document.getElementById('admin-student-filter');
+      if (isAdmin) {
+        const students = [...new Set(rawWords.map(w => w.student))];
+        sf.classList.remove('hidden');
+        const cur = sf.value || '__ALL__';
+        sf.innerHTML = `<option value="__ALL__">全部學生</option>` + students.map(s => `<option value="${esc(s)}" ${s===cur?'selected':''}>${esc(s)}</option>`).join('');
+      } else sf.classList.add('hidden');
+
+      const me = (currentUser?.name || '').toLowerCase();
+      const filterStudent = sf.value || '__ALL__';
+      const visible = rawWords.filter(w => {
+        if (isAdmin) return filterStudent === '__ALL__' || w.student === filterStudent;
+        const s = w.student.toLowerCase();
+        return s === '全部' || s === 'all' || (me && s === me);
+      });
+
+      const map = new Map();
+      visible.forEach(w => {
+        if (!map.has(w.unitDate)) map.set(w.unitDate, { id: 'd-' + w.unitDate, name: w.unitDate, words: [] });
+        map.get(w.unitDate).words.push(w);
+      });
+      decks = [...map.values()];
+      if (!decks.some(d => d.id === activeDeckId)) activeDeckId = decks[0]?.id || '';
+    }
+
+    function getDeck() { return decks.find(d => d.id === activeDeckId) || decks[0] || { id: '', name: '尚無單元', words: [] }; }
+    function selectDeck(id) { activeDeckId = id; renderAll(); }
+    function uKey() { return currentUser ? `${currentUser.role}:${currentUser.name.toLowerCase()}` : 'guest'; }
+    function getProg(id) { return (userProgress[uKey()] && userProgress[uKey()][id]) || { status: 'new', wrong: 0, streak: 0 }; }
+    function setProg(id, patch) {
+      if (!userProgress[uKey()]) userProgress[uKey()] = {};
+      userProgress[uKey()][id] = Object.assign({}, getProg(id), patch);
+      saveLocal();
+    }
+
+    function switchTab(tab) {
+      ['library', 'practice', 'mistakes', 'admin'].forEach(t => document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab));
+      document.getElementById('deck-bar').classList.toggle('hidden', tab === 'admin');
+      if (tab === 'practice') backToLobby();
+      renderAll();
+    }
+
+    function renderAll() {
+      const sel = document.getElementById('deck-select');
+      sel.innerHTML = decks.map(d => `<option value="${esc(d.id)}" ${d.id===activeDeckId?'selected':''}>${esc(d.name)} (${d.words.length})</option>`).join('');
+      const d = getDeck();
+      let mastered = 0, mistakes = 0;
+      d.words.forEach(w => { const p = getProg(w.id); if (p.status === 'mastered') mastered++; if (p.wrong > 0 || p.status === 'learning') mistakes++; });
+      document.getElementById('stat-total').textContent = d.words.length;
+      document.getElementById('stat-mastered').textContent = mastered;
+      document.getElementById('stat-mistakes').textContent = mistakes;
+      renderTable(); renderMistakes(); renderAdmin();
+      lucide.createIcons();
+    }
+
+    function renderTable() {
+      const d = getDeck();
+      const kw = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const st = document.getElementById('status-filter').value;
+      const rows = d.words.filter(w => {
+        const p = getProg(w.id);
+        const okKw = !kw || [w.word, w.pos, w.meaning, w.student, w.unitDate].some(x => x.toLowerCase().includes(kw));
+        const okSt = st === 'all' || (st === 'mistake' && (p.wrong > 0 || p.status === 'learning')) || p.status === st;
+        return okKw && okSt;
+      });
+      document.getElementById('empty-words').classList.toggle('hidden', rows.length > 0);
+      document.getElementById('word-tbody').innerHTML = rows.map((w, i) => {
+        const p = getProg(w.id);
+        const tag = p.status === 'mastered' ? '<span class="px-2 py-0.5 rounded-full text-xs bg-emerald-50 text-emerald-700">已精熟</span>' : (p.wrong > 0 || p.status === 'learning') ? `<span class="px-2 py-0.5 rounded-full text-xs bg-rose-50 text-rose-700">錯 ${p.wrong||1}</span>` : '<span class="px-2 py-0.5 rounded-full text-xs bg-slate-100 text-slate-600">未練習</span>';
+        return `<tr><td class="py-3 px-4 text-slate-400">${i+1}</td><td class="py-3 px-4">${esc(w.student)}</td><td class="py-3 px-4">${esc(w.unitDate)}</td><td class="py-3 px-4 font-bold"><button onclick="speak('${esc(w.word)}')" class="mr-1">🔊</button>${esc(w.word)}</td><td class="py-3 px-4 font-mono text-xs">${esc(w.pos)}</td><td class="py-3 px-4">${esc(w.meaning)}</td><td class="py-3 px-4 text-center">${tag}</td><td class="py-3 px-4 text-right"><button onclick="setProg('${w.id}',{status:'mastered',wrong:0,streak:2});renderAll();" class="text-xs text-emerald-600 hover:underline">設精熟</button></td></tr>`;
+      }).join('');
+    }
+
+    function renderMistakes() {
+      const items = rawWords.filter(w => { const p = getProg(w.id); return p.wrong > 0 || p.status === 'learning'; });
+      const b = document.getElementById('mistake-badge');
+      b.textContent = items.length; b.classList.toggle('hidden', items.length === 0);
+      document.getElementById('mistake-tbody').innerHTML = items.map(w => {
+        const p = getProg(w.id);
+        return `<tr><td class="py-3 px-4">${esc(w.student)}</td><td class="py-3 px-4">${esc(w.unitDate)}</td><td class="py-3 px-4 font-bold">${esc(w.word)}</td><td class="py-3 px-4">${esc(w.meaning)}</td><td class="py-3 px-4 text-center text-rose-600 font-bold">${p.wrong||1}</td><td class="py-3 px-4 text-right"><button onclick="setProg('${w.id}',{status:'mastered',wrong:0,streak:2});renderAll();" class="px-2.5 py-1 rounded bg-emerald-600 text-white text-xs">移出</button></td></tr>`;
+      }).join('');
+    }
+
+    function renderAdmin() {
+      document.getElementById('admin-tbody').innerHTML = records.map(r => `<tr><td class="py-2.5 px-3 text-xs">${esc(r.date)}</td><td class="py-2.5 px-3 font-semibold">${esc(r.studentName)}</td><td class="py-2.5 px-3">${esc(r.deckName)}</td><td class="py-2.5 px-3">${esc(r.modeLabel)}</td><td class="py-2.5 px-3 text-center">${r.wordsCount}</td><td class="py-2.5 px-3 text-center font-bold text-emerald-600">${r.accuracy}%</td></tr>`).join('');
+    }
+
+    function backToLobby() {
+      document.getElementById('practice-lobby').classList.remove('hidden');
+      document.getElementById('quiz-arena').classList.add('hidden');
+      document.getElementById('quiz-summary').classList.add('hidden');
+    }
+
+    function startQuiz(mode) {
+      const list = shuffle(getDeck().words);
+      if (!list.length) { alert('此單元沒有單字'); return; }
+      quiz = { mode, list, idx: 0, ok: 0, done: false, start: Date.now() };
+      document.getElementById('practice-lobby').classList.add('hidden');
+      document.getElementById('quiz-arena').classList.remove('hidden');
+      renderQ();
+    }
+
+    function renderQ() {
+      const q = quiz.list[quiz.idx];
+      quiz.done = false;
+      document.getElementById('q-num').textContent = quiz.idx + 1;
+      document.getElementById('q-total').textContent = quiz.list.length;
+      document.getElementById('q-pos').textContent = q.pos || '';
+      document.getElementById('q-feedback').classList.add('hidden');
+      const opts = document.getElementById('q-options');
+      const sp = document.getElementById('q-spell');
+      if (quiz.mode === 'spelling') {
+        document.getElementById('q-prompt').textContent = q.meaning;
+        document.getElementById('q-audio').classList.remove('hidden');
+        opts.classList.add('hidden'); sp.classList.remove('hidden');
+        document.getElementById('spell-input').value = '';
+        speak(q.word);
+      } else {
+        const field = quiz.mode === 'en2zh' ? 'meaning' : 'word';
+        document.getElementById('q-prompt').textContent = quiz.mode === 'en2zh' ? q.word : q.meaning;
+        document.getElementById('q-audio').classList.toggle('hidden', quiz.mode !== 'en2zh');
+        opts.classList.remove('hidden'); sp.classList.add('hidden');
+        if (quiz.mode === 'en2zh') speak(q.word);
+        const dist = shuffle(rawWords.filter(x => x.id !== q.id && x[field] !== q[field])).slice(0, 3);
+        const choices = shuffle([q, ...dist]);
+        opts.innerHTML = choices.map(c => `<button onclick="checkQ(${c[field]===q[field]}, '${esc(q.word)}', '${esc(q.meaning)}')" class="w-full text-left p-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-brand-500 font-medium">${esc(c[field])}</button>`).join('');
+      }
+    }
+
+    function submitSpell() {
+      if (quiz.done) return;
+      const q = quiz.list[quiz.idx];
+      const val = document.getElementById('spell-input').value.trim().toLowerCase();
+      checkQ(val === q.word.toLowerCase(), q.word, q.meaning);
+    }
+
+    function checkQ(ok, word, meaning) {
+      if (quiz.done) return; quiz.done = true;
+      const q = quiz.list[quiz.idx];
+      const p = getProg(q.id);
+      if (ok) { quiz.ok++; setProg(q.id, { status: (p.streak||0)+1 >= 2 ? 'mastered' : p.status, streak: (p.streak||0)+1, wrong: (p.streak||0)+1 >= 2 ? 0 : p.wrong }); }
+      else { setProg(q.id, { status: 'learning', wrong: (p.wrong||0)+1, streak: 0 }); }
+      const fb = document.getElementById('q-feedback');
+      fb.className = 'p-4 rounded-2xl border text-sm flex items-center justify-between gap-3 ' + (ok ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800');
+      document.getElementById('q-feedback-text').textContent = (ok ? '答對！ ' : '答錯（已入錯題區）： ') + `${word} — ${meaning}`;
+    }
+
+    function nextQ() {
+      if (quiz.idx + 1 < quiz.list.length) { quiz.idx++; renderQ(); }
+      else finishQ();
+    }
+
+    function finishQ() {
+      document.getElementById('quiz-arena').classList.add('hidden');
+      document.getElementById('quiz-summary').classList.remove('hidden');
+      const total = quiz.list.length;
+      const acc = Math.round((quiz.ok / total) * 100);
+      document.getElementById('sum-acc').textContent = `${acc}%`;
+      document.getElementById('sum-ok').textContent = quiz.ok;
+      document.getElementById('sum-all').textContent = total;
+      const rec = { id: 'rec-' + Date.now(), date: new Date().toLocaleString('zh-TW'), studentName: currentUser?.name || '訪客', deckName: getDeck().name, modeLabel: quiz.mode, wordsCount: total, durationSec: Math.max(1, Math.round((Date.now()-quiz.start)/1000)), accuracy: acc };
+      records.unshift(rec); saveLocal();
+      fetch(SHEET_SYNC_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ record: rec, userKey: uKey(), userProgress: userProgress[uKey()] || {} }) }).catch(()=>{});
+    }
+
+    function speakCurrent() { const q = quiz.list[quiz.idx]; if (q) speak(q.word); }
+    function speak(t) { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; speechSynthesis.speak(u); }
+    function toggleDarkMode() { document.documentElement.classList.toggle('dark'); }
+    function shuffle(a) { const c=[...a]; for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]];} return c; }
+    function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      loadLocal();
+      try { const s = localStorage.getItem(SESSION_KEY); if (s) currentUser = JSON.parse(s); } catch (e) {}
+      applySession();
+      await syncSheetWords(false);
+    });
+  </script>
+</body>
+</html>
