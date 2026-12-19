@@ -196,7 +196,7 @@
   </main>
 
   <script>
-    const SHEET_SYNC_URL = 'https://script.google.com/macros/s/AKfycbzWPZBeqjfRsJq3tO9adD3S7CwWuloDGOULLgZWvu2kPGsTPtJQAMGqVXgSwS-T5pi19A/exec';
+    const SHEET_SYNC_URL = 'https://script.google.com/macros/s/AKfycbxGeYK44uGakyodLvpVDfy-2VqgY8cDqE55bbQvGJxXAz0-iDzcr6kEEp994Ufrk38PdQ/exec';
     const STORAGE_KEY = 'youhua_vocab_5col_v1';
     const SESSION_KEY = 'youhua_vocab_session_v1';
     const ADMIN_EMAIL = 'yhstella2@gmail.com';
@@ -308,7 +308,7 @@
       const filterStudent = isAdmin ? (sf.value || '__ALL__') : '__ALL__';
       const visible = rawWords.filter(w => {
         if (isAdmin) return filterStudent === '__ALL__' || w.student === filterStudent;
-        return true; // 所有學生皆可瀏覽全部單字表
+        return true;
       });
 
       const map = new Map();
