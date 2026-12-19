@@ -85,11 +85,15 @@
     <!-- Deck bar -->
     <div id="deck-bar" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
       <div class="flex flex-wrap items-center gap-2">
-        <label class="text-xs font-bold text-slate-400">單元日期：</label>
+        <label class="text-xs font-bold text-slate-400">學生：</label>
+        <select id="student-filter" onchange="onStudentFilterChange()" class="bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold">
+          <option value="__ALL__">全部學生</option>
+        </select>
+        <label class="text-xs font-bold text-slate-400 ml-1">單元日期：</label>
         <select id="deck-select" onchange="selectDeck(this.value)" class="bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold"></select>
-        <select id="admin-student-filter" onchange="rebuildDecks(); renderAll();" class="hidden bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold"></select>
       </div>
-      <div class="flex items-center gap-4 text-sm">
+      <div class="flex flex-wrap items-center gap-4 text-sm">
+        <span>本日練了多少單字：<strong id="stat-today" class="text-brand-600">0</strong></span>
         <span>總字數：<strong id="stat-total">0</strong></span>
         <span>已精熟：<strong id="stat-mastered" class="text-emerald-600">0</strong></span>
         <span>錯題：<strong id="stat-mistakes" class="text-rose-600">0</strong></span>
@@ -128,7 +132,7 @@
 
     <!-- Practice -->
     <section id="view-practice" class="hidden space-y-5">
-      <div id="practice-lobby" class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto">
+      <div id="practice-lobby" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-5xl mx-auto">
         <button onclick="startQuiz('en2zh')" class="p-6 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-brand-500 text-left">
           <div class="font-bold text-lg">英翻中測驗</div>
           <p class="text-xs text-slate-500 mt-1">看英文與聽發音，選中文</p>
@@ -141,8 +145,13 @@
           <div class="font-bold text-lg">拼字聽寫</div>
           <p class="text-xs text-slate-500 mt-1">聽發音並鍵盤拼出單字</p>
         </button>
+        <button onclick="startMatching()" class="p-6 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-amber-500 text-left">
+          <div class="font-bold text-lg">配對練習</div>
+          <p class="text-xs text-slate-500 mt-1">點選英文與中文卡片配對</p>
+        </button>
       </div>
 
+      <!-- Quiz Arena -->
       <div id="quiz-arena" class="hidden max-w-2xl mx-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 space-y-5">
         <div class="flex justify-between text-xs text-slate-500">
           <button onclick="backToLobby()">← 結束</button>
@@ -166,9 +175,32 @@
         </div>
       </div>
 
+      <!-- Matching Arena -->
+      <div id="match-arena" class="hidden max-w-4xl mx-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <button onclick="backToLobby()">← 結束</button>
+          <div class="flex items-center gap-4">
+            <span>已配對：<strong id="match-matched" class="text-emerald-600">0</strong> / <strong id="match-total">0</strong></span>
+            <span>失誤：<strong id="match-mistakes" class="text-rose-600">0</strong></span>
+          </div>
+        </div>
+        <div id="match-status" class="text-center text-sm font-medium text-slate-600 dark:text-slate-300">請先點選一張英文卡，再點選對應的中文卡</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-2.5">
+            <div class="text-xs font-bold text-slate-400">英文</div>
+            <div id="match-en-col" class="space-y-2.5"></div>
+          </div>
+          <div class="space-y-2.5">
+            <div class="text-xs font-bold text-slate-400">中文</div>
+            <div id="match-zh-col" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+
       <div id="quiz-summary" class="hidden max-w-xl mx-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-8 text-center space-y-4">
         <h3 class="text-2xl font-bold">練習完成！已同步至試算表</h3>
         <div class="text-lg">正確率：<strong id="sum-acc" class="text-brand-600">0%</strong>（<span id="sum-ok">0</span> / <span id="sum-all">0</span>）</div>
+        <div class="text-sm text-slate-500">本日累計答對去重單字：<strong id="sum-today" class="text-emerald-600">0</strong> 字</div>
         <button onclick="backToLobby()" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-bold">返回測驗大廳</button>
       </div>
     </section>
@@ -208,9 +240,20 @@
     let rawWords = [];
     let decks = [];
     let activeDeckId = '';
+    let selectedStudent = '__ALL__';
     let records = [];
     let userProgress = {};
+    let todayCorrect = {}; // { [userKey]: { [YYYY-MM-DD]: [wordLower, ...] } }
     let quiz = { mode: 'en2zh', list: [], idx: 0, ok: 0, done: false, start: 0 };
+    let matchState = { pairs: [], enCards: [], zhCards: [], selectedEn: null, selectedZh: null, matchedIds: new Set(), mistakes: 0, start: 0, locked: false };
+
+    function getTodayKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
 
     function setSync(state, text) {
       document.getElementById('sync-text').textContent = text;
@@ -240,6 +283,7 @@
         if (Array.isArray(data.records)) records = data.records;
         if (data.userProgress && typeof data.userProgress === 'object') userProgress = Object.assign({}, data.userProgress, userProgress);
         saveLocal();
+        rebuildStudentFilter();
         rebuildDecks();
         renderAll();
         setSync('ok', `已同步 (${rawWords.length} 字)`);
@@ -251,11 +295,11 @@
       }
     }
 
-    function saveLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify({ rawWords, records, userProgress })); }
+    function saveLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify({ rawWords, records, userProgress, todayCorrect })); }
     function loadLocal() {
       try {
         const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        rawWords = s.rawWords || []; records = s.records || []; userProgress = s.userProgress || {};
+        rawWords = s.rawWords || []; records = s.records || []; userProgress = s.userProgress || {}; todayCorrect = s.todayCorrect || {};
       } catch (e) {}
     }
 
@@ -289,28 +333,51 @@
       screen.classList.add('hidden');
       document.getElementById('user-label').textContent = currentUser.name;
       document.getElementById('tab-admin').classList.toggle('hidden', currentUser.role !== 'admin');
+      rebuildStudentFilter();
       rebuildDecks();
       renderAll();
     }
 
     function logoutUser() { currentUser = null; localStorage.removeItem(SESSION_KEY); applySession(); }
 
+    function uKey() { return currentUser ? `${currentUser.role}:${currentUser.name.toLowerCase()}` : 'guest'; }
+
+    function getTodayCorrectList() {
+      const uk = uKey();
+      const dk = getTodayKey();
+      return (todayCorrect[uk] && todayCorrect[uk][dk]) || [];
+    }
+
+    function markTodayCorrectWord(word) {
+      const wKey = String(word || '').trim().toLowerCase();
+      if (!wKey) return false;
+      const uk = uKey();
+      const dk = getTodayKey();
+      if (!todayCorrect[uk]) todayCorrect[uk] = {};
+      if (!Array.isArray(todayCorrect[uk][dk])) todayCorrect[uk][dk] = [];
+      if (todayCorrect[uk][dk].includes(wKey)) return false;
+      todayCorrect[uk][dk].push(wKey);
+      saveLocal();
+      return true;
+    }
+
+    function rebuildStudentFilter() {
+      const sel = document.getElementById('student-filter');
+      const students = [...new Set(rawWords.map(w => w.student).filter(Boolean))];
+      if (selectedStudent !== '__ALL__' && !students.includes(selectedStudent)) {
+        selectedStudent = '__ALL__';
+      }
+      sel.innerHTML = `<option value="__ALL__">全部學生</option>` + students.map(s => `<option value="${esc(s)}" ${s===selectedStudent?'selected':''}>${esc(s)}</option>`).join('');
+    }
+
+    function onStudentFilterChange() {
+      selectedStudent = document.getElementById('student-filter').value || '__ALL__';
+      rebuildDecks();
+      renderAll();
+    }
+
     function rebuildDecks() {
-      const isAdmin = currentUser?.role === 'admin';
-      const sf = document.getElementById('admin-student-filter');
-      if (isAdmin) {
-        const students = [...new Set(rawWords.map(w => w.student))];
-        sf.classList.remove('hidden');
-        const cur = sf.value || '__ALL__';
-        sf.innerHTML = `<option value="__ALL__">全部學生</option>` + students.map(s => `<option value="${esc(s)}" ${s===cur?'selected':''}>${esc(s)}</option>`).join('');
-      } else sf.classList.add('hidden');
-
-      const filterStudent = isAdmin ? (sf.value || '__ALL__') : '__ALL__';
-      const visible = rawWords.filter(w => {
-        if (isAdmin) return filterStudent === '__ALL__' || w.student === filterStudent;
-        return true;
-      });
-
+      const visible = rawWords.filter(w => selectedStudent === '__ALL__' || w.student === selectedStudent);
       const map = new Map();
       visible.forEach(w => {
         if (!map.has(w.unitDate)) map.set(w.unitDate, { id: 'd-' + w.unitDate, name: w.unitDate, words: [] });
@@ -322,7 +389,6 @@
 
     function getDeck() { return decks.find(d => d.id === activeDeckId) || decks[0] || { id: '', name: '尚無單元', words: [] }; }
     function selectDeck(id) { activeDeckId = id; renderAll(); }
-    function uKey() { return currentUser ? `${currentUser.role}:${currentUser.name.toLowerCase()}` : 'guest'; }
     function getProg(id) { return (userProgress[uKey()] && userProgress[uKey()][id]) || { status: 'new', wrong: 0, streak: 0 }; }
     function setProg(id, patch) {
       if (!userProgress[uKey()]) userProgress[uKey()] = {};
@@ -343,6 +409,7 @@
       const d = getDeck();
       let mastered = 0, mistakes = 0;
       d.words.forEach(w => { const p = getProg(w.id); if (p.status === 'mastered') mastered++; if (p.wrong > 0 || p.status === 'learning') mistakes++; });
+      document.getElementById('stat-today').textContent = getTodayCorrectList().length;
       document.getElementById('stat-total').textContent = d.words.length;
       document.getElementById('stat-mastered').textContent = mastered;
       document.getElementById('stat-mistakes').textContent = mistakes;
@@ -385,6 +452,7 @@
     function backToLobby() {
       document.getElementById('practice-lobby').classList.remove('hidden');
       document.getElementById('quiz-arena').classList.add('hidden');
+      document.getElementById('match-arena').classList.add('hidden');
       document.getElementById('quiz-summary').classList.add('hidden');
     }
 
@@ -393,6 +461,8 @@
       if (!list.length) { alert('此單元沒有單字'); return; }
       quiz = { mode, list, idx: 0, ok: 0, done: false, start: Date.now() };
       document.getElementById('practice-lobby').classList.add('hidden');
+      document.getElementById('match-arena').classList.add('hidden');
+      document.getElementById('quiz-summary').classList.add('hidden');
       document.getElementById('quiz-arena').classList.remove('hidden');
       renderQ();
     }
@@ -435,27 +505,150 @@
       if (quiz.done) return; quiz.done = true;
       const q = quiz.list[quiz.idx];
       const p = getProg(q.id);
-      if (ok) { quiz.ok++; setProg(q.id, { status: (p.streak||0)+1 >= 2 ? 'mastered' : p.status, streak: (p.streak||0)+1, wrong: (p.streak||0)+1 >= 2 ? 0 : p.wrong }); }
-      else { setProg(q.id, { status: 'learning', wrong: (p.wrong||0)+1, streak: 0 }); }
+      let addedToday = false;
+      if (ok) {
+        quiz.ok++;
+        setProg(q.id, { status: (p.streak||0)+1 >= 2 ? 'mastered' : p.status, streak: (p.streak||0)+1, wrong: (p.streak||0)+1 >= 2 ? 0 : p.wrong });
+        addedToday = markTodayCorrectWord(q.word);
+        document.getElementById('stat-today').textContent = getTodayCorrectList().length;
+      } else {
+        setProg(q.id, { status: 'learning', wrong: (p.wrong||0)+1, streak: 0 });
+      }
       const fb = document.getElementById('q-feedback');
       fb.className = 'p-4 rounded-2xl border text-sm flex items-center justify-between gap-3 ' + (ok ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800');
-      document.getElementById('q-feedback-text').textContent = (ok ? '答對！ ' : '答錯（已入錯題區）： ') + `${word} — ${meaning}`;
+      const todayNote = ok ? (addedToday ? '（已計入本日單字）' : '（本日已算過，不重複）') : '';
+      document.getElementById('q-feedback-text').textContent = (ok ? '答對！ ' : '答錯（已入錯題區）： ') + `${word} — ${meaning} ${todayNote}`;
     }
 
     function nextQ() {
       if (quiz.idx + 1 < quiz.list.length) { quiz.idx++; renderQ(); }
-      else finishQ();
+      else finishQ(quiz.mode, quiz.ok, quiz.list.length, quiz.start);
     }
 
-    function finishQ() {
+    /* Matching Practice */
+    function startMatching() {
+      const pool = shuffle(getDeck().words);
+      if (pool.length < 2) { alert('此單元至少需要 2 個單字才能進行配對練習'); return; }
+      const pairs = pool.slice(0, Math.min(6, pool.length));
+      matchState = {
+        pairs,
+        enCards: shuffle(pairs.map(w => ({ id: w.id, word: w.word, pos: w.pos }))),
+        zhCards: shuffle(pairs.map(w => ({ id: w.id, meaning: w.meaning }))),
+        selectedEn: null,
+        selectedZh: null,
+        matchedIds: new Set(),
+        mistakes: 0,
+        start: Date.now(),
+        locked: false
+      };
+      document.getElementById('practice-lobby').classList.add('hidden');
       document.getElementById('quiz-arena').classList.add('hidden');
+      document.getElementById('quiz-summary').classList.add('hidden');
+      document.getElementById('match-arena').classList.remove('hidden');
+      document.getElementById('match-total').textContent = pairs.length;
+      document.getElementById('match-status').textContent = '請先點選一張英文卡，再點選對應的中文卡';
+      renderMatching();
+    }
+
+    function renderMatching() {
+      document.getElementById('match-matched').textContent = matchState.matchedIds.size;
+      document.getElementById('match-mistakes').textContent = matchState.mistakes;
+
+      document.getElementById('match-en-col').innerHTML = matchState.enCards.map(c => {
+        const done = matchState.matchedIds.has(c.id);
+        const sel = matchState.selectedEn === c.id;
+        const cls = done
+          ? 'bg-emerald-50 border-emerald-300 text-emerald-700 opacity-65 cursor-default'
+          : sel
+            ? 'bg-brand-50 border-brand-600 text-brand-700 ring-2 ring-brand-200'
+            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-brand-500';
+        return `<button ${done ? 'disabled' : ''} onclick="pickMatchEn('${c.id}')" class="w-full text-left p-3.5 rounded-xl border-2 transition ${cls} flex items-center justify-between gap-2">
+          <div><span class="font-bold text-base">${esc(c.word)}</span> <span class="text-xs font-mono text-slate-400">${esc(c.pos)}</span></div>
+          <span onclick="event.stopPropagation(); speak('${esc(c.word)}');" class="text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">🔊</span>
+        </button>`;
+      }).join('');
+
+      document.getElementById('match-zh-col').innerHTML = matchState.zhCards.map(c => {
+        const done = matchState.matchedIds.has(c.id);
+        const sel = matchState.selectedZh === c.id;
+        const cls = done
+          ? 'bg-emerald-50 border-emerald-300 text-emerald-700 opacity-65 cursor-default'
+          : sel
+            ? 'bg-brand-50 border-brand-600 text-brand-700 ring-2 ring-brand-200'
+            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-brand-500';
+        return `<button ${done ? 'disabled' : ''} onclick="pickMatchZh('${c.id}')" class="w-full text-left p-3.5 rounded-xl border-2 transition ${cls}">
+          <span class="font-medium text-sm">${esc(c.meaning)}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function pickMatchEn(id) {
+      if (matchState.locked || matchState.matchedIds.has(id)) return;
+      matchState.selectedEn = (matchState.selectedEn === id) ? null : id;
+      const w = matchState.pairs.find(x => x.id === id);
+      if (w) speak(w.word);
+      evaluateMatch();
+    }
+
+    function pickMatchZh(id) {
+      if (matchState.locked || matchState.matchedIds.has(id)) return;
+      matchState.selectedZh = (matchState.selectedZh === id) ? null : id;
+      evaluateMatch();
+    }
+
+    function evaluateMatch() {
+      renderMatching();
+      if (!matchState.selectedEn || !matchState.selectedZh) return;
+      matchState.locked = true;
+
+      if (matchState.selectedEn === matchState.selectedZh) {
+        const id = matchState.selectedEn;
+        matchState.matchedIds.add(id);
+        const w = matchState.pairs.find(x => x.id === id);
+        const p = getProg(id);
+        setProg(id, { status: (p.streak||0)+1 >= 2 ? 'mastered' : p.status, streak: (p.streak||0)+1, wrong: (p.streak||0)+1 >= 2 ? 0 : p.wrong });
+        const added = w ? markTodayCorrectWord(w.word) : false;
+        document.getElementById('stat-today').textContent = getTodayCorrectList().length;
+        document.getElementById('match-status').textContent = `配對成功：${w ? w.word : ''} ${added ? '（已計入本日單字）' : '（本日已算過）'}`;
+        matchState.selectedEn = null;
+        matchState.selectedZh = null;
+        matchState.locked = false;
+        renderMatching();
+
+        if (matchState.matchedIds.size === matchState.pairs.length) {
+          const total = matchState.pairs.length;
+          const ok = Math.max(0, total - matchState.mistakes);
+          setTimeout(() => finishQ('matching', ok, total, matchState.start), 450);
+        }
+      } else {
+        matchState.mistakes++;
+        const wrongWord = matchState.pairs.find(x => x.id === matchState.selectedEn);
+        if (wrongWord) {
+          const p = getProg(wrongWord.id);
+          setProg(wrongWord.id, { status: 'learning', wrong: (p.wrong||0)+1, streak: 0 });
+        }
+        document.getElementById('match-status').textContent = '配對不符，請再試一次';
+        setTimeout(() => {
+          matchState.selectedEn = null;
+          matchState.selectedZh = null;
+          matchState.locked = false;
+          renderMatching();
+        }, 550);
+      }
+    }
+
+    function finishQ(modeLabel, okCount, totalCount, startTime) {
+      document.getElementById('quiz-arena').classList.add('hidden');
+      document.getElementById('match-arena').classList.add('hidden');
       document.getElementById('quiz-summary').classList.remove('hidden');
-      const total = quiz.list.length;
-      const acc = Math.round((quiz.ok / total) * 100);
+      const total = Math.max(1, totalCount);
+      const acc = Math.round((okCount / total) * 100);
       document.getElementById('sum-acc').textContent = `${acc}%`;
-      document.getElementById('sum-ok').textContent = quiz.ok;
-      document.getElementById('sum-all').textContent = total;
-      const rec = { id: 'rec-' + Date.now(), date: new Date().toLocaleString('zh-TW'), studentName: currentUser?.name || '訪客', deckName: getDeck().name, modeLabel: quiz.mode, wordsCount: total, durationSec: Math.max(1, Math.round((Date.now()-quiz.start)/1000)), accuracy: acc };
+      document.getElementById('sum-ok').textContent = okCount;
+      document.getElementById('sum-all').textContent = totalCount;
+      document.getElementById('sum-today').textContent = getTodayCorrectList().length;
+      renderAll();
+      const rec = { id: 'rec-' + Date.now(), date: new Date().toLocaleString('zh-TW'), studentName: currentUser?.name || '訪客', deckName: getDeck().name, modeLabel, wordsCount: totalCount, durationSec: Math.max(1, Math.round((Date.now()-startTime)/1000)), accuracy: acc };
       records.unshift(rec); saveLocal();
       fetch(SHEET_SYNC_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ record: rec, userKey: uKey(), userProgress: userProgress[uKey()] || {} }) }).catch(()=>{});
     }
