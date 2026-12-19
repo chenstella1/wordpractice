@@ -99,7 +99,7 @@
     <!-- Library -->
     <section id="view-library" class="space-y-3">
       <div class="flex flex-wrap gap-2 justify-between">
-        <input type="text" id="search-input" oninput="renderTable()" placeholder="搜尋英文、詞性、中文..." class="w-full sm:w-72 px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        <input type="text" id="search-input" oninput="renderTable()" placeholder="搜尋英文、詞性、中文、學生..." class="w-full sm:w-72 px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
         <select id="status-filter" onchange="renderTable()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
           <option value="all">全部狀態</option>
           <option value="mistake">錯題／不熟</option>
@@ -122,7 +122,7 @@
           </thead>
           <tbody id="word-tbody" class="divide-y divide-slate-100 dark:divide-slate-700/60"></tbody>
         </table>
-        <div id="empty-words" class="hidden py-12 text-center text-sm text-slate-400">目前沒有符合的單字，請確認試算表「單字表」與登入學生名稱。</div>
+        <div id="empty-words" class="hidden py-12 text-center text-sm text-slate-400">目前沒有符合的單字，請確認試算表「單字表」是否有資料。</div>
       </div>
     </section>
 
@@ -305,12 +305,10 @@
         sf.innerHTML = `<option value="__ALL__">全部學生</option>` + students.map(s => `<option value="${esc(s)}" ${s===cur?'selected':''}>${esc(s)}</option>`).join('');
       } else sf.classList.add('hidden');
 
-      const me = (currentUser?.name || '').toLowerCase();
-      const filterStudent = sf.value || '__ALL__';
+      const filterStudent = isAdmin ? (sf.value || '__ALL__') : '__ALL__';
       const visible = rawWords.filter(w => {
         if (isAdmin) return filterStudent === '__ALL__' || w.student === filterStudent;
-        const s = w.student.toLowerCase();
-        return s === '全部' || s === 'all' || (me && s === me);
+        return true; // 所有學生皆可瀏覽全部單字表
       });
 
       const map = new Map();
