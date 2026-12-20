@@ -315,7 +315,6 @@
     let userProgress = {};
     let todayCorrect = {};
 
-    // 支援無限亂序續練的狀態
     let quiz = {
       mode: 'en2zh',
       pool: [],
@@ -518,7 +517,7 @@
       });
     }
 
-    // 專業排版 Word 匯出（固定欄寬、不跑版、無浮水印擠壓）
+    // A4 專業排版 Word 匯出：Arial 14、標題粗黑 20、無英文副標、列高加大
     function downloadWordDoc() {
       const base = getFilteredLibraryWords();
       if (!base.length) { alert('目前沒有可匯出的單字'); return; }
@@ -537,11 +536,11 @@
       const rowsHtml = picked.map((w, idx) => {
         const num = rangeStart + idx;
         const bg = idx % 2 === 1 ? '#f8fafc' : '#ffffff';
-        return `<tr style="background:${bg};">
-          <td style="width:48px;border:1px solid #cbd5e1;padding:7px 6px;text-align:center;color:#475569;font-size:10pt;white-space:nowrap;">${num}</td>
-          <td style="width:155px;border:1px solid #cbd5e1;padding:7px 10px;font-weight:bold;color:#0f172a;font-size:11pt;font-family:Calibri, Arial, sans-serif;">${esc(w.word)}</td>
-          <td style="width:72px;border:1px solid #cbd5e1;padding:7px 6px;text-align:center;color:#4338ca;font-size:9.5pt;font-style:italic;white-space:nowrap;">${esc(w.pos)}</td>
-          <td style="border:1px solid #cbd5e1;padding:7px 10px;color:#1e293b;font-size:10.5pt;">${esc(w.meaning)}</td>
+        return `<tr style="background:${bg};height:42px;">
+          <td style="width:64px;border:1px solid #94a3b8;padding:12px 8px;text-align:center;color:#334155;font-size:14pt;font-family:Arial,'Microsoft JhengHei',sans-serif;vertical-align:middle;">${num}</td>
+          <td style="width:185px;border:1px solid #94a3b8;padding:12px 12px;font-weight:bold;color:#0f172a;font-size:14pt;font-family:Arial,'Microsoft JhengHei',sans-serif;vertical-align:middle;">${esc(w.word)}</td>
+          <td style="width:92px;border:1px solid #94a3b8;padding:12px 8px;text-align:center;color:#1e293b;font-size:14pt;font-family:Arial,'Microsoft JhengHei',sans-serif;vertical-align:middle;">${esc(w.pos)}</td>
+          <td style="width:359px;border:1px solid #94a3b8;padding:12px 12px;color:#0f172a;font-size:14pt;font-family:Arial,'Microsoft JhengHei',sans-serif;vertical-align:middle;">${esc(w.meaning)}</td>
         </tr>`;
       }).join('');
 
@@ -549,45 +548,40 @@
 <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="zh-TW">
 <head>
 <meta charset="utf-8">
-<title>優華數位英文｜${esc(deckName)}</title>
+<title>單字練習講義｜${esc(deckName)}</title>
 <style>
-  @page { size: A4; margin: 1.6cm 1.6cm 1.6cm 1.6cm; }
-  body { font-family: "Microsoft JhengHei", "PingFang TC", Arial, sans-serif; color: #0f172a; margin: 0; padding: 0; }
-  .header-box { border-bottom: 3px solid #4f46e5; padding-bottom: 8px; margin-bottom: 14px; }
-  .brand { font-size: 9.5pt; font-weight: bold; color: #4f46e5; letter-spacing: 1px; margin: 0 0 2px 0; }
-  .title { font-size: 18pt; font-weight: bold; color: #0f172a; margin: 0; }
-  .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; background: #eef2ff; }
-  .meta-table td { border: 1px solid #c7d2fe; padding: 6px 10px; font-size: 9.5pt; color: #334155; }
-  .vocab-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-  .vocab-table th { background: #312e81; color: #ffffff; border: 1px solid #312e81; padding: 8px 8px; font-size: 10pt; font-weight: bold; text-align: left; }
-  .footer { margin-top: 16px; border-top: 1px solid #e2e8f0; padding-top: 6px; font-size: 8.5pt; color: #64748b; text-align: center; }
+  @page { size: A4 portrait; margin: 1.5cm 1.5cm 1.5cm 1.5cm; }
+  body { font-family: Arial, "Microsoft JhengHei", "PingFang TC", sans-serif; font-size: 14pt; color: #0f172a; margin: 0; padding: 0; line-height: 1.5; }
+  .title { font-family: Arial, "Microsoft JhengHei", sans-serif; font-size: 20pt; font-weight: bold; color: #000000; margin: 0 0 12px 0; padding-bottom: 8px; border-bottom: 2.5px solid #0f172a; }
+  .meta-table { width: 700px; border-collapse: collapse; table-layout: fixed; margin-bottom: 14px; background: #f1f5f9; }
+  .meta-table td { border: 1px solid #94a3b8; padding: 10px 12px; font-size: 14pt; font-family: Arial, "Microsoft JhengHei", sans-serif; color: #0f172a; vertical-align: middle; }
+  .vocab-table { width: 700px; border-collapse: collapse; table-layout: fixed; }
+  .vocab-table th { height: 44px; background: #1e293b; color: #ffffff; border: 1px solid #1e293b; padding: 10px 8px; font-size: 14pt; font-family: Arial, "Microsoft JhengHei", sans-serif; font-weight: bold; text-align: left; vertical-align: middle; }
+  .footer { width: 700px; margin-top: 16px; padding-top: 8px; border-top: 1px solid #cbd5e1; font-size: 14pt; font-family: Arial, "Microsoft JhengHei", sans-serif; color: #475569; text-align: center; }
 </style>
 </head>
 <body>
-  <div class="header-box">
-    <p class="brand">YOUHUA DIGITAL ENGLISH｜優華數位英文</p>
-    <h1 class="title">單字練習講義｜${esc(deckName)}</h1>
-  </div>
+  <h1 class="title">單字練習講義｜${esc(deckName)}</h1>
   <table class="meta-table">
     <tr>
-      <td style="width:32%;"><strong>學生：</strong>${esc(studentNames)}</td>
-      <td style="width:30%;"><strong>範圍：</strong>${esc(rangeLabel)}</td>
-      <td style="width:18%;"><strong>字數：</strong>${picked.length} 字</td>
-      <td style="width:20%;"><strong>日期：</strong>${esc(todayStr)}</td>
+      <td style="width:210px;"><strong>學生：</strong>${esc(studentNames)}</td>
+      <td style="width:205px;"><strong>範圍：</strong>${esc(rangeLabel)}</td>
+      <td style="width:125px;"><strong>字數：</strong>${picked.length}</td>
+      <td style="width:160px;"><strong>日期：</strong>${esc(todayStr)}</td>
     </tr>
   </table>
   <table class="vocab-table">
     <thead>
       <tr>
-        <th style="width:48px;text-align:center;">編號</th>
-        <th style="width:155px;">英文單字</th>
-        <th style="width:72px;text-align:center;">詞性</th>
-        <th>中文釋義</th>
+        <th style="width:64px;text-align:center;">編號</th>
+        <th style="width:185px;">英文單字</th>
+        <th style="width:92px;text-align:center;">詞性</th>
+        <th style="width:359px;">中文釋義</th>
       </tr>
     </thead>
     <tbody>${rowsHtml}</tbody>
   </table>
-  <div class="footer">優華數位英文 製｜聯絡方式 LINE: @hni0422f</div>
+  <div class="footer">優華數位英文 ｜ LINE: @hni0422f</div>
 </body>
 </html>`;
 
@@ -595,7 +589,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `優華單字表_${deckName}_${rangeLabel.replace(/[^\w\u4e00-\u9fff-]/g,'')}.doc`;
+      a.download = `單字練習講義_${deckName}_${rangeLabel.replace(/[^\w\u4e00-\u9fff-]/g,'')}.doc`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -759,7 +753,6 @@
       document.getElementById('q-feedback-text').textContent = (ok ? '答對！ ' : '答錯（已入錯題區）： ') + `${word} — ${meaning} ${todayNote}`;
     }
 
-    // 無限亂序循環：這一輪結束就自動重新洗牌進下一輪
     function nextQ() {
       if (quiz.idx + 1 < quiz.list.length) {
         quiz.idx++;
