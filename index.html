@@ -243,9 +243,14 @@
     let selectedStudent = '__ALL__';
     let records = [];
     let userProgress = {};
-    let todayCorrect = {}; // { [userKey]: { [YYYY-MM-DD]: [wordLower, ...] } }
+    let todayCorrect = {};
     let quiz = { mode: 'en2zh', list: [], idx: 0, ok: 0, done: false, start: 0 };
     let matchState = { pairs: [], enCards: [], zhCards: [], selectedEn: null, selectedZh: null, matchedIds: new Set(), mistakes: 0, start: 0, locked: false };
+
+    function formatLocalDateTime(d = new Date()) {
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
 
     function getTodayKey() {
       const d = new Date();
@@ -648,7 +653,16 @@
       document.getElementById('sum-all').textContent = totalCount;
       document.getElementById('sum-today').textContent = getTodayCorrectList().length;
       renderAll();
-      const rec = { id: 'rec-' + Date.now(), date: new Date().toLocaleString('zh-TW'), studentName: currentUser?.name || '訪客', deckName: getDeck().name, modeLabel, wordsCount: totalCount, durationSec: Math.max(1, Math.round((Date.now()-startTime)/1000)), accuracy: acc };
+      const rec = {
+        id: 'rec-' + Date.now(),
+        date: formatLocalDateTime(),
+        studentName: currentUser?.name || '訪客',
+        deckName: getDeck().name,
+        modeLabel: modeLabel,
+        wordsCount: totalCount,
+        durationSec: Math.max(1, Math.round((Date.now() - startTime) / 1000)),
+        accuracy: acc
+      };
       records.unshift(rec); saveLocal();
       fetch(SHEET_SYNC_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ record: rec, userKey: uKey(), userProgress: userProgress[uKey()] || {} }) }).catch(()=>{});
     }
@@ -656,7 +670,7 @@
     function speakCurrent() { const q = quiz.list[quiz.idx]; if (q) speak(q.word); }
     function speak(t) { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; speechSynthesis.speak(u); }
     function toggleDarkMode() { document.documentElement.classList.toggle('dark'); }
-    function shuffle(a) { const c=[...a]; for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]];} return c; }
+    function shuffle(a) { const c=[...a]; for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random*(i+1));[c[i],c[j]]=[c[j],c[i]];} return c; }
     function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 
     document.addEventListener('DOMContentLoaded', async () => {
