@@ -166,12 +166,13 @@
         </div>
         <div id="q-options" class="grid grid-cols-1 gap-2.5"></div>
         <div id="q-spell" class="hidden space-y-3 max-w-md mx-auto">
-          <input id="spell-input" type="text" onkeydown="if(event.key==='Enter')submitSpell()" class="w-full text-center text-xl font-mono py-3 rounded-xl border-2 border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900" placeholder="輸入英文單字" />
-          <button onclick="submitSpell()" class="w-full py-2.5 rounded-xl bg-brand-600 text-white font-bold text-sm">送出</button>
+          <input id="spell-input" type="text" class="w-full text-center text-xl font-mono py-3 rounded-xl border-2 border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900" placeholder="輸入英文單字" />
+          <button onclick="submitSpell()" class="w-full py-2.5 rounded-xl bg-brand-600 text-white font-bold text-sm">送出 (Enter)</button>
+          <p class="text-[11px] text-center text-slate-400">作答按 Enter 送出；顯示結果後按 Space 進下一題</p>
         </div>
         <div id="q-feedback" class="hidden p-4 rounded-2xl border text-sm flex items-center justify-between gap-3">
           <div id="q-feedback-text"></div>
-          <button onclick="nextQ()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold shrink-0">下一題 →</button>
+          <button onclick="nextQ()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold shrink-0">下一題 (Space) →</button>
         </div>
       </div>
 
@@ -182,6 +183,7 @@
           <div class="flex items-center gap-4">
             <span>已配對：<strong id="match-matched" class="text-emerald-600">0</strong> / <strong id="match-total">0</strong></span>
             <span>失誤：<strong id="match-mistakes" class="text-rose-600">0</strong></span>
+            <button onclick="startMatching()" class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 font-bold hover:bg-amber-100">換一輪</button>
           </div>
         </div>
         <div id="match-status" class="text-center text-sm font-medium text-slate-600 dark:text-slate-300">請先點選一張英文卡，再點選對應的中文卡</div>
@@ -485,7 +487,9 @@
         document.getElementById('q-prompt').textContent = q.meaning;
         document.getElementById('q-audio').classList.remove('hidden');
         opts.classList.add('hidden'); sp.classList.remove('hidden');
-        document.getElementById('spell-input').value = '';
+        const inp = document.getElementById('spell-input');
+        inp.value = '';
+        setTimeout(() => inp.focus(), 30);
         speak(q.word);
       } else {
         const field = quiz.mode === 'en2zh' ? 'meaning' : 'word';
@@ -551,7 +555,7 @@
       document.getElementById('quiz-summary').classList.add('hidden');
       document.getElementById('match-arena').classList.remove('hidden');
       document.getElementById('match-total').textContent = pairs.length;
-      document.getElementById('match-status').textContent = '請先點選一張英文卡，再點選對應的中文卡';
+      document.getElementById('match-status').textContent = '新的一輪已開始：請先點選一張英文卡，再點選對應的中文卡';
       renderMatching();
     }
 
@@ -670,8 +674,25 @@
     function speakCurrent() { const q = quiz.list[quiz.idx]; if (q) speak(q.word); }
     function speak(t) { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; speechSynthesis.speak(u); }
     function toggleDarkMode() { document.documentElement.classList.toggle('dark'); }
-    function shuffle(a) { const c=[...a]; for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random*(i+1));[c[i],c[j]]=[c[j],c[i]];} return c; }
+    function shuffle(a) { const c=[...a]; for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]];} return c; }
     function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+    document.addEventListener('keydown', (e) => {
+      const arenaVisible = !document.getElementById('quiz-arena').classList.contains('hidden');
+      if (!arenaVisible || quiz.mode !== 'spelling') return;
+
+      if (e.key === 'Enter') {
+        if (!quiz.done) {
+          e.preventDefault();
+          submitSpell();
+        }
+      } else if (e.code === 'Space' || e.key === ' ') {
+        if (quiz.done) {
+          e.preventDefault();
+          nextQ();
+        }
+      }
+    });
 
     document.addEventListener('DOMContentLoaded', async () => {
       loadLocal();
