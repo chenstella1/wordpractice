@@ -102,13 +102,24 @@
 
     <!-- Library -->
     <section id="view-library" class="space-y-3">
-      <div class="flex flex-wrap gap-2 justify-between">
-        <input type="text" id="search-input" oninput="renderTable()" placeholder="搜尋英文、詞性、中文、學生..." class="w-full sm:w-72 px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-        <select id="status-filter" onchange="renderTable()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
-          <option value="all">全部狀態</option>
-          <option value="mistake">錯題／不熟</option>
-          <option value="mastered">已精熟</option>
-        </select>
+      <div class="flex flex-wrap gap-2 justify-between items-center">
+        <div class="flex flex-wrap gap-2 items-center">
+          <input type="text" id="search-input" oninput="renderTable()" placeholder="搜尋英文、詞性、中文、學生..." class="w-full sm:w-64 px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          <select id="status-filter" onchange="renderTable()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+            <option value="all">全部狀態</option>
+            <option value="mistake">錯題／不熟</option>
+            <option value="mastered">已精熟</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap gap-2 items-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5">
+          <label class="text-xs font-bold text-slate-500">Word 範圍：</label>
+          <select id="export-range-mode" onchange="toggleRangeInput('export')" class="bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-xs font-semibold">
+            <option value="all">全部</option>
+            <option value="custom">自訂範圍</option>
+          </select>
+          <input id="export-range-input" type="text" placeholder="如 2-30" class="hidden w-24 px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs" />
+          <button onclick="downloadWordDoc()" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">下載 Word</button>
+        </div>
       </div>
       <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
@@ -132,6 +143,24 @@
 
     <!-- Practice -->
     <section id="view-practice" class="hidden space-y-5">
+      <!-- Range & Question Count Settings -->
+      <div id="practice-settings" class="max-w-5xl mx-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="text-xs font-bold text-slate-500">練習範圍：</label>
+          <select id="quiz-range-mode" onchange="toggleRangeInput('quiz')" class="bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold">
+            <option value="all">全部</option>
+            <option value="custom">自訂範圍</option>
+          </select>
+          <input id="quiz-range-input" type="text" placeholder="如 2-30" class="hidden w-24 px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs" />
+          <span id="quiz-range-hint" class="text-xs text-slate-400"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="text-xs font-bold text-slate-500">本次題數：</label>
+          <input id="quiz-count-input" type="number" min="0" placeholder="全部" class="w-24 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-semibold" />
+          <span class="text-xs text-slate-400">（留空或 0＝全練）</span>
+        </div>
+      </div>
+
       <div id="practice-lobby" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-5xl mx-auto">
         <button onclick="startQuiz('en2zh')" class="p-6 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-brand-500 text-left">
           <div class="font-bold text-lg">英翻中測驗</div>
@@ -228,6 +257,26 @@
       </div>
     </section>
   </main>
+
+  <!-- Summary Modal -->
+  <div id="result-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-7 text-center space-y-4">
+      <div class="text-xs font-bold uppercase tracking-wider text-brand-600">本次測驗結算</div>
+      <h3 class="text-2xl font-bold">練習完成！</h3>
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800">
+          <div class="text-xs text-slate-500">總共練習單字</div>
+          <div id="modal-total" class="text-2xl font-bold text-slate-900 dark:text-white mt-1">0</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40">
+          <div class="text-xs text-emerald-700 dark:text-emerald-300">正確率</div>
+          <div id="modal-acc" class="text-2xl font-bold text-emerald-600 mt-1">0%</div>
+        </div>
+      </div>
+      <div class="text-xs text-slate-500">答對：<span id="modal-ok">0</span> 題 ｜ 本日去重單字：<span id="modal-today">0</span> 字</div>
+      <button onclick="closeResultModal()" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm">知道了</button>
+    </div>
+  </div>
 
   <script>
     const SHEET_SYNC_URL = 'https://script.google.com/macros/s/AKfycbxGeYK44uGakyodLvpVDfy-2VqgY8cDqE55bbQvGJxXAz0-iDzcr6kEEp994Ufrk38PdQ/exec';
@@ -403,6 +452,89 @@
       saveLocal();
     }
 
+    function toggleRangeInput(prefix) {
+      const mode = document.getElementById(`${prefix}-range-mode`).value;
+      document.getElementById(`${prefix}-range-input`).classList.toggle('hidden', mode !== 'custom');
+    }
+
+    function sliceByRange(words, mode, rawRange) {
+      if (!words.length) return [];
+      if (mode !== 'custom') return words.slice();
+      const m = String(rawRange || '').trim().match(/^(\d+)\s*[-~至]\s*(\d+)$/);
+      if (!m) return null;
+      let start = parseInt(m[1], 10);
+      let end = parseInt(m[2], 10);
+      if (start < 1) start = 1;
+      if (end < start) return null;
+      return words.slice(start - 1, end);
+    }
+
+    function getFilteredLibraryWords() {
+      const d = getDeck();
+      const kw = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const st = document.getElementById('status-filter').value;
+      return d.words.filter(w => {
+        const p = getProg(w.id);
+        const okKw = !kw || [w.word, w.pos, w.meaning, w.student, w.unitDate].some(x => x.toLowerCase().includes(kw));
+        const okSt = st === 'all' || (st === 'mistake' && (p.wrong > 0 || p.status === 'learning')) || p.status === st;
+        return okKw && okSt;
+      });
+    }
+
+    function downloadWordDoc() {
+      const base = getFilteredLibraryWords();
+      if (!base.length) { alert('目前沒有可匯出的單字'); return; }
+      const mode = document.getElementById('export-range-mode').value;
+      const rawRange = document.getElementById('export-range-input').value;
+      const picked = sliceByRange(base, mode, rawRange);
+      if (picked === null) { alert('範圍格式錯誤，請輸入例如 2-30'); return; }
+      if (!picked.length) { alert('該範圍內沒有單字'); return; }
+
+      const deckName = getDeck().name;
+      const rangeLabel = mode === 'custom' ? rawRange.trim() : `全部 (1-${base.length})`;
+      const rowsHtml = picked.map((w, idx) => {
+        const num = mode === 'custom' ? (parseInt(rawRange.split(/[-~至]/)[0], 10) + idx) : (idx + 1);
+        return `<tr>
+          <td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:center;">${num}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px 8px;">${esc(w.student)}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px 8px;font-weight:bold;">${esc(w.word)}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px 8px;">${esc(w.pos)}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px 8px;">${esc(w.meaning)}</td>
+        </tr>`;
+      }).join('');
+
+      const docHtml = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="zh-TW">
+<head><meta charset="utf-8"><title>優華數位英文單字表</title>
+<style>
+  body { font-family: "Microsoft JhengHei", Arial, sans-serif; color: #0f172a; position: relative; }
+  .watermark { position: fixed; top: 42%; left: 18%; font-size: 44pt; color: rgba(148,163,184,0.18); transform: rotate(-28deg); pointer-events: none; z-index: 0; }
+  h1 { font-size: 18pt; margin-bottom: 4px; }
+  p { font-size: 10pt; color: #475569; margin: 0 0 12px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 10.5pt; }
+  th { background: #eef2ff; border: 1px solid #94a3b8; padding: 7px 8px; text-align: left; }
+</style></head>
+<body>
+  <div class="watermark">優華數位英文</div>
+  <h1>優華數位英文｜單字表</h1>
+  <p>單元：${esc(deckName)} ｜ 範圍：${esc(rangeLabel)} ｜ 共 ${picked.length} 字</p>
+  <table>
+    <thead><tr><th style="width:55px;text-align:center;">#</th><th>學生</th><th>英文</th><th style="width:70px;">詞性</th><th>中文</th></tr></thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+</body></html>`;
+
+      const blob = new Blob(['\ufeff' + docHtml], { type: 'application/msword;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `優華單字表_${deckName}_${rangeLabel.replace(/\s+/g,'')}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
     function switchTab(tab) {
       ['library', 'practice', 'mistakes', 'admin'].forEach(t => document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab));
       document.getElementById('deck-bar').classList.toggle('hidden', tab === 'admin');
@@ -420,20 +552,13 @@
       document.getElementById('stat-total').textContent = d.words.length;
       document.getElementById('stat-mastered').textContent = mastered;
       document.getElementById('stat-mistakes').textContent = mistakes;
+      document.getElementById('quiz-range-hint').textContent = d.words.length ? `本單元共 ${d.words.length} 字` : '';
       renderTable(); renderMistakes(); renderAdmin();
       lucide.createIcons();
     }
 
     function renderTable() {
-      const d = getDeck();
-      const kw = (document.getElementById('search-input').value || '').trim().toLowerCase();
-      const st = document.getElementById('status-filter').value;
-      const rows = d.words.filter(w => {
-        const p = getProg(w.id);
-        const okKw = !kw || [w.word, w.pos, w.meaning, w.student, w.unitDate].some(x => x.toLowerCase().includes(kw));
-        const okSt = st === 'all' || (st === 'mistake' && (p.wrong > 0 || p.status === 'learning')) || p.status === st;
-        return okKw && okSt;
-      });
+      const rows = getFilteredLibraryWords();
       document.getElementById('empty-words').classList.toggle('hidden', rows.length > 0);
       document.getElementById('word-tbody').innerHTML = rows.map((w, i) => {
         const p = getProg(w.id);
@@ -457,16 +582,34 @@
     }
 
     function backToLobby() {
+      document.getElementById('practice-settings').classList.remove('hidden');
       document.getElementById('practice-lobby').classList.remove('hidden');
       document.getElementById('quiz-arena').classList.add('hidden');
       document.getElementById('match-arena').classList.add('hidden');
       document.getElementById('quiz-summary').classList.add('hidden');
     }
 
+    function getPracticePool(minCount = 1) {
+      const deckWords = getDeck().words;
+      if (!deckWords.length) { alert('此單元沒有單字'); return null; }
+      const mode = document.getElementById('quiz-range-mode').value;
+      const rawRange = document.getElementById('quiz-range-input').value;
+      const ranged = sliceByRange(deckWords, mode, rawRange);
+      if (ranged === null) { alert('範圍格式錯誤，請輸入例如 2-30'); return null; }
+      if (ranged.length < minCount) { alert(`此範圍至少需要 ${minCount} 個單字`); return null; }
+      const countVal = parseInt(document.getElementById('quiz-count-input').value, 10);
+      const shuffled = shuffle(ranged);
+      if (!isNaN(countVal) && countVal > 0) {
+        return shuffled.slice(0, Math.min(countVal, shuffled.length));
+      }
+      return shuffled;
+    }
+
     function startQuiz(mode) {
-      const list = shuffle(getDeck().words);
-      if (!list.length) { alert('此單元沒有單字'); return; }
+      const list = getPracticePool(1);
+      if (!list) return;
       quiz = { mode, list, idx: 0, ok: 0, done: false, start: Date.now() };
+      document.getElementById('practice-settings').classList.add('hidden');
       document.getElementById('practice-lobby').classList.add('hidden');
       document.getElementById('match-arena').classList.add('hidden');
       document.getElementById('quiz-summary').classList.add('hidden');
@@ -536,8 +679,8 @@
 
     /* Matching Practice */
     function startMatching() {
-      const pool = shuffle(getDeck().words);
-      if (pool.length < 2) { alert('此單元至少需要 2 個單字才能進行配對練習'); return; }
+      const pool = getPracticePool(2);
+      if (!pool) return;
       const pairs = pool.slice(0, Math.min(6, pool.length));
       matchState = {
         pairs,
@@ -550,6 +693,7 @@
         start: Date.now(),
         locked: false
       };
+      document.getElementById('practice-settings').classList.add('hidden');
       document.getElementById('practice-lobby').classList.add('hidden');
       document.getElementById('quiz-arena').classList.add('hidden');
       document.getElementById('quiz-summary').classList.add('hidden');
@@ -646,16 +790,30 @@
       }
     }
 
+    function openResultModal(totalCount, okCount, acc, todayCount) {
+      document.getElementById('modal-total').textContent = totalCount;
+      document.getElementById('modal-acc').textContent = `${acc}%`;
+      document.getElementById('modal-ok').textContent = okCount;
+      document.getElementById('modal-today').textContent = todayCount;
+      document.getElementById('result-modal').classList.remove('hidden');
+    }
+
+    function closeResultModal() {
+      document.getElementById('result-modal').classList.add('hidden');
+    }
+
     function finishQ(modeLabel, okCount, totalCount, startTime) {
       document.getElementById('quiz-arena').classList.add('hidden');
       document.getElementById('match-arena').classList.add('hidden');
       document.getElementById('quiz-summary').classList.remove('hidden');
       const total = Math.max(1, totalCount);
       const acc = Math.round((okCount / total) * 100);
+      const todayCount = getTodayCorrectList().length;
       document.getElementById('sum-acc').textContent = `${acc}%`;
       document.getElementById('sum-ok').textContent = okCount;
       document.getElementById('sum-all').textContent = totalCount;
-      document.getElementById('sum-today').textContent = getTodayCorrectList().length;
+      document.getElementById('sum-today').textContent = todayCount;
+      openResultModal(totalCount, okCount, acc, todayCount);
       renderAll();
       const rec = {
         id: 'rec-' + Date.now(),
