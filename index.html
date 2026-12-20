@@ -101,8 +101,8 @@
     </div>
 
     <!-- Library -->
-    <section id="view-library" class="space-y-3">
-      <div class="flex flex-wrap gap-2 justify-between items-center">
+    <section id="view-library" class="space-y-4">
+      <div class="flex flex-wrap gap-3 justify-between items-center">
         <div class="flex flex-wrap gap-2 items-center">
           <input type="text" id="search-input" oninput="renderTable()" placeholder="搜尋英文、詞性、中文、學生..." class="w-full sm:w-64 px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
           <select id="status-filter" onchange="renderTable()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
@@ -111,16 +111,23 @@
             <option value="mastered">已精熟</option>
           </select>
         </div>
-        <div class="flex flex-wrap gap-2 items-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5">
-          <label class="text-xs font-bold text-slate-500">Word 範圍：</label>
-          <select id="export-range-mode" onchange="toggleRangeInput('export')" class="bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-xs font-semibold">
-            <option value="all">全部</option>
+
+        <!-- 顯眼 Word 匯出區塊 -->
+        <div class="flex flex-wrap gap-2 items-center bg-gradient-to-r from-indigo-50 to-blue-50 dark:from-indigo-950/60 dark:to-slate-800 border-2 border-indigo-300 dark:border-indigo-700 rounded-2xl px-4 py-2.5 shadow-sm">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-300">
+            <i data-lucide="file-text" class="w-4 h-4"></i> 匯出 Word 講義
+          </span>
+          <select id="export-range-mode" onchange="toggleRangeInput('export')" class="bg-white dark:bg-slate-900 border border-indigo-300 dark:border-indigo-600 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-100">
+            <option value="all">全部單字</option>
             <option value="custom">自訂範圍</option>
           </select>
-          <input id="export-range-input" type="text" placeholder="如 2-30" class="hidden w-24 px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs" />
-          <button onclick="downloadWordDoc()" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">下載 Word</button>
+          <input id="export-range-input" type="text" placeholder="如 2-30" class="hidden w-24 px-2.5 py-1.5 rounded-lg border-2 border-indigo-400 bg-white dark:bg-slate-900 text-xs font-bold" />
+          <button onclick="downloadWordDoc()" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> 下載 Word
+          </button>
         </div>
       </div>
+
       <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
@@ -143,50 +150,59 @@
 
     <!-- Practice -->
     <section id="view-practice" class="hidden space-y-5">
-      <!-- Range & Question Count Settings -->
-      <div id="practice-settings" class="max-w-5xl mx-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <label class="text-xs font-bold text-slate-500">練習範圍：</label>
-          <select id="quiz-range-mode" onchange="toggleRangeInput('quiz')" class="bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold">
-            <option value="all">全部</option>
-            <option value="custom">自訂範圍</option>
+      <!-- 顯眼的練習範圍與題數設定列 -->
+      <div id="practice-settings" class="max-w-5xl mx-auto bg-gradient-to-r from-indigo-50 via-white to-sky-50 dark:from-indigo-950/50 dark:via-slate-800 dark:to-slate-800 border-2 border-indigo-300 dark:border-indigo-700 rounded-2xl p-4 sm:p-5 shadow-md flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> 練習設定
+          </span>
+          <label class="text-sm font-bold text-slate-700 dark:text-slate-100">練習範圍：</label>
+          <select id="quiz-range-mode" onchange="toggleRangeInput('quiz')" class="bg-white dark:bg-slate-900 border-2 border-indigo-300 dark:border-indigo-600 rounded-xl px-3 py-2 text-sm font-bold text-indigo-700 dark:text-indigo-200">
+            <option value="all">全部單字</option>
+            <option value="custom">自訂範圍 (如 2-30)</option>
           </select>
-          <input id="quiz-range-input" type="text" placeholder="如 2-30" class="hidden w-24 px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs" />
-          <span id="quiz-range-hint" class="text-xs text-slate-400"></span>
+          <input id="quiz-range-input" type="text" placeholder="輸入 2-30" class="hidden w-28 px-3 py-2 rounded-xl border-2 border-indigo-500 bg-white dark:bg-slate-900 text-sm font-bold" />
+          <span id="quiz-range-hint" class="px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-200 text-xs font-bold"></span>
         </div>
-        <div class="flex items-center gap-2">
-          <label class="text-xs font-bold text-slate-500">本次題數：</label>
-          <input id="quiz-count-input" type="number" min="0" placeholder="全部" class="w-24 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-semibold" />
-          <span class="text-xs text-slate-400">（留空或 0＝全練）</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="text-sm font-bold text-slate-700 dark:text-slate-100">每輪洗牌題數：</label>
+          <input id="quiz-count-input" type="number" min="0" placeholder="全部" class="w-24 px-3 py-2 rounded-xl border-2 border-indigo-300 dark:border-indigo-600 bg-white dark:bg-slate-900 text-sm font-bold text-center" />
+          <span class="text-xs font-medium text-indigo-700 dark:text-indigo-300">答完會自動亂序續練，按「退出測驗」結算</span>
         </div>
       </div>
 
       <div id="practice-lobby" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-5xl mx-auto">
-        <button onclick="startQuiz('en2zh')" class="p-6 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-brand-500 text-left">
+        <button onclick="startQuiz('en2zh')" class="p-6 rounded-2xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 hover:border-brand-500 hover:shadow-md transition text-left">
           <div class="font-bold text-lg">英翻中測驗</div>
-          <p class="text-xs text-slate-500 mt-1">看英文與聽發音，選中文</p>
+          <p class="text-xs text-slate-500 mt-1">看英文與聽發音，無限亂序練習</p>
         </button>
-        <button onclick="startQuiz('zh2en')" class="p-6 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 text-left">
+        <button onclick="startQuiz('zh2en')" class="p-6 rounded-2xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 hover:border-emerald-500 hover:shadow-md transition text-left">
           <div class="font-bold text-lg">中翻英測驗</div>
-          <p class="text-xs text-slate-500 mt-1">看中文與詞性，選英文</p>
+          <p class="text-xs text-slate-500 mt-1">看中文與詞性，無限亂序練習</p>
         </button>
-        <button onclick="startQuiz('spelling')" class="p-6 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-purple-500 text-left">
+        <button onclick="startQuiz('spelling')" class="p-6 rounded-2xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 hover:border-purple-500 hover:shadow-md transition text-left">
           <div class="font-bold text-lg">拼字聽寫</div>
-          <p class="text-xs text-slate-500 mt-1">聽發音並鍵盤拼出單字</p>
+          <p class="text-xs text-slate-500 mt-1">Enter 送出、Space 下一題，持續續練</p>
         </button>
-        <button onclick="startMatching()" class="p-6 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-amber-500 text-left">
+        <button onclick="startMatching()" class="p-6 rounded-2xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 hover:border-amber-500 hover:shadow-md transition text-left">
           <div class="font-bold text-lg">配對練習</div>
-          <p class="text-xs text-slate-500 mt-1">點選英文與中文卡片配對</p>
+          <p class="text-xs text-slate-500 mt-1">點選英文與中文卡片，可一直換輪</p>
         </button>
       </div>
 
-      <!-- Quiz Arena -->
-      <div id="quiz-arena" class="hidden max-w-2xl mx-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 space-y-5">
-        <div class="flex justify-between text-xs text-slate-500">
-          <button onclick="backToLobby()">← 結束</button>
-          <span>第 <strong id="q-num">1</strong> / <strong id="q-total">1</strong> 題</span>
+      <!-- Quiz Arena (無限亂序模式) -->
+      <div id="quiz-arena" class="hidden max-w-2xl mx-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 space-y-5 shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-700">
+          <div class="flex items-center gap-3 text-xs font-bold text-slate-500">
+            <span class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-200">第 <strong id="q-round">1</strong> 輪</span>
+            <span>本輪 <strong id="q-num">1</strong> / <strong id="q-total">1</strong></span>
+            <span>累計已練 <strong id="q-session-total" class="text-brand-600">0</strong> 題（對 <strong id="q-session-ok" class="text-emerald-600">0</strong>）</span>
+          </div>
+          <button onclick="exitQuiz()" class="px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
+            退出測驗
+          </button>
         </div>
-        <div class="text-center space-y-2">
+        <div class="text-center space-y-2 pt-2">
           <span id="q-pos" class="inline-block text-xs px-2.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700"></span>
           <div class="flex items-center justify-center gap-2">
             <h2 id="q-prompt" class="text-3xl font-bold"></h2>
@@ -205,14 +221,17 @@
         </div>
       </div>
 
-      <!-- Matching Arena -->
-      <div id="match-arena" class="hidden max-w-4xl mx-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-          <button onclick="backToLobby()">← 結束</button>
-          <div class="flex items-center gap-4">
+      <!-- Matching Arena (可無限換輪) -->
+      <div id="match-arena" class="hidden max-w-4xl mx-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 space-y-5 shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-500">
+          <div class="flex flex-wrap items-center gap-3">
             <span>已配對：<strong id="match-matched" class="text-emerald-600">0</strong> / <strong id="match-total">0</strong></span>
             <span>失誤：<strong id="match-mistakes" class="text-rose-600">0</strong></span>
-            <button onclick="startMatching()" class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 font-bold hover:bg-amber-100">換一輪</button>
+            <span>累計配對：<strong id="match-session-total" class="text-brand-600">0</strong> 組</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="nextMatchRound()" class="px-3.5 py-1.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-300 font-bold hover:bg-amber-100">換一輪</button>
+            <button onclick="exitMatching()" class="px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold shadow-sm transition">退出測驗</button>
           </div>
         </div>
         <div id="match-status" class="text-center text-sm font-medium text-slate-600 dark:text-slate-300">請先點選一張英文卡，再點選對應的中文卡</div>
@@ -229,7 +248,7 @@
       </div>
 
       <div id="quiz-summary" class="hidden max-w-xl mx-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-8 text-center space-y-4">
-        <h3 class="text-2xl font-bold">練習完成！已同步至試算表</h3>
+        <h3 class="text-2xl font-bold">已退出測驗並同步至試算表</h3>
         <div class="text-lg">正確率：<strong id="sum-acc" class="text-brand-600">0%</strong>（<span id="sum-ok">0</span> / <span id="sum-all">0</span>）</div>
         <div class="text-sm text-slate-500">本日累計答對去重單字：<strong id="sum-today" class="text-emerald-600">0</strong> 字</div>
         <button onclick="backToLobby()" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-bold">返回測驗大廳</button>
@@ -262,7 +281,7 @@
   <div id="result-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-7 text-center space-y-4">
       <div class="text-xs font-bold uppercase tracking-wider text-brand-600">本次測驗結算</div>
-      <h3 class="text-2xl font-bold">練習完成！</h3>
+      <h3 class="text-2xl font-bold">辛苦了！</h3>
       <div class="grid grid-cols-2 gap-3 pt-1">
         <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800">
           <div class="text-xs text-slate-500">總共練習單字</div>
@@ -295,8 +314,34 @@
     let records = [];
     let userProgress = {};
     let todayCorrect = {};
-    let quiz = { mode: 'en2zh', list: [], idx: 0, ok: 0, done: false, start: 0 };
-    let matchState = { pairs: [], enCards: [], zhCards: [], selectedEn: null, selectedZh: null, matchedIds: new Set(), mistakes: 0, start: 0, locked: false };
+
+    // 支援無限亂序續練的狀態
+    let quiz = {
+      mode: 'en2zh',
+      pool: [],
+      list: [],
+      idx: 0,
+      round: 1,
+      sessionTotal: 0,
+      sessionOk: 0,
+      done: false,
+      start: 0
+    };
+
+    let matchState = {
+      pool: [],
+      pairs: [],
+      enCards: [],
+      zhCards: [],
+      selectedEn: null,
+      selectedZh: null,
+      matchedIds: new Set(),
+      mistakes: 0,
+      sessionTotal: 0,
+      sessionMistakes: 0,
+      start: 0,
+      locked: false
+    };
 
     function formatLocalDateTime(d = new Date()) {
       const pad = n => String(n).padStart(2, '0');
@@ -305,10 +350,7 @@
 
     function getTodayKey() {
       const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
     function setSync(state, text) {
@@ -395,20 +437,17 @@
     }
 
     function logoutUser() { currentUser = null; localStorage.removeItem(SESSION_KEY); applySession(); }
-
     function uKey() { return currentUser ? `${currentUser.role}:${currentUser.name.toLowerCase()}` : 'guest'; }
 
     function getTodayCorrectList() {
-      const uk = uKey();
-      const dk = getTodayKey();
+      const uk = uKey(), dk = getTodayKey();
       return (todayCorrect[uk] && todayCorrect[uk][dk]) || [];
     }
 
     function markTodayCorrectWord(word) {
       const wKey = String(word || '').trim().toLowerCase();
       if (!wKey) return false;
-      const uk = uKey();
-      const dk = getTodayKey();
+      const uk = uKey(), dk = getTodayKey();
       if (!todayCorrect[uk]) todayCorrect[uk] = {};
       if (!Array.isArray(todayCorrect[uk][dk])) todayCorrect[uk][dk] = [];
       if (todayCorrect[uk][dk].includes(wKey)) return false;
@@ -420,9 +459,7 @@
     function rebuildStudentFilter() {
       const sel = document.getElementById('student-filter');
       const students = [...new Set(rawWords.map(w => w.student).filter(Boolean))];
-      if (selectedStudent !== '__ALL__' && !students.includes(selectedStudent)) {
-        selectedStudent = '__ALL__';
-      }
+      if (selectedStudent !== '__ALL__' && !students.includes(selectedStudent)) selectedStudent = '__ALL__';
       sel.innerHTML = `<option value="__ALL__">全部學生</option>` + students.map(s => `<option value="${esc(s)}" ${s===selectedStudent?'selected':''}>${esc(s)}</option>`).join('');
     }
 
@@ -481,6 +518,7 @@
       });
     }
 
+    // 專業排版 Word 匯出（固定欄寬、不跑版、無浮水印擠壓）
     function downloadWordDoc() {
       const base = getFilteredLibraryWords();
       if (!base.length) { alert('目前沒有可匯出的單字'); return; }
@@ -491,44 +529,73 @@
       if (!picked.length) { alert('該範圍內沒有單字'); return; }
 
       const deckName = getDeck().name;
-      const rangeLabel = mode === 'custom' ? rawRange.trim() : `全部 (1-${base.length})`;
+      const studentNames = [...new Set(picked.map(w => w.student).filter(Boolean))].join('、') || '全部';
+      const rangeStart = mode === 'custom' ? parseInt(rawRange.split(/[-~至]/)[0], 10) : 1;
+      const rangeLabel = mode === 'custom' ? `第 ${rawRange.trim()} 題` : `全部（1-${base.length}）`;
+      const todayStr = getTodayKey();
+
       const rowsHtml = picked.map((w, idx) => {
-        const num = mode === 'custom' ? (parseInt(rawRange.split(/[-~至]/)[0], 10) + idx) : (idx + 1);
-        return `<tr>
-          <td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:center;">${num}</td>
-          <td style="border:1px solid #cbd5e1;padding:6px 8px;">${esc(w.student)}</td>
-          <td style="border:1px solid #cbd5e1;padding:6px 8px;font-weight:bold;">${esc(w.word)}</td>
-          <td style="border:1px solid #cbd5e1;padding:6px 8px;">${esc(w.pos)}</td>
-          <td style="border:1px solid #cbd5e1;padding:6px 8px;">${esc(w.meaning)}</td>
+        const num = rangeStart + idx;
+        const bg = idx % 2 === 1 ? '#f8fafc' : '#ffffff';
+        return `<tr style="background:${bg};">
+          <td style="width:48px;border:1px solid #cbd5e1;padding:7px 6px;text-align:center;color:#475569;font-size:10pt;white-space:nowrap;">${num}</td>
+          <td style="width:155px;border:1px solid #cbd5e1;padding:7px 10px;font-weight:bold;color:#0f172a;font-size:11pt;font-family:Calibri, Arial, sans-serif;">${esc(w.word)}</td>
+          <td style="width:72px;border:1px solid #cbd5e1;padding:7px 6px;text-align:center;color:#4338ca;font-size:9.5pt;font-style:italic;white-space:nowrap;">${esc(w.pos)}</td>
+          <td style="border:1px solid #cbd5e1;padding:7px 10px;color:#1e293b;font-size:10.5pt;">${esc(w.meaning)}</td>
         </tr>`;
       }).join('');
 
       const docHtml = `<!DOCTYPE html>
 <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="zh-TW">
-<head><meta charset="utf-8"><title>優華數位英文單字表</title>
+<head>
+<meta charset="utf-8">
+<title>優華數位英文｜${esc(deckName)}</title>
 <style>
-  body { font-family: "Microsoft JhengHei", Arial, sans-serif; color: #0f172a; position: relative; }
-  .watermark { position: fixed; top: 42%; left: 18%; font-size: 44pt; color: rgba(148,163,184,0.18); transform: rotate(-28deg); pointer-events: none; z-index: 0; }
-  h1 { font-size: 18pt; margin-bottom: 4px; }
-  p { font-size: 10pt; color: #475569; margin: 0 0 12px 0; }
-  table { width: 100%; border-collapse: collapse; font-size: 10.5pt; }
-  th { background: #eef2ff; border: 1px solid #94a3b8; padding: 7px 8px; text-align: left; }
-</style></head>
+  @page { size: A4; margin: 1.6cm 1.6cm 1.6cm 1.6cm; }
+  body { font-family: "Microsoft JhengHei", "PingFang TC", Arial, sans-serif; color: #0f172a; margin: 0; padding: 0; }
+  .header-box { border-bottom: 3px solid #4f46e5; padding-bottom: 8px; margin-bottom: 14px; }
+  .brand { font-size: 9.5pt; font-weight: bold; color: #4f46e5; letter-spacing: 1px; margin: 0 0 2px 0; }
+  .title { font-size: 18pt; font-weight: bold; color: #0f172a; margin: 0; }
+  .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; background: #eef2ff; }
+  .meta-table td { border: 1px solid #c7d2fe; padding: 6px 10px; font-size: 9.5pt; color: #334155; }
+  .vocab-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .vocab-table th { background: #312e81; color: #ffffff; border: 1px solid #312e81; padding: 8px 8px; font-size: 10pt; font-weight: bold; text-align: left; }
+  .footer { margin-top: 16px; border-top: 1px solid #e2e8f0; padding-top: 6px; font-size: 8.5pt; color: #64748b; text-align: center; }
+</style>
+</head>
 <body>
-  <div class="watermark">優華數位英文</div>
-  <h1>優華數位英文｜單字表</h1>
-  <p>單元：${esc(deckName)} ｜ 範圍：${esc(rangeLabel)} ｜ 共 ${picked.length} 字</p>
-  <table>
-    <thead><tr><th style="width:55px;text-align:center;">#</th><th>學生</th><th>英文</th><th style="width:70px;">詞性</th><th>中文</th></tr></thead>
+  <div class="header-box">
+    <p class="brand">YOUHUA DIGITAL ENGLISH｜優華數位英文</p>
+    <h1 class="title">單字練習講義｜${esc(deckName)}</h1>
+  </div>
+  <table class="meta-table">
+    <tr>
+      <td style="width:32%;"><strong>學生：</strong>${esc(studentNames)}</td>
+      <td style="width:30%;"><strong>範圍：</strong>${esc(rangeLabel)}</td>
+      <td style="width:18%;"><strong>字數：</strong>${picked.length} 字</td>
+      <td style="width:20%;"><strong>日期：</strong>${esc(todayStr)}</td>
+    </tr>
+  </table>
+  <table class="vocab-table">
+    <thead>
+      <tr>
+        <th style="width:48px;text-align:center;">編號</th>
+        <th style="width:155px;">英文單字</th>
+        <th style="width:72px;text-align:center;">詞性</th>
+        <th>中文釋義</th>
+      </tr>
+    </thead>
     <tbody>${rowsHtml}</tbody>
   </table>
-</body></html>`;
+  <div class="footer">優華數位英文 製｜聯絡方式 LINE: @hni0422f</div>
+</body>
+</html>`;
 
       const blob = new Blob(['\ufeff' + docHtml], { type: 'application/msword;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `優華單字表_${deckName}_${rangeLabel.replace(/\s+/g,'')}.doc`;
+      a.download = `優華單字表_${deckName}_${rangeLabel.replace(/[^\w\u4e00-\u9fff-]/g,'')}.doc`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -597,8 +664,12 @@
       const ranged = sliceByRange(deckWords, mode, rawRange);
       if (ranged === null) { alert('範圍格式錯誤，請輸入例如 2-30'); return null; }
       if (ranged.length < minCount) { alert(`此範圍至少需要 ${minCount} 個單字`); return null; }
+      return ranged;
+    }
+
+    function makeRoundList(pool) {
       const countVal = parseInt(document.getElementById('quiz-count-input').value, 10);
-      const shuffled = shuffle(ranged);
+      const shuffled = shuffle(pool);
       if (!isNaN(countVal) && countVal > 0) {
         return shuffled.slice(0, Math.min(countVal, shuffled.length));
       }
@@ -606,9 +677,19 @@
     }
 
     function startQuiz(mode) {
-      const list = getPracticePool(1);
-      if (!list) return;
-      quiz = { mode, list, idx: 0, ok: 0, done: false, start: Date.now() };
+      const pool = getPracticePool(1);
+      if (!pool) return;
+      quiz = {
+        mode,
+        pool,
+        list: makeRoundList(pool),
+        idx: 0,
+        round: 1,
+        sessionTotal: 0,
+        sessionOk: 0,
+        done: false,
+        start: Date.now()
+      };
       document.getElementById('practice-settings').classList.add('hidden');
       document.getElementById('practice-lobby').classList.add('hidden');
       document.getElementById('match-arena').classList.add('hidden');
@@ -620,8 +701,11 @@
     function renderQ() {
       const q = quiz.list[quiz.idx];
       quiz.done = false;
+      document.getElementById('q-round').textContent = quiz.round;
       document.getElementById('q-num').textContent = quiz.idx + 1;
       document.getElementById('q-total').textContent = quiz.list.length;
+      document.getElementById('q-session-total').textContent = quiz.sessionTotal;
+      document.getElementById('q-session-ok').textContent = quiz.sessionOk;
       document.getElementById('q-pos').textContent = q.pos || '';
       document.getElementById('q-feedback').classList.add('hidden');
       const opts = document.getElementById('q-options');
@@ -655,41 +739,58 @@
 
     function checkQ(ok, word, meaning) {
       if (quiz.done) return; quiz.done = true;
+      quiz.sessionTotal++;
       const q = quiz.list[quiz.idx];
       const p = getProg(q.id);
       let addedToday = false;
       if (ok) {
-        quiz.ok++;
+        quiz.sessionOk++;
         setProg(q.id, { status: (p.streak||0)+1 >= 2 ? 'mastered' : p.status, streak: (p.streak||0)+1, wrong: (p.streak||0)+1 >= 2 ? 0 : p.wrong });
         addedToday = markTodayCorrectWord(q.word);
         document.getElementById('stat-today').textContent = getTodayCorrectList().length;
       } else {
         setProg(q.id, { status: 'learning', wrong: (p.wrong||0)+1, streak: 0 });
       }
+      document.getElementById('q-session-total').textContent = quiz.sessionTotal;
+      document.getElementById('q-session-ok').textContent = quiz.sessionOk;
       const fb = document.getElementById('q-feedback');
       fb.className = 'p-4 rounded-2xl border text-sm flex items-center justify-between gap-3 ' + (ok ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800');
       const todayNote = ok ? (addedToday ? '（已計入本日單字）' : '（本日已算過，不重複）') : '';
       document.getElementById('q-feedback-text').textContent = (ok ? '答對！ ' : '答錯（已入錯題區）： ') + `${word} — ${meaning} ${todayNote}`;
     }
 
+    // 無限亂序循環：這一輪結束就自動重新洗牌進下一輪
     function nextQ() {
-      if (quiz.idx + 1 < quiz.list.length) { quiz.idx++; renderQ(); }
-      else finishQ(quiz.mode, quiz.ok, quiz.list.length, quiz.start);
+      if (quiz.idx + 1 < quiz.list.length) {
+        quiz.idx++;
+      } else {
+        quiz.round++;
+        quiz.list = makeRoundList(quiz.pool);
+        quiz.idx = 0;
+      }
+      renderQ();
+    }
+
+    function exitQuiz() {
+      if (quiz.sessionTotal === 0) { backToLobby(); return; }
+      finishQ(quiz.mode, quiz.sessionOk, quiz.sessionTotal, quiz.start);
     }
 
     /* Matching Practice */
     function startMatching() {
       const pool = getPracticePool(2);
       if (!pool) return;
-      const pairs = pool.slice(0, Math.min(6, pool.length));
       matchState = {
-        pairs,
-        enCards: shuffle(pairs.map(w => ({ id: w.id, word: w.word, pos: w.pos }))),
-        zhCards: shuffle(pairs.map(w => ({ id: w.id, meaning: w.meaning }))),
+        pool,
+        pairs: [],
+        enCards: [],
+        zhCards: [],
         selectedEn: null,
         selectedZh: null,
         matchedIds: new Set(),
         mistakes: 0,
+        sessionTotal: 0,
+        sessionMistakes: 0,
         start: Date.now(),
         locked: false
       };
@@ -698,6 +799,20 @@
       document.getElementById('quiz-arena').classList.add('hidden');
       document.getElementById('quiz-summary').classList.add('hidden');
       document.getElementById('match-arena').classList.remove('hidden');
+      nextMatchRound();
+    }
+
+    function nextMatchRound() {
+      const picked = shuffle(matchState.pool);
+      const pairs = picked.slice(0, Math.min(6, picked.length));
+      matchState.pairs = pairs;
+      matchState.enCards = shuffle(pairs.map(w => ({ id: w.id, word: w.word, pos: w.pos })));
+      matchState.zhCards = shuffle(pairs.map(w => ({ id: w.id, meaning: w.meaning })));
+      matchState.selectedEn = null;
+      matchState.selectedZh = null;
+      matchState.matchedIds = new Set();
+      matchState.mistakes = 0;
+      matchState.locked = false;
       document.getElementById('match-total').textContent = pairs.length;
       document.getElementById('match-status').textContent = '新的一輪已開始：請先點選一張英文卡，再點選對應的中文卡';
       renderMatching();
@@ -706,6 +821,7 @@
     function renderMatching() {
       document.getElementById('match-matched').textContent = matchState.matchedIds.size;
       document.getElementById('match-mistakes').textContent = matchState.mistakes;
+      document.getElementById('match-session-total').textContent = matchState.sessionTotal;
 
       document.getElementById('match-en-col').innerHTML = matchState.enCards.map(c => {
         const done = matchState.matchedIds.has(c.id);
@@ -757,6 +873,7 @@
       if (matchState.selectedEn === matchState.selectedZh) {
         const id = matchState.selectedEn;
         matchState.matchedIds.add(id);
+        matchState.sessionTotal++;
         const w = matchState.pairs.find(x => x.id === id);
         const p = getProg(id);
         setProg(id, { status: (p.streak||0)+1 >= 2 ? 'mastered' : p.status, streak: (p.streak||0)+1, wrong: (p.streak||0)+1 >= 2 ? 0 : p.wrong });
@@ -769,12 +886,14 @@
         renderMatching();
 
         if (matchState.matchedIds.size === matchState.pairs.length) {
-          const total = matchState.pairs.length;
-          const ok = Math.max(0, total - matchState.mistakes);
-          setTimeout(() => finishQ('matching', ok, total, matchState.start), 450);
+          document.getElementById('match-status').textContent = '本輪全部配對完成！即將自動換一輪（隨時可按「退出測驗」結算）';
+          setTimeout(() => {
+            if (!document.getElementById('match-arena').classList.contains('hidden')) nextMatchRound();
+          }, 900);
         }
       } else {
         matchState.mistakes++;
+        matchState.sessionMistakes++;
         const wrongWord = matchState.pairs.find(x => x.id === matchState.selectedEn);
         if (wrongWord) {
           const p = getProg(wrongWord.id);
@@ -788,6 +907,13 @@
           renderMatching();
         }, 550);
       }
+    }
+
+    function exitMatching() {
+      if (matchState.sessionTotal === 0) { backToLobby(); return; }
+      const total = matchState.sessionTotal;
+      const ok = Math.max(0, total - matchState.sessionMistakes);
+      finishQ('matching', ok, total, matchState.start);
     }
 
     function openResultModal(totalCount, okCount, acc, todayCount) {
@@ -838,17 +964,12 @@
     document.addEventListener('keydown', (e) => {
       const arenaVisible = !document.getElementById('quiz-arena').classList.contains('hidden');
       if (!arenaVisible || quiz.mode !== 'spelling') return;
-
-      if (e.key === 'Enter') {
-        if (!quiz.done) {
-          e.preventDefault();
-          submitSpell();
-        }
-      } else if (e.code === 'Space' || e.key === ' ') {
-        if (quiz.done) {
-          e.preventDefault();
-          nextQ();
-        }
+      if (e.key === 'Enter' && !quiz.done) {
+        e.preventDefault();
+        submitSpell();
+      } else if ((e.code === 'Space' || e.key === ' ') && quiz.done) {
+        e.preventDefault();
+        nextQ();
       }
     });
 
