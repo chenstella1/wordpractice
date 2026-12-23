@@ -1,1420 +1,1101 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>優華國中小刷題網</title>
-  <style>
-    :root {
-      --primary: #7c3aed;
-      --primary-dark: #5b21b6;
-      --primary-light: #ede9fe;
-      --primary-soft: #f5f3ff;
-      --accent: #a78bfa;
-      --bg: #f8f6ff;
-      --card: #ffffff;
-      --text: #1f1b2e;
-      --muted: #6b6480;
-      --border: #e5defc;
-      --success: #059669;
-      --success-bg: #ecfdf5;
-      --danger: #dc2626;
-      --danger-bg: #fef2f2;
-      --shadow: 0 10px 30px rgba(91, 33, 182, 0.08);
-      --radius: 18px;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-      background: linear-gradient(180deg, #f3efff 0%, #f9f8ff 100%);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .login-overlay {
-      position: fixed;
-      inset: 0;
-      background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 50%, #7c3aed 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 9999;
-    }
-
-    .login-card {
-      background: #fff;
-      width: 100%;
-      max-width: 420px;
-      border-radius: 24px;
-      padding: 32px 28px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
-      text-align: center;
-    }
-
-    .login-card h2 {
-      margin: 0 0 6px;
-      color: var(--primary-dark);
-      font-size: 1.6rem;
-    }
-
-    .login-card .login-sub {
-      margin: 0 0 22px;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    .login-field {
-      text-align: left;
-      margin-bottom: 14px;
-    }
-
-    .login-field label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--primary-dark);
-      margin-bottom: 6px;
-    }
-
-    .login-field input {
-      width: 100%;
-      padding: 11px 14px;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      font-size: 0.95rem;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .login-field input:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
-    }
-
-    .login-error {
-      color: var(--danger);
-      font-size: 0.86rem;
-      min-height: 20px;
-      margin-bottom: 10px;
-      font-weight: 600;
-    }
-
-    .login-hint {
-      margin-top: 14px;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    header {
-      background: linear-gradient(135deg, #6d28d9, #8b5cf6);
-      color: #fff;
-      padding: 20px 16px;
-      box-shadow: 0 4px 20px rgba(91, 33, 182, 0.2);
-    }
-
-    .header-inner {
-      max-width: 960px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 1.55rem;
-      letter-spacing: 0.5px;
-    }
-
-    .brand p {
-      margin: 4px 0 0;
-      font-size: 0.9rem;
-      opacity: 0.92;
-    }
-
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 12px;
-      padding: 10px 16px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .btn:active { transform: scale(0.98); }
-
-    .btn-white {
-      background: rgba(255, 255, 255, 0.95);
-      color: var(--primary-dark);
-    }
-    .btn-white:hover { background: #fff; }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-    }
-    .btn-primary:hover { background: var(--primary-dark); }
-
-    .btn-success {
-      background: var(--success);
-      color: #fff;
-    }
-    .btn-success:hover { background: #047857; }
-
-    .btn-outline {
-      background: #fff;
-      color: var(--primary-dark);
-      border: 1.5px solid var(--border);
-    }
-    .btn-outline:hover {
-      background: var(--primary-soft);
-      border-color: var(--accent);
-    }
-
-    main {
-      max-width: 960px;
-      width: 100%;
-      margin: 24px auto;
-      padding: 0 16px;
-      flex: 1;
-    }
-
-    .daily-hero {
-      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #ec4899 100%);
-      color: #fff;
-      border-radius: 22px;
-      padding: 22px 24px;
-      margin-bottom: 18px;
-      box-shadow: 0 12px 28px rgba(124, 58, 237, 0.24);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-    }
-
-    .daily-left {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-    }
-
-    .daily-circle {
-      width: 96px;
-      height: 96px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.18);
-      border: 3px solid rgba(255, 255, 255, 0.75);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      box-shadow: inset 0 0 16px rgba(255, 255, 255, 0.2);
-    }
-
-    .daily-number {
-      font-size: 2.3rem;
-      font-weight: 800;
-      line-height: 1;
-    }
-
-    .daily-unit-label {
-      font-size: 0.78rem;
-      margin-top: 4px;
-      opacity: 0.95;
-      font-weight: 600;
-    }
-
-    .daily-info h2 {
-      margin: 0;
-      font-size: 1.3rem;
-      letter-spacing: 0.3px;
-    }
-
-    .daily-cheer {
-      margin: 6px 0 8px;
-      font-size: 0.95rem;
-      opacity: 0.95;
-      font-weight: 500;
-    }
-
-    .daily-meta {
-      font-size: 0.85rem;
-      opacity: 0.9;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .daily-student-box {
-      background: rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      border-radius: 16px;
-      padding: 12px 14px;
-      min-width: 260px;
-      flex: 1;
-      max-width: 340px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .daily-student-box label {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #fff;
-    }
-
-    .daily-student-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .daily-student-row input {
-      border: none;
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.92rem;
-      flex: 1;
-      min-width: 110px;
-    }
-
-    .export-status {
-      font-size: 0.78rem;
-      color: #fef08a;
-      min-height: 16px;
-    }
-
-    .status-bar {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 16px;
-      margin-bottom: 16px;
-      font-size: 0.88rem;
-      color: var(--muted);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .badge {
-      display: inline-block;
-      background: var(--primary-light);
-      color: var(--primary-dark);
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .tab-btn {
-      background: #fff;
-      color: var(--text);
-      border: 1.5px solid var(--border);
-      border-radius: 999px;
-      padding: 9px 18px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .tab-btn:hover {
-      border-color: var(--accent);
-      background: var(--primary-soft);
-    }
-
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-      box-shadow: 0 6px 14px rgba(124, 58, 237, 0.22);
-    }
-
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-      margin-bottom: 20px;
-    }
-
-    .filters {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
-      align-items: end;
-    }
-
-    .field label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--primary-dark);
-      margin-bottom: 6px;
-    }
-
-    select, input[type="text"], input[type="email"], input[type="password"] {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      font-size: 0.95rem;
-      color: var(--text);
-      background: #fff;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    select:focus, input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
-    }
-
-    .stats-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 16px;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    .stat-pill {
-      background: var(--primary-soft);
-      border: 1px solid var(--border);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-weight: 600;
-      color: var(--primary-dark);
-    }
-
-    .question-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .question-text {
-      font-size: 1.2rem;
-      line-height: 1.65;
-      font-weight: 600;
-      margin: 0 0 18px;
-      white-space: pre-wrap;
-    }
-
-    .options-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-
-    .option-btn {
-      width: 100%;
-      text-align: left;
-      background: #fff;
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 13px 16px;
-      font-size: 1rem;
-      color: var(--text);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      transition: all 0.18s;
-    }
-
-    .option-btn:hover:not(:disabled) {
-      background: var(--primary-soft);
-      border-color: var(--primary);
-    }
-
-    .option-key {
-      width: 30px;
-      height: 30px;
-      border-radius: 10px;
-      background: var(--primary-light);
-      color: var(--primary-dark);
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .option-btn.correct {
-      background: var(--success-bg);
-      border-color: var(--success);
-      color: #065f46;
-    }
-    .option-btn.correct .option-key {
-      background: var(--success);
-      color: #fff;
-    }
-
-    .option-btn.wrong {
-      background: var(--danger-bg);
-      border-color: var(--danger);
-      color: #991b1b;
-    }
-    .option-btn.wrong .option-key {
-      background: var(--danger);
-      color: #fff;
-    }
-
-    .fill-box {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 8px;
-    }
-
-    .fill-box input {
-      flex: 1;
-      min-width: 200px;
-    }
-
-    .feedback {
-      margin-top: 18px;
-      padding: 16px;
-      border-radius: 14px;
-      border: 1.5px solid transparent;
-      display: none;
-    }
-
-    .feedback.show { display: block; }
-    .feedback.correct {
-      background: var(--success-bg);
-      border-color: #a7f3d0;
-      color: #065f46;
-    }
-    .feedback.wrong {
-      background: var(--danger-bg);
-      border-color: #fecaca;
-      color: #991b1b;
-    }
-
-    .feedback-title {
-      font-weight: 700;
-      font-size: 1.05rem;
-      margin-bottom: 6px;
-    }
-
-    .explanation {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed rgba(0, 0, 0, 0.12);
-      color: var(--text);
-      line-height: 1.6;
-      white-space: pre-wrap;
-    }
-
-    .quiz-footer {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-top: 20px;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 40px 16px;
-      color: var(--muted);
-    }
-
-    footer {
-      text-align: center;
-      padding: 18px 16px 26px;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    @media (max-width: 640px) {
-      .daily-hero { padding: 18px 16px; }
-      .daily-circle { width: 82px; height: 82px; }
-      .daily-number { font-size: 1.9rem; }
-      .daily-student-box { max-width: 100%; width: 100%; }
-    }
-  </style>
+  <title>優華單字訓練平台 | 試算表同步版</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50: '#eef2ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' }
+          }
+        }
+      }
+    }
+  </script>
 </head>
-<body>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
 
-  <div class="login-overlay" id="loginOverlay">
-    <div class="login-card">
-      <h2>優華國中小刷題網</h2>
-      <p class="login-sub">請登入後開始練習（成績將自動紀錄）</p>
-      <form id="loginForm">
-        <div class="login-field">
-          <label for="loginName">學生姓名</label>
-          <input type="text" id="loginName" placeholder="請輸入姓名" required />
+  <!-- Login -->
+  <div id="login-screen" class="fixed inset-0 z-50 bg-slate-100 dark:bg-slate-950 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div class="bg-gradient-to-br from-brand-600 to-indigo-700 p-7 text-white text-center">
+        <h1 class="text-2xl font-bold">優華單字訓練平台</h1>
+        <p class="text-indigo-100 text-xs mt-1">學生・單元日期・英文・詞性・中文</p>
+      </div>
+      <div class="grid grid-cols-2 border-b border-slate-200 dark:border-slate-800">
+        <button type="button" id="role-tab-student" onclick="switchLoginRole('student')" class="py-3.5 text-sm font-bold text-brand-600 border-b-2 border-brand-600">學生登入</button>
+        <button type="button" id="role-tab-admin" onclick="switchLoginRole('admin')" class="py-3.5 text-sm font-medium text-slate-500">老師管理者</button>
+      </div>
+      <form onsubmit="handleLoginSubmit(event)" class="p-7 space-y-4">
+        <div id="student-group">
+          <label class="block text-xs font-bold text-slate-500 mb-1.5">學生名稱或 Email</label>
+          <input type="text" id="login-student" placeholder="例如：Daniel 或 student@gmail.com" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
         </div>
-        <div class="login-field">
-          <label for="loginEmail">帳號（Email）</label>
-          <input type="email" id="loginEmail" placeholder="example@gmail.com" required />
+        <div id="admin-group" class="hidden">
+          <label class="block text-xs font-bold text-slate-500 mb-1.5">管理者帳號</label>
+          <input type="email" id="login-admin-email" placeholder="yhstella2@gmail.com" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
         </div>
-        <div class="login-field">
-          <label for="loginPassword">密碼</label>
-          <input type="password" id="loginPassword" placeholder="請輸入登入密碼" required />
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1.5">登入密碼</label>
+          <input type="password" id="login-password" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
         </div>
-        <div class="login-error" id="loginError"></div>
-        <button type="submit" class="btn btn-primary" style="width:100%; padding:12px;">登入開始刷題</button>
+        <div id="login-error" class="hidden p-3 rounded-xl bg-rose-50 text-rose-600 text-xs font-medium"></div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm">登入並同步</button>
       </form>
-      <div class="login-hint">忘記密碼請洽老師 @hni0422f</div>
     </div>
   </div>
 
-  <header>
-    <div class="header-inner">
-      <div class="brand">
-        <h1>優華國中小刷題網</h1>
-        <p>自動依試算表科目分類｜國小國中・年級與單元分層練習・自動匯出成績</p>
-      </div>
-      <div class="header-actions">
-        <button class="btn btn-white" id="syncBtn">🔄 同步雲端題庫</button>
-        <button class="btn btn-white" id="clearWrongBtn">🧹 清空錯題本</button>
-        <button class="btn btn-white" id="logoutBtn">🚪 登出</button>
-      </div>
-    </div>
-  </header>
-
-  <main>
-    <section class="daily-hero">
-      <div class="daily-left">
-        <div class="daily-circle">
-          <div class="daily-number" id="todayUniqueCount">0</div>
-          <div class="daily-unit-label">今日不重複題</div>
-        </div>
-        <div class="daily-info">
-          <h2>🔥 今天練習總題數</h2>
-          <p class="daily-cheer" id="dailyCheer">開始你的第一題吧！同一題重複練習不重複計算喔！</p>
-          <div class="daily-meta">
-            <span>⏱️ 今日練習時數：<strong id="todayDurationText">0 分 0 秒</strong></span>
-            <span>📚 今日單元數：<strong id="todayUnitCount">0</strong> 個</span>
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold">優</div>
+        <div>
+          <div class="font-bold text-base leading-none">優華單字訓練平台</div>
+          <div class="flex items-center gap-1.5 mt-1">
+            <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="sync-text" class="text-[11px] text-slate-500">尚未同步</span>
           </div>
         </div>
       </div>
 
-      <div class="daily-student-box">
-        <label for="studentNameInput">👤 目前登入學生（自動匯出至試算表）</label>
-        <div class="daily-student-row">
-          <input type="text" id="studentNameInput" placeholder="請輸入姓名" readonly />
-          <button class="btn btn-success" id="exportRecordBtn" style="padding:8px 12px; font-size:0.88rem; white-space:nowrap;">📤 立即匯出</button>
+      <nav class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+        <button onclick="switchTab('library')" id="tab-library" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-700 text-brand-600">單字總覽</button>
+        <button onclick="switchTab('practice')" id="tab-practice" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">互動測驗</button>
+        <button onclick="switchTab('mistakes')" id="tab-mistakes" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">錯題區 <span id="mistake-badge" class="hidden px-1.5 rounded-full text-[11px] bg-rose-500 text-white">0</span></button>
+        <button onclick="switchTab('admin')" id="tab-admin" class="hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-amber-600">管理者</button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button onclick="syncSheetWords(true)" class="px-3 py-1.5 rounded-xl bg-brand-50 text-brand-600 text-xs font-bold hover:bg-brand-100">立即同步</button>
+        <span id="user-label" class="hidden sm:inline text-xs font-semibold px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800"></span>
+        <button onclick="toggleDarkMode()" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="moon" class="w-4 h-4"></i></button>
+        <button onclick="logoutUser()" class="px-2.5 py-1.5 rounded-lg text-xs text-rose-600 border border-rose-200">登出</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-5">
+    <!-- Deck bar -->
+    <div id="deck-bar" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="text-xs font-bold text-slate-400">學生：</label>
+        <select id="student-filter" onchange="onStudentFilterChange()" class="bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold">
+          <option value="__ALL__">全部學生</option>
+        </select>
+        <label class="text-xs font-bold text-slate-400 ml-1">單元日期：</label>
+        <select id="deck-select" onchange="selectDeck(this.value)" class="bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold"></select>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 text-sm">
+        <span>本日練了多少單字：<strong id="stat-today" class="text-brand-600">0</strong></span>
+        <span>總字數：<strong id="stat-total">0</strong></span>
+        <span>已精熟：<strong id="stat-mastered" class="text-emerald-600">0</strong></span>
+        <span>錯題：<strong id="stat-mistakes" class="text-rose-600">0</strong></span>
+      </div>
+    </div>
+
+    <!-- Library -->
+    <section id="view-library" class="space-y-4">
+      <div class="flex flex-wrap gap-3 justify-between items-center">
+        <div class="flex flex-wrap gap-2 items-center">
+          <input type="text" id="search-input" oninput="renderTable()" placeholder="搜尋英文、詞性、中文、學生..." class="w-full sm:w-64 px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          <select id="status-filter" onchange="renderTable()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+            <option value="all">全部狀態</option>
+            <option value="mistake">錯題／不熟</option>
+            <option value="mastered">已精熟</option>
+          </select>
         </div>
-        <div class="export-status" id="exportStatus">作答後會自動同步到雲端紀錄表</div>
+
+        <!-- Word 匯出區塊 -->
+        <div class="flex flex-wrap gap-2 items-center bg-gradient-to-r from-indigo-50 to-blue-50 dark:from-indigo-950/60 dark:to-slate-800 border-2 border-indigo-300 dark:border-indigo-700 rounded-2xl px-4 py-2.5 shadow-sm">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-300">
+            <i data-lucide="file-text" class="w-4 h-4"></i> 匯出 Word 講義
+          </span>
+          <select id="export-range-mode" onchange="toggleRangeInput('export')" class="bg-white dark:bg-slate-900 border border-indigo-300 dark:border-indigo-600 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-100">
+            <option value="all">全部單字</option>
+            <option value="custom">自訂範圍</option>
+          </select>
+          <input id="export-range-input" type="text" placeholder="如 2-30" class="hidden w-24 px-2.5 py-1.5 rounded-lg border-2 border-indigo-400 bg-white dark:bg-slate-900 text-xs font-bold" />
+          <button onclick="downloadWordDoc()" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> 下載 Word
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 text-xs text-slate-500">
+              <th class="py-3 px-4">#</th>
+              <th class="py-3 px-4">學生</th>
+              <th class="py-3 px-4">單元日期</th>
+              <th class="py-3 px-4">英文</th>
+              <th class="py-3 px-4">詞性</th>
+              <th class="py-3 px-4">中文</th>
+              <th class="py-3 px-4 text-center">狀態</th>
+              <th class="py-3 px-4 text-right">操作</th>
+            </tr>
+          </thead>
+          <tbody id="word-tbody" class="divide-y divide-slate-100 dark:divide-slate-700/60"></tbody>
+        </table>
+        <div id="empty-words" class="hidden py-12 text-center text-sm text-slate-400">目前沒有符合的單字，請確認試算表「單字表」是否有資料。</div>
       </div>
     </section>
 
-    <div class="status-bar">
-      <span id="statusText">正在載入雲端題庫...</span>
-      <span class="badge" id="totalBadge">共 0 題</span>
-    </div>
+    <!-- Practice -->
+    <section id="view-practice" class="hidden space-y-5">
+      <div id="practice-settings" class="max-w-5xl mx-auto bg-gradient-to-r from-indigo-50 via-white to-sky-50 dark:from-indigo-950/50 dark:via-slate-800 dark:to-slate-800 border-2 border-indigo-300 dark:border-indigo-700 rounded-2xl p-4 sm:p-5 shadow-md flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> 練習設定
+          </span>
+          <label class="text-sm font-bold text-slate-700 dark:text-slate-100">練習範圍：</label>
+          <select id="quiz-range-mode" onchange="toggleRangeInput('quiz')" class="bg-white dark:bg-slate-900 border-2 border-indigo-300 dark:border-indigo-600 rounded-xl px-3 py-2 text-sm font-bold text-indigo-700 dark:text-indigo-200">
+            <option value="all">全部單字</option>
+            <option value="custom">自訂範圍 (如 2-30)</option>
+          </select>
+          <input id="quiz-range-input" type="text" placeholder="輸入 2-30" class="hidden w-28 px-3 py-2 rounded-xl border-2 border-indigo-500 bg-white dark:bg-slate-900 text-sm font-bold" />
+          <span id="quiz-range-hint" class="px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-200 text-xs font-bold"></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="text-sm font-bold text-slate-700 dark:text-slate-100">每輪洗牌題數：</label>
+          <input id="quiz-count-input" type="number" min="0" placeholder="全部" class="w-24 px-3 py-2 rounded-xl border-2 border-indigo-300 dark:border-indigo-600 bg-white dark:bg-slate-900 text-sm font-bold text-center" />
+          <span class="text-xs font-medium text-indigo-700 dark:text-indigo-300">離開頁面或關視窗會自動算 1 筆紀錄</span>
+        </div>
+      </div>
 
-    <div class="tabs" id="subjectTabs"></div>
+      <div id="practice-lobby" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-5xl mx-auto">
+        <button onclick="startQuiz('en2zh')" class="p-6 rounded-2xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 hover:border-brand-500 hover:shadow-md transition text-left">
+          <div class="font-bold text-lg">英翻中測驗</div>
+          <p class="text-xs text-slate-500 mt-1">看英文與聽發音，離開即計 1 筆</p>
+        </button>
+        <button onclick="startQuiz('zh2en')" class="p-6 rounded-2xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 hover:border-emerald-500 hover:shadow-md transition text-left">
+          <div class="font-bold text-lg">中翻英測驗</div>
+          <p class="text-xs text-slate-500 mt-1">看中文與詞性，離開即計 1 筆</p>
+        </button>
+        <button onclick="startQuiz('spelling')" class="p-6 rounded-2xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 hover:border-purple-500 hover:shadow-md transition text-left">
+          <div class="font-bold text-lg">拼字聽寫</div>
+          <p class="text-xs text-slate-500 mt-1">Enter 送出、Space 下一題，離開即計 1 筆</p>
+        </button>
+        <button onclick="startMatching()" class="p-6 rounded-2xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 hover:border-amber-500 hover:shadow-md transition text-left">
+          <div class="font-bold text-lg">配對練習</div>
+          <p class="text-xs text-slate-500 mt-1">點選英文與中文卡片，離開即計 1 筆</p>
+        </button>
+      </div>
 
-    <section class="panel">
-      <div class="filters">
-        <div class="field">
-          <label for="stageSelect">階段 (國小國中)</label>
-          <select id="stageSelect">
-            <option value="全部">全部階段</option>
-          </select>
+      <!-- Quiz Arena -->
+      <div id="quiz-arena" class="hidden max-w-2xl mx-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 space-y-5 shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-700">
+          <div class="flex items-center gap-3 text-xs font-bold text-slate-500">
+            <span class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-200">第 <strong id="q-round">1</strong> 輪</span>
+            <span>本輪 <strong id="q-num">1</strong> / <strong id="q-total">1</strong></span>
+            <span>累計已練 <strong id="q-session-total" class="text-brand-600">0</strong> 題（對 <strong id="q-session-ok" class="text-emerald-600">0</strong>）</span>
+          </div>
+          <button onclick="exitQuiz()" class="px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
+            退出測驗
+          </button>
         </div>
-        <div class="field">
-          <label for="gradeSelect">年級 (grade)</label>
-          <select id="gradeSelect">
-            <option value="全部">全部年級</option>
-          </select>
+        <div class="text-center space-y-2 pt-2">
+          <span id="q-pos" class="inline-block text-xs px-2.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700"></span>
+          <div class="flex items-center justify-center gap-2">
+            <h2 id="q-prompt" class="text-3xl font-bold"></h2>
+            <button id="q-audio" onclick="speakCurrent()" class="p-2 rounded-full bg-brand-50 text-brand-600">🔊</button>
+          </div>
         </div>
-        <div class="field">
-          <label for="unitSelect">單元 (unit)</label>
-          <select id="unitSelect">
-            <option value="全部">全部單元</option>
-          </select>
+        <div id="q-options" class="grid grid-cols-1 gap-2.5"></div>
+        <div id="q-spell" class="hidden space-y-3 max-w-md mx-auto">
+          <input id="spell-input" type="text" class="w-full text-center text-xl font-mono py-3 rounded-xl border-2 border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900" placeholder="輸入英文單字" />
+          <button onclick="submitSpell()" class="w-full py-2.5 rounded-xl bg-brand-600 text-white font-bold text-sm">送出 (Enter)</button>
+          <p class="text-[11px] text-center text-slate-400">作答按 Enter 送出；顯示結果後按 Space 進下一題</p>
         </div>
-        <div class="field">
-          <label for="typeSelect">題型</label>
-          <select id="typeSelect">
-            <option value="全部">全部題型</option>
-            <option value="選擇題">選擇題</option>
-            <option value="填充題">填充題</option>
-          </select>
+        <div id="q-feedback" class="hidden p-4 rounded-2xl border text-sm flex items-center justify-between gap-3">
+          <div id="q-feedback-text"></div>
+          <button onclick="nextQ()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold shrink-0">下一題 (Space) →</button>
         </div>
-        <div style="display:flex; gap:8px;">
-          <button class="btn btn-primary" id="startBtn" style="flex:1;">開始／重新出題</button>
-          <button class="btn btn-outline" id="shuffleBtn" title="隨機洗牌">🔀</button>
+      </div>
+
+      <!-- Matching Arena -->
+      <div id="match-arena" class="hidden max-w-4xl mx-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 space-y-5 shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-500">
+          <div class="flex flex-wrap items-center gap-3">
+            <span>已配對：<strong id="match-matched" class="text-emerald-600">0</strong> / <strong id="match-total">0</strong></span>
+            <span>失誤：<strong id="match-mistakes" class="text-rose-600">0</strong></span>
+            <span>累計配對：<strong id="match-session-total" class="text-brand-600">0</strong> 組</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="nextMatchRound()" class="px-3.5 py-1.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-300 font-bold hover:bg-amber-100">換一輪</button>
+            <button onclick="exitMatching()" class="px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold shadow-sm transition">退出測驗</button>
+          </div>
         </div>
+        <div id="match-status" class="text-center text-sm font-medium text-slate-600 dark:text-slate-300">請先點選一張英文卡，再點選對應的中文卡</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-2.5">
+            <div class="text-xs font-bold text-slate-400">英文</div>
+            <div id="match-en-col" class="space-y-2.5"></div>
+          </div>
+          <div class="space-y-2.5">
+            <div class="text-xs font-bold text-slate-400">中文</div>
+            <div id="match-zh-col" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="quiz-summary" class="hidden max-w-xl mx-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-8 text-center space-y-4">
+        <h3 class="text-2xl font-bold">測驗結算（本場已計為 1 筆紀錄）</h3>
+        <div class="text-lg">正確率：<strong id="sum-acc" class="text-brand-600">0%</strong>（<span id="sum-ok">0</span> / <span id="sum-all">0</span>）</div>
+        <div class="text-sm text-slate-500">本日累計答對去重單字：<strong id="sum-today" class="text-emerald-600">0</strong> 字</div>
+        <button onclick="backToLobby()" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-bold">返回測驗大廳</button>
       </div>
     </section>
 
-    <div class="stats-row">
-      <div class="stat-pill" id="progressPill">本回合進度：0 / 0</div>
-      <div class="stat-pill" id="scorePill">答對：0 題</div>
-      <div class="stat-pill" id="accuracyPill">正確率：0%</div>
-    </div>
+    <!-- Mistakes -->
+    <section id="view-mistakes" class="hidden space-y-3">
+      <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead><tr class="border-b bg-rose-50/50 text-xs text-slate-500"><th class="py-3 px-4">學生</th><th class="py-3 px-4">單元日期</th><th class="py-3 px-4">英文</th><th class="py-3 px-4">中文</th><th class="py-3 px-4 text-center">錯誤次數</th><th class="py-3 px-4 text-right">操作</th></tr></thead>
+          <tbody id="mistake-tbody" class="divide-y divide-slate-100 dark:divide-slate-700/60"></tbody>
+        </table>
+      </div>
+    </section>
 
-    <section class="panel" id="quizArea">
-      <div class="empty-state">正在準備題目...</div>
+    <!-- Admin -->
+    <section id="view-admin" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 overflow-x-auto">
+        <h3 class="font-bold mb-3">學生練習紀錄</h3>
+        <table class="w-full text-left text-sm">
+          <thead><tr class="border-b text-xs text-slate-500"><th class="py-2.5 px-3">時間</th><th class="py-2.5 px-3">學生</th><th class="py-2.5 px-3">單元日期</th><th class="py-2.5 px-3">模式</th><th class="py-2.5 px-3 text-center">字數</th><th class="py-2.5 px-3 text-center">正確率</th></tr></thead>
+          <tbody id="admin-tbody" class="divide-y divide-slate-100 dark:divide-slate-700/60"></tbody>
+        </table>
+      </div>
     </section>
   </main>
 
-  <footer>
-    優華數位學習｜優華國中小刷題網
-  </footer>
+  <!-- Summary Modal -->
+  <div id="result-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-7 text-center space-y-4">
+      <div class="text-xs font-bold uppercase tracking-wider text-brand-600">本次測驗結算</div>
+      <h3 class="text-2xl font-bold">辛苦了！</h3>
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800">
+          <div class="text-xs text-slate-500">總共練習單字</div>
+          <div id="modal-total" class="text-2xl font-bold text-slate-900 dark:text-white mt-1">0</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40">
+          <div class="text-xs text-emerald-700 dark:text-emerald-300">正確率</div>
+          <div id="modal-acc" class="text-2xl font-bold text-emerald-600 mt-1">0%</div>
+        </div>
+      </div>
+      <div class="text-xs text-slate-500">答對：<span id="modal-ok">0</span> 題 ｜ 本日去重單字：<span id="modal-today">0</span> 字</div>
+      <button onclick="closeResultModal()" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm">知道了</button>
+    </div>
+  </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbzGCwZaxGIzVddfr1OnAE-5KXOMLO92SOCIccvA6E1vtO5ouSFI7gzj_JPYNni5mD31/exec";
-    const LOGIN_PASS = "4433221";
-    const AUTH_KEY = "youhua_auth_user_v3";
-    const WRONG_STORAGE_KEY = "youhua_junior_wrong_ids_v3";
-    const DAILY_RECORD_KEY = "youhua_daily_record_v3";
+    const SHEET_SYNC_URL = 'https://script.google.com/macros/s/AKfycbxGeYK44uGakyodLvpVDfy-2VqgY8cDqE55bbQvGJxXAz0-iDzcr6kEEp994Ufrk38PdQ/exec';
+    const STORAGE_KEY = 'youhua_vocab_5col_v1';
+    const SESSION_KEY = 'youhua_vocab_session_v1';
+    const ADMIN_EMAIL = 'yhstella2@gmail.com';
+    const ADMIN_PWD = 'a18177300';
+    const STUDENT_PWD = '4433221';
 
-    const FALLBACK_QUESTIONS = [
-      {
-        "國小國中": "國中",
-        subject: "國文",
-        grade: "七上",
-        unit: "第一課 雅量",
-        question: "〈雅量〉一文中，作者認為人與人之間容易產生誤會與摩擦，主要是因為缺乏什麼？",
-        optA: "幽默感",
-        optB: "雅量與包容",
-        optC: "金錢",
-        optD: "競爭心",
-        answer: "B",
-        explanation: "〈雅量〉主旨強調人與人相處需要尊重彼此差異，具備包容的雅量，才能減少衝突。"
-      },
-      {
-        "國小國中": "國中",
-        subject: "社會",
-        grade: "七上",
-        unit: "台灣的位置",
-        question: "台灣本島大約位於北緯 22 度到 25 度之間，請問通過台灣中南部的特殊緯線是？",
-        optA: "赤道",
-        optB: "北回歸線",
-        optC: "南回歸線",
-        optD: "本初經線",
-        answer: "B",
-        explanation: "北回歸線（北緯 23.5 度）通過台灣的嘉義與花蓮等地，是熱帶與副熱帶的分界線。"
-      }
-    ];
-
+    let loginRole = 'student';
     let currentUser = null;
-    let allQuestions = [];
-    let filteredQuestions = [];
-    let currentIndex = 0;
-    let answeredCurrent = false;
-    let correctCount = 0;
-    let answeredCount = 0;
-    let currentSubject = "全部";
-    let wrongIds = new Set(JSON.parse(localStorage.getItem(WRONG_STORAGE_KEY) || "[]"));
+    let rawWords = [];
+    let decks = [];
+    let activeDeckId = '';
+    let selectedStudent = '__ALL__';
+    let records = [];
+    let userProgress = {};
+    let todayCorrect = {};
+    const sentSessionIds = new Set();
 
-    const loginOverlay = document.getElementById("loginOverlay");
-    const loginForm = document.getElementById("loginForm");
-    const loginName = document.getElementById("loginName");
-    const loginEmail = document.getElementById("loginEmail");
-    const loginPassword = document.getElementById("loginPassword");
-    const loginError = document.getElementById("loginError");
-    const logoutBtn = document.getElementById("logoutBtn");
+    let activeSession = null;
 
-    const statusText = document.getElementById("statusText");
-    const totalBadge = document.getElementById("totalBadge");
-    const subjectTabsEl = document.getElementById("subjectTabs");
-    const stageSelect = document.getElementById("stageSelect");
-    const gradeSelect = document.getElementById("gradeSelect");
-    const unitSelect = document.getElementById("unitSelect");
-    const typeSelect = document.getElementById("typeSelect");
-    const quizArea = document.getElementById("quizArea");
-    const progressPill = document.getElementById("progressPill");
-    const scorePill = document.getElementById("scorePill");
-    const accuracyPill = document.getElementById("accuracyPill");
+    let quiz = {
+      sessionId: '',
+      mode: 'en2zh',
+      pool: [],
+      list: [],
+      idx: 0,
+      round: 1,
+      sessionTotal: 0,
+      sessionOk: 0,
+      done: false,
+      start: 0
+    };
 
-    const studentNameInput = document.getElementById("studentNameInput");
-    const exportRecordBtn = document.getElementById("exportRecordBtn");
-    const exportStatus = document.getElementById("exportStatus");
-    const todayUniqueCountEl = document.getElementById("todayUniqueCount");
-    const todayDurationTextEl = document.getElementById("todayDurationText");
-    const todayUnitCountEl = document.getElementById("todayUnitCount");
-    const dailyCheerEl = document.getElementById("dailyCheer");
+    let matchState = {
+      sessionId: '',
+      pool: [],
+      pairs: [],
+      enCards: [],
+      zhCards: [],
+      selectedEn: null,
+      selectedZh: null,
+      matchedIds: new Set(),
+      mistakes: 0,
+      sessionTotal: 0,
+      sessionMistakes: 0,
+      start: 0,
+      locked: false
+    };
+
+    function formatLocalDateTime(d = new Date()) {
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
 
     function getTodayKey() {
       const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    function loadDailyRecord() {
-      const today = getTodayKey();
-      const raw = JSON.parse(localStorage.getItem(DAILY_RECORD_KEY) || "null");
-      if (raw && raw.date === today) {
-        return {
-          date: today,
-          loginTime: raw.loginTime || new Date().toLocaleString("zh-TW", { hour12: false }),
-          uniqueIds: Array.isArray(raw.uniqueIds) ? raw.uniqueIds : [],
-          subjects: Array.isArray(raw.subjects) ? raw.subjects : [],
-          units: Array.isArray(raw.units) ? raw.units : [],
-          wrongQuestions: Array.isArray(raw.wrongQuestions) ? raw.wrongQuestions : [],
-          seconds: Number(raw.seconds || 0)
-        };
-      }
-      const fresh = {
-        date: today,
-        loginTime: new Date().toLocaleString("zh-TW", { hour12: false }),
-        uniqueIds: [],
-        subjects: [],
-        units: [],
-        wrongQuestions: [],
-        seconds: 0
+    function setSync(state, text) {
+      document.getElementById('sync-text').textContent = text;
+      document.getElementById('sync-dot').className = 'w-2 h-2 rounded-full ' + (state === 'ok' ? 'bg-emerald-500' : state === 'syncing' ? 'bg-blue-500 animate-pulse' : 'bg-rose-500');
+    }
+
+    function createSession(sessionId, modeLabel) {
+      const rec = {
+        id: sessionId,
+        date: formatLocalDateTime(),
+        studentName: currentUser?.name || '訪客',
+        deckName: getDeck().name,
+        modeLabel,
+        wordsCount: 0,
+        durationSec: 1,
+        accuracy: 0
       };
-      localStorage.setItem(DAILY_RECORD_KEY, JSON.stringify(fresh));
-      return fresh;
+      activeSession = {
+        id: sessionId,
+        modeLabel,
+        deckName: rec.deckName,
+        start: Date.now(),
+        total: 0,
+        ok: 0,
+        submitted: false
+      };
+      const existingIdx = records.findIndex(r => r.id === sessionId);
+      if (existingIdx !== -1) records.splice(existingIdx, 1);
+      records.unshift(rec);
+      saveLocal();
+      renderAdmin();
     }
 
-    let dailyRecord = loadDailyRecord();
-
-    function saveDailyRecord() {
-      localStorage.setItem(DAILY_RECORD_KEY, JSON.stringify(dailyRecord));
+    function updateActiveSession(total, ok) {
+      if (!activeSession) return;
+      activeSession.total = total;
+      activeSession.ok = ok;
+      const acc = total > 0 ? Math.round((ok / total) * 100) : 0;
+      const durationSec = Math.max(1, Math.round((Date.now() - activeSession.start) / 1000));
+      const rec = records.find(r => r.id === activeSession.id);
+      if (rec) {
+        rec.wordsCount = total;
+        rec.durationSec = durationSec;
+        rec.accuracy = acc;
+      }
+      saveLocal();
+      renderAdmin();
     }
 
-    function initAuth() {
-      const saved = localStorage.getItem(AUTH_KEY);
-      if (saved) {
-        try {
-          currentUser = JSON.parse(saved);
-          studentNameInput.value = `${currentUser.name} (${currentUser.email})`;
-          loginOverlay.style.display = "none";
+    function commitActiveSession(useBeacon = false) {
+      if (!activeSession || activeSession.total <= 0) return;
+      if (activeSession.submitted || sentSessionIds.has(activeSession.id)) return;
+      updateActiveSession(activeSession.total, activeSession.ok);
+      const rec = records.find(r => r.id === activeSession.id);
+      if (!rec) return;
+
+      activeSession.submitted = true;
+      sentSessionIds.add(activeSession.id);
+
+      const payload = JSON.stringify({
+        record: rec,
+        userKey: uKey(),
+        userProgress: userProgress[uKey()] || {}
+      });
+
+      if (useBeacon && navigator.sendBeacon) {
+        const blob = new Blob([payload], { type: 'text/plain;charset=utf-8' });
+        if (navigator.sendBeacon(SHEET_SYNC_URL, blob)) {
+          setSync('ok', `已同步 (${rawWords.length} 字)`);
           return;
-        } catch (e) {}
-      }
-      loginOverlay.style.display = "flex";
-    }
-
-    loginForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = loginName.value.trim();
-      const email = loginEmail.value.trim();
-      const pass = loginPassword.value.trim();
-
-      if (!name || !email) {
-        loginError.textContent = "請填寫姓名與 Email";
-        return;
-      }
-      if (pass !== LOGIN_PASS) {
-        loginError.textContent = "密碼錯誤，請洽老師 @hni0422f";
-        return;
-      }
-
-      currentUser = { name, email };
-      localStorage.setItem(AUTH_KEY, JSON.stringify(currentUser));
-      dailyRecord.loginTime = new Date().toLocaleString("zh-TW", { hour12: false });
-      saveDailyRecord();
-
-      studentNameInput.value = `${name} (${email})`;
-      loginError.textContent = "";
-      loginOverlay.style.display = "none";
-    });
-
-    logoutBtn.addEventListener("click", () => {
-      if (confirm("確定要登出嗎？（登出前會先自動匯出目前紀錄）")) {
-        exportRecordToSheet(true);
-        localStorage.removeItem(AUTH_KEY);
-        currentUser = null;
-        loginPassword.value = "";
-        loginOverlay.style.display = "flex";
-      }
-    });
-
-    function formatDuration(totalSec) {
-      const sec = Math.max(0, Math.floor(totalSec));
-      const h = Math.floor(sec / 3600);
-      const m = Math.floor((sec % 3600) / 60);
-      const s = sec % 60;
-      if (h > 0) return `${h} 小時 ${m} 分 ${s} 秒`;
-      return `${m} 分 ${s} 秒`;
-    }
-
-    function getCheerMessage(count) {
-      if (count === 0) return "開始你的第一題吧！同一題重複練習不重複計算喔！";
-      if (count < 10) return "很棒的開始！繼續加油，朝 10 題邁進 💪";
-      if (count < 30) return "手感來了！你已經超過 10 題囉，保持專注 🌟";
-      if (count < 50) return "太厲害了！突破 30 題，離目標越來越近 🚀";
-      if (count < 80) return "超強學霸模式啟動！今天已刷滿 50 題以上 🔥";
-      return "傳奇等級！今天已經完成 80 題以上，給自己一個大讚 🏆";
-    }
-
-    function updateDailyUI() {
-      const uniqueCount = dailyRecord.uniqueIds.length;
-      todayUniqueCountEl.textContent = uniqueCount;
-      todayDurationTextEl.textContent = formatDuration(dailyRecord.seconds);
-      todayUnitCountEl.textContent = dailyRecord.units.length;
-      dailyCheerEl.textContent = getCheerMessage(uniqueCount);
-    }
-
-    function recordAnsweredQuestion(q, isCorrect) {
-      const today = getTodayKey();
-      if (dailyRecord.date !== today) {
-        dailyRecord = loadDailyRecord();
-      }
-      if (!dailyRecord.uniqueIds.includes(q.id)) {
-        dailyRecord.uniqueIds.push(q.id);
-      }
-      if (q.subject && !dailyRecord.subjects.includes(q.subject)) {
-        dailyRecord.subjects.push(q.subject);
-      }
-      const unitLabel = `${q.subject}-${q.unit}`;
-      if (!dailyRecord.units.includes(unitLabel)) {
-        dailyRecord.units.push(unitLabel);
-      }
-      if (!isCorrect) {
-        const shortQ = `[${q.subject}/${q.unit}] ${q.question.slice(0, 35)}`;
-        if (!dailyRecord.wrongQuestions.includes(shortQ)) {
-          dailyRecord.wrongQuestions.push(shortQ);
         }
       }
-      saveDailyRecord();
-      updateDailyUI();
-      exportRecordToSheet(true);
-    }
 
-    setInterval(() => {
-      if (!document.hidden && currentUser) {
-        const today = getTodayKey();
-        if (dailyRecord.date !== today) {
-          dailyRecord = loadDailyRecord();
-        }
-        dailyRecord.seconds += 1;
-        todayDurationTextEl.textContent = formatDuration(dailyRecord.seconds);
-        if (dailyRecord.seconds % 5 === 0) {
-          saveDailyRecord();
-        }
-        if (dailyRecord.seconds % 120 === 0) {
-          exportRecordToSheet(true);
-        }
-      }
-    }, 1000);
-
-    async function exportRecordToSheet(isAuto = false) {
-      if (!currentUser) return;
-
-      if (!isAuto) {
-        exportRecordBtn.disabled = true;
-        exportStatus.textContent = "正在匯出到 Google 試算表...";
-      }
-
-      const minutes = (dailyRecord.seconds / 60).toFixed(1);
-      const payload = {
-        action: "logStudentRecord",
-        student: currentUser.name,
-        email: currentUser.email,
-        loginTime: dailyRecord.loginTime,
-        durationMinutes: Number(minutes),
-        subjects: dailyRecord.subjects.length > 0 ? dailyRecord.subjects.join("、") : "尚未作答",
-        totalUniqueQuestions: dailyRecord.uniqueIds.length,
-        wrongCount: dailyRecord.wrongQuestions.length,
-        wrongDetails: dailyRecord.wrongQuestions.join(" | ")
-      };
-
-      try {
-        await fetch(API_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        exportStatus.textContent = `✅ 已${isAuto ? "自動" : ""}同步「${currentUser.name}」紀錄（${payload.totalUniqueQuestions} 題 / 錯 ${payload.wrongCount} 題）`;
-      } catch (err) {
-        exportStatus.textContent = "❌ 匯出失敗，請檢查網路或 Apps Script 部署設定。";
-      } finally {
-        if (!isAuto) exportRecordBtn.disabled = false;
-      }
-    }
-
-    exportRecordBtn.addEventListener("click", () => exportRecordToSheet(false));
-
-    window.addEventListener("beforeunload", () => {
-      if (currentUser && dailyRecord.uniqueIds.length > 0) {
-        const minutes = Number((dailyRecord.seconds / 60).toFixed(1));
-        const payload = JSON.stringify({
-          action: "logStudentRecord",
-          student: currentUser.name,
-          email: currentUser.email,
-          loginTime: dailyRecord.loginTime,
-          durationMinutes: minutes,
-          subjects: dailyRecord.subjects.join("、") || "尚未作答",
-          totalUniqueQuestions: dailyRecord.uniqueIds.length,
-          wrongCount: dailyRecord.wrongQuestions.length,
-          wrongDetails: dailyRecord.wrongQuestions.join(" | ")
-        });
-        navigator.sendBeacon(API_URL, new Blob([payload], { type: "text/plain;charset=utf-8" }));
-      }
-    });
-
-    function normalizeQuestion(raw, idx) {
-      const optA = String(raw.optA ?? "").trim();
-      const optB = String(raw.optB ?? "").trim();
-      const optC = String(raw.optC ?? "").trim();
-      const optD = String(raw.optD ?? "").trim();
-      const options = [
-        { key: "A", text: optA },
-        { key: "B", text: optB },
-        { key: "C", text: optC },
-        { key: "D", text: optD }
-      ].filter(o => o.text !== "");
-
-      const stage = String(raw["國小國中"] ?? raw.stage ?? "").trim() || "未分類階段";
-      const subject = String(raw.subject ?? "").trim() || "未分類";
-      const grade = String(raw.grade ?? "").trim() || "未分年級";
-      const unit = String(raw.unit ?? "").trim() || "未分單元";
-      const question = String(raw.question ?? "").trim();
-      const answer = String(raw.answer ?? "").trim();
-      const explanation = String(raw.explanation ?? "").trim();
-
-      const type = options.length > 0 ? "選擇題" : "填充題";
-      const stableId = String(raw.id || `${stage}|${subject}|${grade}|${unit}|${question}`).trim();
-
-      return {
-        id: stableId || `q-${idx + 1}`,
-        stage,
-        subject,
-        grade,
-        unit,
-        question,
-        options,
-        fillAnswer: answer,
-        answer,
-        explanation,
-        type
-      };
-    }
-
-    function renderSubjectTabs() {
-      const subjectCounts = new Map();
-      allQuestions.forEach(q => {
-        const sub = q.subject.trim();
-        if (!sub) return;
-        subjectCounts.set(sub, (subjectCounts.get(sub) || 0) + 1);
-      });
-
-      const availableSubjects = Array.from(subjectCounts.keys());
-
-      if (
-        currentSubject !== "全部" &&
-        currentSubject !== "錯題本" &&
-        !availableSubjects.includes(currentSubject)
-      ) {
-        currentSubject = "全部";
-      }
-
-      const tabsHtml = [
-        `<button class="tab-btn ${currentSubject === "全部" ? "active" : ""}" data-subject="全部">全部科目</button>`,
-        ...availableSubjects.map(sub => {
-          const count = subjectCounts.get(sub);
-          return `<button class="tab-btn ${currentSubject === sub ? "active" : ""}" data-subject="${escapeHtml(sub)}">${escapeHtml(sub)} (${count})</button>`;
-        }),
-        `<button class="tab-btn ${currentSubject === "錯題本" ? "active" : ""}" data-subject="錯題本">錯題本 (<span id="wrongCount">${wrongIds.size}</span>)</button>`
-      ];
-
-      subjectTabsEl.innerHTML = tabsHtml.join("");
-
-      subjectTabsEl.querySelectorAll(".tab-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          subjectTabsEl.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          currentSubject = btn.dataset.subject;
-          populateStageOptions(true);
-          applyFilters(false);
-        });
+      setSync('syncing', '寫入紀錄中...');
+      fetch(SHEET_SYNC_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        keepalive: true,
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: payload
+      }).then(() => {
+        setSync('ok', `已同步 (${rawWords.length} 字)`);
+      }).catch(() => {
+        activeSession.submitted = false;
+        sentSessionIds.delete(activeSession.id);
+        setSync('error', '紀錄同步失敗');
       });
     }
 
-    async function loadQuestions() {
-      statusText.textContent = "正在從 Google 試算表同步題庫...";
+    function handlePageLeave() {
+      commitActiveSession(true);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') handlePageLeave();
+    });
+    window.addEventListener('pagehide', handlePageLeave);
+    window.addEventListener('beforeunload', handlePageLeave);
+
+    function normalizeWords(payload) {
+      const arr = Array.isArray(payload) ? payload : (payload.words || payload.data || payload.rows || []);
+      const seen = new Set();
+      return arr.map((r, i) => {
+        const student = String(r.student ?? r['學生'] ?? '全部').trim() || '全部';
+        const unitDate = String(r.unitDate ?? r['單元日期'] ?? '未分類單元').trim() || '未分類單元';
+        const word = String(r.word ?? r['英文'] ?? '').trim();
+        const pos = String(r.pos ?? r['詞性'] ?? '').trim();
+        const meaning = String(r.meaning ?? r['中文'] ?? '').trim();
+        if (!word || !meaning) return null;
+        // 同學生＋同選單（單元日期）＋同英文去重；不同選單或不同學生保留
+        const dedupKey = `${student.toLowerCase()}||${unitDate.toLowerCase()}||${word.toLowerCase()}`;
+        if (seen.has(dedupKey)) return null;
+        seen.add(dedupKey);
+        return { id: r.id || `w-${i}-${word.toLowerCase().replace(/[^a-z0-9]+/g,'_')}`, student, unitDate, word, pos, meaning };
+      }).filter(Boolean);
+    }
+
+    async function syncSheetWords(notify = false) {
+      setSync('syncing', '同步中...');
       try {
-        const sep = API_URL.includes("?") ? "&" : "?";
-        const res = await fetch(`${API_URL}${sep}_t=${Date.now()}`, {
-          method: "GET",
-          redirect: "follow"
-        });
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
-        const text = await res.text();
-        let data;
-        try {
-          data = JSON.parse(text);
-        } catch (parseErr) {
-          throw new Error("回傳內容不是 JSON（請確認 Apps Script 權限設為「所有人」）");
-        }
-
-        const items = Array.isArray(data)
-          ? data
-          : (Array.isArray(data.items) ? data.items : (Array.isArray(data.data) ? data.data : []));
-
-        if (items.length > 0) {
-          allQuestions = items.map(normalizeQuestion).filter(q => q.question !== "");
-          statusText.textContent = `✅ 已同步雲端題庫（更新時間：${new Date().toLocaleTimeString("zh-TW")}）`;
-        } else {
-          allQuestions = FALLBACK_QUESTIONS.map(normalizeQuestion);
-          statusText.textContent = "⚠️ 雲端試算表目前無題目，暫時顯示範例題。";
-        }
-      } catch (err) {
-        console.error("雲端讀取失敗：", err);
-        allQuestions = FALLBACK_QUESTIONS.map(normalizeQuestion);
-        statusText.textContent = `⚠️ 雲端讀取失敗（${err.message}），暫時顯示內建範例題。`;
-      }
-
-      totalBadge.textContent = `共 ${allQuestions.length} 題`;
-      renderSubjectTabs();
-      populateStageOptions(true);
-      applyFilters(false);
-    }
-
-    function updateWrongBadge() {
-      const el = document.getElementById("wrongCount");
-      if (el) el.textContent = wrongIds.size;
-    }
-
-    function saveWrongIds() {
-      localStorage.setItem(WRONG_STORAGE_KEY, JSON.stringify(Array.from(wrongIds)));
-      updateWrongBadge();
-    }
-
-    function getBasePoolBySubject() {
-      if (currentSubject === "全部") return allQuestions;
-      if (currentSubject === "錯題本") return allQuestions.filter(q => wrongIds.has(q.id));
-      return allQuestions.filter(q => q.subject === currentSubject);
-    }
-
-    function populateStageOptions(reset = false) {
-      const pool = getBasePoolBySubject();
-      const stages = [...new Set(pool.map(q => q.stage))];
-      const prev = reset ? "全部" : stageSelect.value;
-      stageSelect.innerHTML = `<option value="全部">全部階段</option>` +
-        stages.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
-      stageSelect.value = stages.includes(prev) ? prev : "全部";
-      populateGradeOptions(reset);
-    }
-
-    function populateGradeOptions(reset = false) {
-      let pool = getBasePoolBySubject();
-      if (stageSelect.value !== "全部") {
-        pool = pool.filter(q => q.stage === stageSelect.value);
-      }
-      const grades = [...new Set(pool.map(q => q.grade))];
-      const prev = reset ? "全部" : gradeSelect.value;
-      gradeSelect.innerHTML = `<option value="全部">全部年級</option>` +
-        grades.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
-      gradeSelect.value = grades.includes(prev) ? prev : "全部";
-      populateUnitOptions(reset);
-    }
-
-    function populateUnitOptions(reset = false) {
-      let pool = getBasePoolBySubject();
-      if (stageSelect.value !== "全部") {
-        pool = pool.filter(q => q.stage === stageSelect.value);
-      }
-      if (gradeSelect.value !== "全部") {
-        pool = pool.filter(q => q.grade === gradeSelect.value);
-      }
-      const units = [...new Set(pool.map(q => q.unit))];
-      const prev = reset ? "全部" : unitSelect.value;
-      unitSelect.innerHTML = `<option value="全部">全部單元</option>` +
-        units.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join("");
-      unitSelect.value = units.includes(prev) ? prev : "全部";
-    }
-
-    function shuffleArray(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
-    function applyFilters(shouldShuffle = false) {
-      let pool = getBasePoolBySubject();
-      if (stageSelect.value !== "全部") {
-        pool = pool.filter(q => q.stage === stageSelect.value);
-      }
-      if (gradeSelect.value !== "全部") {
-        pool = pool.filter(q => q.grade === gradeSelect.value);
-      }
-      if (unitSelect.value !== "全部") {
-        pool = pool.filter(q => q.unit === unitSelect.value);
-      }
-      if (typeSelect.value !== "全部") {
-        pool = pool.filter(q => q.type === typeSelect.value);
-      }
-
-      filteredQuestions = shouldShuffle ? shuffleArray(pool) : pool;
-      currentIndex = 0;
-      correctCount = 0;
-      answeredCount = 0;
-      answeredCurrent = false;
-      updateStats();
-      renderQuestion();
-    }
-
-    function updateStats() {
-      const total = filteredQuestions.length;
-      const current = total === 0 ? 0 : Math.min(currentIndex + 1, total);
-      progressPill.textContent = `本回合進度：${current} / ${total}`;
-      scorePill.textContent = `答對：${correctCount} 題`;
-      const acc = answeredCount === 0 ? 0 : Math.round((correctCount / answeredCount) * 100);
-      accuracyPill.textContent = `正確率：${acc}%`;
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function renderQuestion() {
-      if (filteredQuestions.length === 0) {
-        quizArea.innerHTML = `
-          <div class="empty-state">
-            <p style="font-size:1.1rem; font-weight:700; color:var(--primary-dark);">目前這個條件下沒有題目</p>
-            <p>請切換其他階段、年級、單元或題型再試試看。</p>
-          </div>`;
-        return;
-      }
-
-      if (currentIndex >= filteredQuestions.length) {
-        const acc = answeredCount === 0 ? 0 : Math.round((correctCount / answeredCount) * 100);
-        quizArea.innerHTML = `
-          <div class="empty-state">
-            <p style="font-size:1.4rem; font-weight:700; color:var(--primary-dark);">🎉 本回合練習完成！</p>
-            <p style="font-size:1.1rem;">共作答 ${answeredCount} 題，答對 ${correctCount} 題，正確率 ${acc}%</p>
-            <button class="btn btn-primary" onclick="applyFilters(true)">🔀 洗牌再刷一次</button>
-          </div>`;
-        return;
-      }
-
-      const q = filteredQuestions[currentIndex];
-      answeredCurrent = false;
-
-      let answerAreaHtml = "";
-      if (q.type === "選擇題") {
-        answerAreaHtml = `
-          <div class="options-grid">
-            ${q.options.map(opt => `
-              <button class="option-btn" data-key="${opt.key}">
-                <span class="option-key">${opt.key}</span>
-                <span>${escapeHtml(opt.text)}</span>
-              </button>
-            `).join("")}
-          </div>`;
-      } else {
-        answerAreaHtml = `
-          <div class="fill-box">
-            <input type="text" id="fillInput" placeholder="請輸入答案後按 Enter 或點送出" autocomplete="off" />
-            <button class="btn btn-primary" id="submitFillBtn">送出答案</button>
-          </div>`;
-      }
-
-      quizArea.innerHTML = `
-        <div class="question-meta">
-          <span class="badge">${escapeHtml(q.stage)}</span>
-          <span class="badge">${escapeHtml(q.subject)}</span>
-          <span class="badge">${escapeHtml(q.grade)}</span>
-          <span class="badge">${escapeHtml(q.unit)}</span>
-          <span class="badge">${escapeHtml(q.type)}</span>
-        </div>
-        <div class="question-text">${escapeHtml(q.question)}</div>
-        ${answerAreaHtml}
-        <div class="feedback" id="feedbackBox">
-          <div class="feedback-title" id="feedbackTitle"></div>
-          <div id="feedbackAnswer"></div>
-          <div class="explanation" id="feedbackExp"></div>
-        </div>
-        <div class="quiz-footer">
-          <span style="font-size:0.85rem; color:var(--muted);">小提示：按 Enter 可送出或前往下一題</span>
-          <button class="btn btn-primary" id="nextBtn" style="display:none;">下一題 ➜</button>
-        </div>
-      `;
-
-      if (q.type === "選擇題") {
-        document.querySelectorAll(".option-btn").forEach(btn => {
-          btn.addEventListener("click", () => checkMcAnswer(q, btn.dataset.key));
-        });
-      } else {
-        const input = document.getElementById("fillInput");
-        const submitBtn = document.getElementById("submitFillBtn");
-        submitBtn.addEventListener("click", () => checkFillAnswer(q, input.value));
-        input.addEventListener("keydown", e => {
-          if (e.key === "Enter") {
-            if (!answeredCurrent) {
-              checkFillAnswer(q, input.value);
-            } else {
-              goNext();
-            }
+        const res = await fetch(`${SHEET_SYNC_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        const data = await res.json();
+        const parsed = normalizeWords(data);
+        if (parsed.length) rawWords = parsed;
+        if (Array.isArray(data.records)) {
+          const activeId = activeSession?.id;
+          const activeRec = activeId ? records.find(r => r.id === activeId) : null;
+          records = data.records;
+          if (activeRec && !records.some(r => r.id === activeId)) {
+            records.unshift(activeRec);
           }
-        });
-        input.focus();
-      }
-
-      document.getElementById("nextBtn").addEventListener("click", goNext);
-      updateStats();
-    }
-
-    function resolveMcCorrectKey(q) {
-      const raw = String(q.answer || "").trim();
-      const upper = raw.toUpperCase();
-      const match = upper.match(/^\(?([ABCD])\)?[\s.、:：)]*$/);
-      if (match) return match[1];
-      const matchedOpt = q.options.find(o => o.text.trim() === raw);
-      return matchedOpt ? matchedOpt.key : upper;
-    }
-
-    function checkMcAnswer(q, selectedKey) {
-      if (answeredCurrent) return;
-      answeredCurrent = true;
-      answeredCount++;
-
-      const selectedUpper = String(selectedKey || "").trim().toUpperCase();
-      const correctKey = resolveMcCorrectKey(q);
-      const isCorrect = selectedUpper === correctKey;
-
-      recordAnsweredQuestion(q, isCorrect);
-
-      document.querySelectorAll(".option-btn").forEach(btn => {
-        btn.disabled = true;
-        const keyUpper = btn.dataset.key.toUpperCase();
-        if (keyUpper === correctKey) {
-          btn.classList.add("correct");
-        } else if (keyUpper === selectedUpper && !isCorrect) {
-          btn.classList.add("wrong");
         }
-      });
-
-      const matchedOpt = q.options.find(o => o.key === correctKey);
-      const displayAnswer = matchedOpt ? `${matchedOpt.key}（${matchedOpt.text}）` : (q.answer || correctKey);
-      showFeedback(q, isCorrect, displayAnswer);
+        if (data.userProgress && typeof data.userProgress === 'object') userProgress = Object.assign({}, data.userProgress, userProgress);
+        saveLocal();
+        rebuildStudentFilter();
+        rebuildDecks();
+        renderAll();
+        setSync('ok', `已同步 (${rawWords.length} 字)`);
+        if (notify) alert(`已同步 ${rawWords.length} 筆單字`);
+      } catch (err) {
+        console.error(err);
+        setSync('error', '同步失敗，請檢查部署權限');
+        if (notify) alert('無法同步，請確認 Apps Script 權限為「所有人」且已部署新版本');
+      }
     }
 
-    function checkFillAnswer(q, userVal) {
-      if (answeredCurrent) return;
-      const cleaned = userVal.trim();
-      if (!cleaned) return;
-      answeredCurrent = true;
-      answeredCount++;
-
-      const target = String(q.fillAnswer || "").trim();
-      const isCorrect = cleaned.toLowerCase() === target.toLowerCase();
-
-      recordAnsweredQuestion(q, isCorrect);
-
-      document.getElementById("fillInput").disabled = true;
-      document.getElementById("submitFillBtn").disabled = true;
-
-      showFeedback(q, isCorrect, target);
+    function saveLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify({ rawWords, records, userProgress, todayCorrect })); }
+    function loadLocal() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        rawWords = s.rawWords || []; records = s.records || []; userProgress = s.userProgress || {}; todayCorrect = s.todayCorrect || {};
+      } catch (e) {}
     }
 
-    function showFeedback(q, isCorrect, displayAnswer) {
-      const box = document.getElementById("feedbackBox");
-      const title = document.getElementById("feedbackTitle");
-      const ans = document.getElementById("feedbackAnswer");
-      const exp = document.getElementById("feedbackExp");
+    function switchLoginRole(role) {
+      loginRole = role;
+      document.getElementById('student-group').classList.toggle('hidden', role !== 'student');
+      document.getElementById('admin-group').classList.toggle('hidden', role !== 'admin');
+    }
 
-      if (isCorrect) {
-        correctCount++;
-        wrongIds.delete(q.id);
-        box.className = "feedback show correct";
-        title.textContent = "✅ 答對了！太棒了！";
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const pwd = document.getElementById('login-password').value.trim();
+      const err = document.getElementById('login-error');
+      if (loginRole === 'admin') {
+        const email = document.getElementById('login-admin-email').value.trim().toLowerCase();
+        if (email !== ADMIN_EMAIL || pwd !== ADMIN_PWD) { err.textContent = '管理者帳號或密碼錯誤'; err.classList.remove('hidden'); return; }
+        currentUser = { role: 'admin', name: '老師管理者' };
       } else {
-        wrongIds.add(q.id);
-        box.className = "feedback show wrong";
-        title.textContent = "❌ 答錯了，已自動收入錯題本";
+        const name = document.getElementById('login-student').value.trim();
+        if (!name || pwd !== STUDENT_PWD) { err.textContent = '學生名稱或密碼錯誤'; err.classList.remove('hidden'); return; }
+        currentUser = { role: 'student', name };
       }
-      saveWrongIds();
-
-      ans.textContent = `正確答案：${displayAnswer}`;
-      exp.textContent = q.explanation ? `解析：${q.explanation}` : "（此題尚未填寫解析）";
-
-      document.getElementById("nextBtn").style.display = "inline-flex";
-      updateStats();
+      localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+      applySession();
+      await syncSheetWords(false);
     }
 
-    function goNext() {
-      currentIndex++;
-      renderQuestion();
+    function applySession() {
+      const screen = document.getElementById('login-screen');
+      if (!currentUser) { screen.classList.remove('hidden'); return; }
+      screen.classList.add('hidden');
+      document.getElementById('user-label').textContent = currentUser.name;
+      document.getElementById('tab-admin').classList.toggle('hidden', currentUser.role !== 'admin');
+      rebuildStudentFilter();
+      rebuildDecks();
+      renderAll();
     }
 
-    stageSelect.addEventListener("change", () => {
-      populateGradeOptions(true);
-      applyFilters(false);
-    });
+    function logoutUser() {
+      commitActiveSession(true);
+      activeSession = null;
+      currentUser = null;
+      localStorage.removeItem(SESSION_KEY);
+      applySession();
+    }
+    function uKey() { return currentUser ? `${currentUser.role}:${currentUser.name.toLowerCase()}` : 'guest'; }
 
-    gradeSelect.addEventListener("change", () => {
-      populateUnitOptions(true);
-      applyFilters(false);
-    });
+    function getTodayCorrectList() {
+      const uk = uKey(), dk = getTodayKey();
+      return (todayCorrect[uk] && todayCorrect[uk][dk]) || [];
+    }
 
-    unitSelect.addEventListener("change", () => applyFilters(false));
-    typeSelect.addEventListener("change", () => applyFilters(false));
-    document.getElementById("startBtn").addEventListener("click", () => applyFilters(false));
-    document.getElementById("shuffleBtn").addEventListener("click", () => applyFilters(true));
-    document.getElementById("syncBtn").addEventListener("click", loadQuestions);
-    document.getElementById("clearWrongBtn").addEventListener("click", () => {
-      if (confirm("確定要清空所有錯題紀錄嗎？")) {
-        wrongIds.clear();
-        saveWrongIds();
-        if (currentSubject === "錯題本") applyFilters(false);
+    function markTodayCorrectWord(word) {
+      const wKey = String(word || '').trim().toLowerCase();
+      if (!wKey) return false;
+      const uk = uKey(), dk = getTodayKey();
+      if (!todayCorrect[uk]) todayCorrect[uk] = {};
+      if (!Array.isArray(todayCorrect[uk][dk])) todayCorrect[uk][dk] = [];
+      if (todayCorrect[uk][dk].includes(wKey)) return false;
+      todayCorrect[uk][dk].push(wKey);
+      saveLocal();
+      return true;
+    }
+
+    function rebuildStudentFilter() {
+      const sel = document.getElementById('student-filter');
+      const students = [...new Set(rawWords.map(w => w.student).filter(Boolean))];
+      if (selectedStudent !== '__ALL__' && !students.includes(selectedStudent)) selectedStudent = '__ALL__';
+      sel.innerHTML = `<option value="__ALL__">全部學生</option>` + students.map(s => `<option value="${esc(s)}" ${s===selectedStudent?'selected':''}>${esc(s)}</option>`).join('');
+    }
+
+    function onStudentFilterChange() {
+      selectedStudent = document.getElementById('student-filter').value || '__ALL__';
+      rebuildDecks();
+      renderAll();
+    }
+
+    function rebuildDecks() {
+      const visible = rawWords.filter(w => selectedStudent === '__ALL__' || w.student === selectedStudent);
+      const map = new Map();
+      visible.forEach(w => {
+        if (!map.has(w.unitDate)) map.set(w.unitDate, { id: 'd-' + w.unitDate, name: w.unitDate, words: [] });
+        map.get(w.unitDate).words.push(w);
+      });
+      decks = [...map.values()];
+      if (!decks.some(d => d.id === activeDeckId)) activeDeckId = decks[0]?.id || '';
+    }
+
+    function getDeck() { return decks.find(d => d.id === activeDeckId) || decks[0] || { id: '', name: '尚無單元', words: [] }; }
+    function selectDeck(id) { activeDeckId = id; renderAll(); }
+    function getProg(id) { return (userProgress[uKey()] && userProgress[uKey()][id]) || { status: 'new', wrong: 0, streak: 0 }; }
+    function setProg(id, patch) {
+      if (!userProgress[uKey()]) userProgress[uKey()] = {};
+      userProgress[uKey()][id] = Object.assign({}, getProg(id), patch);
+      saveLocal();
+    }
+
+    function toggleRangeInput(prefix) {
+      const mode = document.getElementById(`${prefix}-range-mode`).value;
+      document.getElementById(`${prefix}-range-input`).classList.toggle('hidden', mode !== 'custom');
+    }
+
+    function sliceByRange(words, mode, rawRange) {
+      if (!words.length) return [];
+      if (mode !== 'custom') return words.slice();
+      const m = String(rawRange || '').trim().match(/^(\d+)\s*[-~至]\s*(\d+)$/);
+      if (!m) return null;
+      let start = parseInt(m[1], 10);
+      let end = parseInt(m[2], 10);
+      if (start < 1) start = 1;
+      if (end < start) return null;
+      return words.slice(start - 1, end);
+    }
+
+    function getFilteredLibraryWords() {
+      const d = getDeck();
+      const kw = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const st = document.getElementById('status-filter').value;
+      return d.words.filter(w => {
+        const p = getProg(w.id);
+        const okKw = !kw || [w.word, w.pos, w.meaning, w.student, w.unitDate].some(x => x.toLowerCase().includes(kw));
+        const okSt = st === 'all' || (st === 'mistake' && (p.wrong > 0 || p.status === 'learning')) || p.status === st;
+        return okKw && okSt;
+      });
+    }
+
+    function downloadWordDoc() {
+      const base = getFilteredLibraryWords();
+      if (!base.length) { alert('目前沒有可匯出的單字'); return; }
+      const mode = document.getElementById('export-range-mode').value;
+      const rawRange = document.getElementById('export-range-input').value;
+      const picked = sliceByRange(base, mode, rawRange);
+      if (picked === null) { alert('範圍格式錯誤，請輸入例如 2-30'); return; }
+      if (!picked.length) { alert('該範圍內沒有單字'); return; }
+
+      const deckName = getDeck().name;
+      const studentNames = [...new Set(picked.map(w => w.student).filter(Boolean))].join('、') || '全部';
+      const rangeStart = mode === 'custom' ? parseInt(rawRange.split(/[-~至]/)[0], 10) : 1;
+      const rangeLabel = mode === 'custom' ? `第 ${rawRange.trim()} 題` : `全部（1-${base.length}）`;
+      const todayStr = getTodayKey();
+
+      const rowsHtml = picked.map((w, idx) => {
+        const num = rangeStart + idx;
+        const bg = idx % 2 === 1 ? '#f8fafc' : '#ffffff';
+        return `<tr style="background:${bg};height:42px;">
+          <td style="width:64px;border:1px solid #94a3b8;padding:12px 8px;text-align:center;color:#334155;font-size:14pt;font-family:Arial,'Microsoft JhengHei',sans-serif;vertical-align:middle;">${num}</td>
+          <td style="width:185px;border:1px solid #94a3b8;padding:12px 12px;font-weight:bold;color:#0f172a;font-size:14pt;font-family:Arial,'Microsoft JhengHei',sans-serif;vertical-align:middle;">${esc(w.word)}</td>
+          <td style="width:92px;border:1px solid #94a3b8;padding:12px 8px;text-align:center;color:#1e293b;font-size:14pt;font-family:Arial,'Microsoft JhengHei',sans-serif;vertical-align:middle;">${esc(w.pos)}</td>
+          <td style="width:359px;border:1px solid #94a3b8;padding:12px 12px;color:#0f172a;font-size:14pt;font-family:Arial,'Microsoft JhengHei',sans-serif;vertical-align:middle;">${esc(w.meaning)}</td>
+        </tr>`;
+      }).join('');
+
+      const docHtml = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<title>單字練習講義｜${esc(deckName)}</title>
+<style>
+  @page { size: A4 portrait; margin: 1.5cm 1.5cm 1.5cm 1.5cm; }
+  body { font-family: Arial, "Microsoft JhengHei", "PingFang TC", sans-serif; font-size: 14pt; color: #0f172a; margin: 0; padding: 0; line-height: 1.5; }
+  .title { font-family: Arial, "Microsoft JhengHei", sans-serif; font-size: 20pt; font-weight: bold; color: #000000; margin: 0 0 12px 0; padding-bottom: 8px; border-bottom: 2.5px solid #0f172a; }
+  .meta-table { width: 700px; border-collapse: collapse; table-layout: fixed; margin-bottom: 14px; background: #f1f5f9; }
+  .meta-table td { border: 1px solid #94a3b8; padding: 10px 12px; font-size: 14pt; font-family: Arial, "Microsoft JhengHei", sans-serif; color: #0f172a; vertical-align: middle; }
+  .vocab-table { width: 700px; border-collapse: collapse; table-layout: fixed; }
+  .vocab-table th { height: 44px; background: #1e293b; color: #ffffff; border: 1px solid #1e293b; padding: 10px 8px; font-size: 14pt; font-family: Arial, "Microsoft JhengHei", sans-serif; font-weight: bold; text-align: left; vertical-align: middle; }
+  .footer { width: 700px; margin-top: 16px; padding-top: 8px; border-top: 1px solid #cbd5e1; font-size: 14pt; font-family: Arial, "Microsoft JhengHei", sans-serif; color: #475569; text-align: center; }
+</style>
+</head>
+<body>
+  <h1 class="title">單字練習講義｜${esc(deckName)}</h1>
+  <table class="meta-table">
+    <tr>
+      <td style="width:210px;"><strong>學生：</strong>${esc(studentNames)}</td>
+      <td style="width:205px;"><strong>範圍：</strong>${esc(rangeLabel)}</td>
+      <td style="width:125px;"><strong>字數：</strong>${picked.length}</td>
+      <td style="width:160px;"><strong>日期：</strong>${esc(todayStr)}</td>
+    </tr>
+  </table>
+  <table class="vocab-table">
+    <thead>
+      <tr>
+        <th style="width:64px;text-align:center;">編號</th>
+        <th style="width:185px;">英文單字</th>
+        <th style="width:92px;text-align:center;">詞性</th>
+        <th style="width:359px;">中文釋義</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+  <div class="footer">優華數位英文 ｜ LINE: @hni0422f</div>
+</body>
+</html>`;
+
+      const blob = new Blob(['\ufeff' + docHtml], { type: 'application/msword;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `單字練習講義_${deckName}_${rangeLabel.replace(/[^\w\u4e00-\u9fff-]/g,'')}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function switchTab(tab) {
+      if (tab !== 'practice') {
+        commitActiveSession(false);
+        activeSession = null;
       }
-    });
+      ['library', 'practice', 'mistakes', 'admin'].forEach(t => document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab));
+      document.getElementById('deck-bar').classList.toggle('hidden', tab === 'admin');
+      if (tab === 'practice') backToLobby();
+      renderAll();
+    }
 
-    document.addEventListener("keydown", e => {
-      if (e.key === "Enter" && answeredCurrent && !loginOverlay.offsetParent) {
-        const nextBtn = document.getElementById("nextBtn");
-        if (nextBtn && nextBtn.style.display !== "none") {
-          goNext();
+    function renderAll() {
+      const sel = document.getElementById('deck-select');
+      sel.innerHTML = decks.map(d => `<option value="${esc(d.id)}" ${d.id===activeDeckId?'selected':''}>${esc(d.name)} (${d.words.length})</option>`).join('');
+      const d = getDeck();
+      let mastered = 0, mistakes = 0;
+      d.words.forEach(w => { const p = getProg(w.id); if (p.status === 'mastered') mastered++; if (p.wrong > 0 || p.status === 'learning') mistakes++; });
+      document.getElementById('stat-today').textContent = getTodayCorrectList().length;
+      document.getElementById('stat-total').textContent = d.words.length;
+      document.getElementById('stat-mastered').textContent = mastered;
+      document.getElementById('stat-mistakes').textContent = mistakes;
+      document.getElementById('quiz-range-hint').textContent = d.words.length ? `本單元共 ${d.words.length} 字` : '';
+      renderTable(); renderMistakes(); renderAdmin();
+      lucide.createIcons();
+    }
+
+    function renderTable() {
+      const rows = getFilteredLibraryWords();
+      document.getElementById('empty-words').classList.toggle('hidden', rows.length > 0);
+      document.getElementById('word-tbody').innerHTML = rows.map((w, i) => {
+        const p = getProg(w.id);
+        const tag = p.status === 'mastered' ? '<span class="px-2 py-0.5 rounded-full text-xs bg-emerald-50 text-emerald-700">已精熟</span>' : (p.wrong > 0 || p.status === 'learning') ? `<span class="px-2 py-0.5 rounded-full text-xs bg-rose-50 text-rose-700">錯 ${p.wrong||1}</span>` : '<span class="px-2 py-0.5 rounded-full text-xs bg-slate-100 text-slate-600">未練習</span>';
+        return `<tr><td class="py-3 px-4 text-slate-400">${i+1}</td><td class="py-3 px-4">${esc(w.student)}</td><td class="py-3 px-4">${esc(w.unitDate)}</td><td class="py-3 px-4 font-bold"><button onclick="speak('${esc(w.word)}')" class="mr-1">🔊</button>${esc(w.word)}</td><td class="py-3 px-4 font-mono text-xs">${esc(w.pos)}</td><td class="py-3 px-4">${esc(w.meaning)}</td><td class="py-3 px-4 text-center">${tag}</td><td class="py-3 px-4 text-right"><button onclick="setProg('${w.id}',{status:'mastered',wrong:0,streak:2});renderAll();" class="text-xs text-emerald-600 hover:underline">設精熟</button></td></tr>`;
+      }).join('');
+    }
+
+    function renderMistakes() {
+      const items = rawWords.filter(w => { const p = getProg(w.id); return p.wrong > 0 || p.status === 'learning'; });
+      const b = document.getElementById('mistake-badge');
+      b.textContent = items.length; b.classList.toggle('hidden', items.length === 0);
+      document.getElementById('mistake-tbody').innerHTML = items.map(w => {
+        const p = getProg(w.id);
+        return `<tr><td class="py-3 px-4">${esc(w.student)}</td><td class="py-3 px-4">${esc(w.unitDate)}</td><td class="py-3 px-4 font-bold">${esc(w.word)}</td><td class="py-3 px-4">${esc(w.meaning)}</td><td class="py-3 px-4 text-center text-rose-600 font-bold">${p.wrong||1}</td><td class="py-3 px-4 text-right"><button onclick="setProg('${w.id}',{status:'mastered',wrong:0,streak:2});renderAll();" class="px-2.5 py-1 rounded bg-emerald-600 text-white text-xs">移出</button></td></tr>`;
+      }).join('');
+    }
+
+    function renderAdmin() {
+      document.getElementById('admin-tbody').innerHTML = records.map(r => `<tr><td class="py-2.5 px-3 text-xs">${esc(r.date)}</td><td class="py-2.5 px-3 font-semibold">${esc(r.studentName)}</td><td class="py-2.5 px-3">${esc(r.deckName)}</td><td class="py-2.5 px-3">${esc(r.modeLabel)}</td><td class="py-2.5 px-3 text-center">${r.wordsCount}</td><td class="py-2.5 px-3 text-center font-bold text-emerald-600">${r.accuracy}%</td></tr>`).join('');
+    }
+
+    function backToLobby() {
+      commitActiveSession(false);
+      activeSession = null;
+      document.getElementById('practice-settings').classList.remove('hidden');
+      document.getElementById('practice-lobby').classList.remove('hidden');
+      document.getElementById('quiz-arena').classList.add('hidden');
+      document.getElementById('match-arena').classList.add('hidden');
+      document.getElementById('quiz-summary').classList.add('hidden');
+    }
+
+    function getPracticePool(minCount = 1) {
+      const deckWords = getDeck().words;
+      if (!deckWords.length) { alert('此單元沒有單字'); return null; }
+      const mode = document.getElementById('quiz-range-mode').value;
+      const rawRange = document.getElementById('quiz-range-input').value;
+      const ranged = sliceByRange(deckWords, mode, rawRange);
+      if (ranged === null) { alert('範圍格式錯誤，請輸入例如 2-30'); return null; }
+      if (ranged.length < minCount) { alert(`此範圍至少需要 ${minCount} 個單字`); return null; }
+      return ranged;
+    }
+
+    function makeRoundList(pool) {
+      const countVal = parseInt(document.getElementById('quiz-count-input').value, 10);
+      const shuffled = shuffle(pool);
+      if (!isNaN(countVal) && countVal > 0) {
+        return shuffled.slice(0, Math.min(countVal, shuffled.length));
+      }
+      return shuffled;
+    }
+
+    function startQuiz(mode) {
+      const pool = getPracticePool(1);
+      if (!pool) return;
+      commitActiveSession(false);
+      const sessionId = 'rec-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+      createSession(sessionId, mode);
+      quiz = {
+        sessionId,
+        mode,
+        pool,
+        list: makeRoundList(pool),
+        idx: 0,
+        round: 1,
+        sessionTotal: 0,
+        sessionOk: 0,
+        done: false,
+        start: Date.now()
+      };
+      document.getElementById('practice-settings').classList.add('hidden');
+      document.getElementById('practice-lobby').classList.add('hidden');
+      document.getElementById('match-arena').classList.add('hidden');
+      document.getElementById('quiz-summary').classList.add('hidden');
+      document.getElementById('quiz-arena').classList.remove('hidden');
+      renderQ();
+    }
+
+    function renderQ() {
+      const q = quiz.list[quiz.idx];
+      quiz.done = false;
+      document.getElementById('q-round').textContent = quiz.round;
+      document.getElementById('q-num').textContent = quiz.idx + 1;
+      document.getElementById('q-total').textContent = quiz.list.length;
+      document.getElementById('q-session-total').textContent = quiz.sessionTotal;
+      document.getElementById('q-session-ok').textContent = quiz.sessionOk;
+      document.getElementById('q-pos').textContent = q.pos || '';
+      document.getElementById('q-feedback').classList.add('hidden');
+      const opts = document.getElementById('q-options');
+      const sp = document.getElementById('q-spell');
+      if (quiz.mode === 'spelling') {
+        document.getElementById('q-prompt').textContent = q.meaning;
+        document.getElementById('q-audio').classList.remove('hidden');
+        opts.classList.add('hidden'); sp.classList.remove('hidden');
+        const inp = document.getElementById('spell-input');
+        inp.value = '';
+        setTimeout(() => inp.focus(), 30);
+        speak(q.word);
+      } else {
+        const field = quiz.mode === 'en2zh' ? 'meaning' : 'word';
+        document.getElementById('q-prompt').textContent = quiz.mode === 'en2zh' ? q.word : q.meaning;
+        document.getElementById('q-audio').classList.toggle('hidden', quiz.mode !== 'en2zh');
+        opts.classList.remove('hidden'); sp.classList.add('hidden');
+        if (quiz.mode === 'en2zh') speak(q.word);
+        const dist = shuffle(rawWords.filter(x => x.id !== q.id && x[field] !== q[field])).slice(0, 3);
+        const choices = shuffle([q, ...dist]);
+        opts.innerHTML = choices.map(c => `<button onclick="checkQ(${c[field]===q[field]}, '${esc(q.word)}', '${esc(q.meaning)}')" class="w-full text-left p-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-brand-500 font-medium">${esc(c[field])}</button>`).join('');
+      }
+    }
+
+    function submitSpell() {
+      if (quiz.done) return;
+      const q = quiz.list[quiz.idx];
+      const val = document.getElementById('spell-input').value.trim().toLowerCase();
+      checkQ(val === q.word.toLowerCase(), q.word, q.meaning);
+    }
+
+    function checkQ(ok, word, meaning) {
+      if (quiz.done) return; quiz.done = true;
+      quiz.sessionTotal++;
+      const q = quiz.list[quiz.idx];
+      const p = getProg(q.id);
+      let addedToday = false;
+      if (ok) {
+        quiz.sessionOk++;
+        setProg(q.id, { status: (p.streak||0)+1 >= 2 ? 'mastered' : p.status, streak: (p.streak||0)+1, wrong: (p.streak||0)+1 >= 2 ? 0 : p.wrong });
+        addedToday = markTodayCorrectWord(q.word);
+        document.getElementById('stat-today').textContent = getTodayCorrectList().length;
+      } else {
+        setProg(q.id, { status: 'learning', wrong: (p.wrong||0)+1, streak: 0 });
+      }
+      updateActiveSession(quiz.sessionTotal, quiz.sessionOk);
+      document.getElementById('q-session-total').textContent = quiz.sessionTotal;
+      document.getElementById('q-session-ok').textContent = quiz.sessionOk;
+      const fb = document.getElementById('q-feedback');
+      fb.className = 'p-4 rounded-2xl border text-sm flex items-center justify-between gap-3 ' + (ok ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800');
+      const todayNote = ok ? (addedToday ? '（已計入本日單字）' : '（本日已算過，不重複）') : '';
+      document.getElementById('q-feedback-text').textContent = (ok ? '答對！ ' : '答錯（已入錯題區）： ') + `${word} — ${meaning} ${todayNote}`;
+    }
+
+    function nextQ() {
+      if (quiz.idx + 1 < quiz.list.length) {
+        quiz.idx++;
+      } else {
+        quiz.round++;
+        quiz.list = makeRoundList(quiz.pool);
+        quiz.idx = 0;
+      }
+      renderQ();
+    }
+
+    function exitQuiz() {
+      if (quiz.sessionTotal === 0) { backToLobby(); return; }
+      finishQ(quiz.mode, quiz.sessionOk, quiz.sessionTotal);
+    }
+
+    /* Matching Practice */
+    function startMatching() {
+      const pool = getPracticePool(2);
+      if (!pool) return;
+      commitActiveSession(false);
+      const sessionId = 'rec-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+      createSession(sessionId, 'matching');
+      matchState = {
+        sessionId,
+        pool,
+        pairs: [],
+        enCards: [],
+        zhCards: [],
+        selectedEn: null,
+        selectedZh: null,
+        matchedIds: new Set(),
+        mistakes: 0,
+        sessionTotal: 0,
+        sessionMistakes: 0,
+        start: Date.now(),
+        locked: false
+      };
+      document.getElementById('practice-settings').classList.add('hidden');
+      document.getElementById('practice-lobby').classList.add('hidden');
+      document.getElementById('quiz-arena').classList.add('hidden');
+      document.getElementById('quiz-summary').classList.add('hidden');
+      document.getElementById('match-arena').classList.remove('hidden');
+      nextMatchRound();
+    }
+
+    function nextMatchRound() {
+      const picked = shuffle(matchState.pool);
+      const pairs = picked.slice(0, Math.min(6, picked.length));
+      matchState.pairs = pairs;
+      matchState.enCards = shuffle(pairs.map(w => ({ id: w.id, word: w.word, pos: w.pos })));
+      matchState.zhCards = shuffle(pairs.map(w => ({ id: w.id, meaning: w.meaning })));
+      matchState.selectedEn = null;
+      matchState.selectedZh = null;
+      matchState.matchedIds = new Set();
+      matchState.mistakes = 0;
+      matchState.locked = false;
+      document.getElementById('match-total').textContent = pairs.length;
+      document.getElementById('match-status').textContent = '新的一輪已開始：請先點選一張英文卡，再點選對應的中文卡';
+      renderMatching();
+    }
+
+    function renderMatching() {
+      document.getElementById('match-matched').textContent = matchState.matchedIds.size;
+      document.getElementById('match-mistakes').textContent = matchState.mistakes;
+      document.getElementById('match-session-total').textContent = matchState.sessionTotal;
+
+      document.getElementById('match-en-col').innerHTML = matchState.enCards.map(c => {
+        const done = matchState.matchedIds.has(c.id);
+        const sel = matchState.selectedEn === c.id;
+        const cls = done
+          ? 'bg-emerald-50 border-emerald-300 text-emerald-700 opacity-65 cursor-default'
+          : sel
+            ? 'bg-brand-50 border-brand-600 text-brand-700 ring-2 ring-brand-200'
+            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-brand-500';
+        return `<button ${done ? 'disabled' : ''} onclick="pickMatchEn('${c.id}')" class="w-full text-left p-3.5 rounded-xl border-2 transition ${cls} flex items-center justify-between gap-2">
+          <div><span class="font-bold text-base">${esc(c.word)}</span> <span class="text-xs font-mono text-slate-400">${esc(c.pos)}</span></div>
+          <span onclick="event.stopPropagation(); speak('${esc(c.word)}');" class="text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">🔊</span>
+        </button>`;
+      }).join('');
+
+      document.getElementById('match-zh-col').innerHTML = matchState.zhCards.map(c => {
+        const done = matchState.matchedIds.has(c.id);
+        const sel = matchState.selectedZh === c.id;
+        const cls = done
+          ? 'bg-emerald-50 border-emerald-300 text-emerald-700 opacity-65 cursor-default'
+          : sel
+            ? 'bg-brand-50 border-brand-600 text-brand-700 ring-2 ring-brand-200'
+            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-brand-500';
+        return `<button ${done ? 'disabled' : ''} onclick="pickMatchZh('${c.id}')" class="w-full text-left p-3.5 rounded-xl border-2 transition ${cls}">
+          <span class="font-medium text-sm">${esc(c.meaning)}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function pickMatchEn(id) {
+      if (matchState.locked || matchState.matchedIds.has(id)) return;
+      matchState.selectedEn = (matchState.selectedEn === id) ? null : id;
+      const w = matchState.pairs.find(x => x.id === id);
+      if (w) speak(w.word);
+      evaluateMatch();
+    }
+
+    function pickMatchZh(id) {
+      if (matchState.locked || matchState.matchedIds.has(id)) return;
+      matchState.selectedZh = (matchState.selectedZh === id) ? null : id;
+      evaluateMatch();
+    }
+
+    function evaluateMatch() {
+      renderMatching();
+      if (!matchState.selectedEn || !matchState.selectedZh) return;
+      matchState.locked = true;
+
+      if (matchState.selectedEn === matchState.selectedZh) {
+        const id = matchState.selectedEn;
+        matchState.matchedIds.add(id);
+        matchState.sessionTotal++;
+        const w = matchState.pairs.find(x => x.id === id);
+        const p = getProg(id);
+        setProg(id, { status: (p.streak||0)+1 >= 2 ? 'mastered' : p.status, streak: (p.streak||0)+1, wrong: (p.streak||0)+1 >= 2 ? 0 : p.wrong });
+        const added = w ? markTodayCorrectWord(w.word) : false;
+        document.getElementById('stat-today').textContent = getTodayCorrectList().length;
+        updateActiveSession(matchState.sessionTotal, Math.max(0, matchState.sessionTotal - matchState.sessionMistakes));
+        document.getElementById('match-status').textContent = `配對成功：${w ? w.word : ''} ${added ? '（已計入本日單字）' : '（本日已算過）'}`;
+        matchState.selectedEn = null;
+        matchState.selectedZh = null;
+        matchState.locked = false;
+        renderMatching();
+
+        if (matchState.matchedIds.size === matchState.pairs.length) {
+          document.getElementById('match-status').textContent = '本輪全部配對完成！即將自動換一輪（離開頁面或按「退出測驗」會算 1 筆紀錄）';
+          setTimeout(() => {
+            if (!document.getElementById('match-arena').classList.contains('hidden')) nextMatchRound();
+          }, 900);
         }
+      } else {
+        matchState.mistakes++;
+        matchState.sessionMistakes++;
+        const wrongWord = matchState.pairs.find(x => x.id === matchState.selectedEn);
+        if (wrongWord) {
+          const p = getProg(wrongWord.id);
+          setProg(wrongWord.id, { status: 'learning', wrong: (p.wrong||0)+1, streak: 0 });
+        }
+        updateActiveSession(matchState.sessionTotal, Math.max(0, matchState.sessionTotal - matchState.sessionMistakes));
+        document.getElementById('match-status').textContent = '配對不符，請再試一次';
+        setTimeout(() => {
+          matchState.selectedEn = null;
+          matchState.selectedZh = null;
+          matchState.locked = false;
+          renderMatching();
+        }, 550);
+      }
+    }
+
+    function exitMatching() {
+      if (matchState.sessionTotal === 0) { backToLobby(); return; }
+      const total = matchState.sessionTotal;
+      const ok = Math.max(0, total - matchState.sessionMistakes);
+      finishQ('matching', ok, total);
+    }
+
+    function openResultModal(totalCount, okCount, acc, todayCount) {
+      document.getElementById('modal-total').textContent = totalCount;
+      document.getElementById('modal-acc').textContent = `${acc}%`;
+      document.getElementById('modal-ok').textContent = okCount;
+      document.getElementById('modal-today').textContent = todayCount;
+      document.getElementById('result-modal').classList.remove('hidden');
+    }
+
+    function closeResultModal() {
+      document.getElementById('result-modal').classList.add('hidden');
+    }
+
+    function finishQ(modeLabel, okCount, totalCount) {
+      document.getElementById('quiz-arena').classList.add('hidden');
+      document.getElementById('match-arena').classList.add('hidden');
+      document.getElementById('quiz-summary').classList.remove('hidden');
+      const total = Math.max(1, totalCount);
+      const acc = Math.round((okCount / total) * 100);
+      const todayCount = getTodayCorrectList().length;
+      document.getElementById('sum-acc').textContent = `${acc}%`;
+      document.getElementById('sum-ok').textContent = okCount;
+      document.getElementById('sum-all').textContent = totalCount;
+      document.getElementById('sum-today').textContent = todayCount;
+      openResultModal(totalCount, okCount, acc, todayCount);
+      if (activeSession) {
+        updateActiveSession(totalCount, okCount);
+        commitActiveSession(false);
+        activeSession = null;
+      }
+      renderAll();
+    }
+
+    function speakCurrent() { const q = quiz.list[quiz.idx]; if (q) speak(q.word); }
+    function speak(t) { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; speechSynthesis.speak(u); }
+    function toggleDarkMode() { document.documentElement.classList.toggle('dark'); }
+    function shuffle(a) { const c=[...a]; for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]];} return c; }
+    function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+    document.addEventListener('keydown', (e) => {
+      const arenaVisible = !document.getElementById('quiz-arena').classList.contains('hidden');
+      if (!arenaVisible || quiz.mode !== 'spelling') return;
+      if (e.key === 'Enter' && !quiz.done) {
+        e.preventDefault();
+        submitSpell();
+      } else if ((e.code === 'Space' || e.key === ' ') && quiz.done) {
+        e.preventDefault();
+        nextQ();
       }
     });
 
-    initAuth();
-    updateDailyUI();
-    loadQuestions();
+    document.addEventListener('DOMContentLoaded', async () => {
+      loadLocal();
+      try { const s = localStorage.getItem(SESSION_KEY); if (s) currentUser = JSON.parse(s); } catch (e) {}
+      applySession();
+      await syncSheetWords(false);
+    });
   </script>
 </body>
 </html>
