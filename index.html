@@ -150,6 +150,34 @@
 
     <!-- Practice -->
     <section id="view-practice" class="hidden space-y-5">
+      <!-- 本月日曆＆可愛勳章卡 -->
+      <div class="max-w-5xl mx-auto bg-white dark:bg-slate-800 border-2 border-amber-200 dark:border-amber-800/70 rounded-3xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-2xl bg-amber-100 dark:bg-amber-900/60 flex items-center justify-center text-xl">🐾</span>
+            <div>
+              <h2 class="font-bold text-base text-slate-800 dark:text-slate-100">本月練功日曆・可愛勳章</h2>
+              <p class="text-xs text-slate-500">當天練習達 <strong>10 字</strong> 以上，解鎖專屬可愛勳章！</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-bold">
+            <span class="px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+              本月勳章：<strong id="cal-badge-count">0</strong> 枚
+            </span>
+            <span id="cal-month-label" class="text-slate-600 dark:text-slate-300"></span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-slate-400">
+          <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+        </div>
+        <div id="month-calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+        <div id="calendar-detail" class="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-900/70 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <span id="cal-selected-info">點選日期查看當日練習字數與勳章狀態</span>
+          <span id="cal-today-progress" class="font-bold text-brand-600"></span>
+        </div>
+      </div>
+
       <div id="practice-settings" class="max-w-5xl mx-auto bg-gradient-to-r from-indigo-50 via-white to-sky-50 dark:from-indigo-950/50 dark:via-slate-800 dark:to-slate-800 border-2 border-indigo-300 dark:border-indigo-700 rounded-2xl p-4 sm:p-5 shadow-md flex flex-wrap items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-2.5">
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">
@@ -303,6 +331,8 @@
     const ADMIN_EMAIL = 'yhstella2@gmail.com';
     const ADMIN_PWD = 'a18177300';
     const STUDENT_PWD = '4433221';
+    const DAILY_BADGE_THRESHOLD = 10;
+    const CUTE_BADGES = ['🐱', '🐶', '🦊', '🐰', '🐼', '🐨', '🐯', '🦄'];
 
     let loginRole = 'student';
     let currentUser = null;
@@ -313,6 +343,7 @@
     let records = [];
     let userProgress = {};
     let todayCorrect = {};
+    let selectedCalendarDate = null;
     const sentSessionIds = new Set();
 
     let activeSession = null;
@@ -354,6 +385,83 @@
     function getTodayKey() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getBadgeForDate(dateKey) {
+      const parts = String(dateKey || '').split('-');
+      const dayNum = parseInt(parts[2] || '1', 10) || 1;
+      return CUTE_BADGES[dayNum % CUTE_BADGES.length];
+    }
+
+    function getDayWordCount(dateKey) {
+      const uk = uKey();
+      const list = (todayCorrect[uk] && todayCorrect[uk][dateKey]) || [];
+      return Array.isArray(list) ? list.length : 0;
+    }
+
+    function renderMonthCalendar() {
+      const grid = document.getElementById('month-calendar-grid');
+      if (!grid) return;
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const todayKey = getTodayKey();
+      if (!selectedCalendarDate || !selectedCalendarDate.startsWith(`${year}-${String(month + 1).padStart(2, '0')}`)) {
+        selectedCalendarDate = todayKey;
+      }
+
+      document.getElementById('cal-month-label').textContent = `${year} 年 ${month + 1} 月`;
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      let badgeCount = 0;
+      const cells = [];
+
+      for (let i = 0; i < firstDay; i++) {
+        cells.push('<div class="h-14 rounded-xl bg-transparent"></div>');
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const count = getDayWordCount(dateKey);
+        const earned = count >= DAILY_BADGE_THRESHOLD;
+        if (earned) badgeCount++;
+        const isToday = dateKey === todayKey;
+        const isSelected = dateKey === selectedCalendarDate;
+        const emoji = earned ? getBadgeForDate(dateKey) : '';
+
+        const baseCls = earned
+          ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-100'
+          : 'bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-700 text-slate-500';
+        const ringCls = isSelected ? 'ring-2 ring-brand-600 border-brand-600' : (isToday ? 'border-brand-400' : '');
+
+        cells.push(`
+          <button type="button" onclick="selectCalendarDate('${dateKey}')" class="h-14 rounded-xl border ${baseCls} ${ringCls} px-1.5 py-1 flex flex-col items-center justify-between transition hover:scale-[1.02]">
+            <span class="text-[11px] font-bold leading-none ${isToday ? 'text-brand-600' : ''}">${day}${isToday ? '·今' : ''}</span>
+            <span class="text-base leading-none">${earned ? emoji : '<span class="text-[10px] text-slate-300 dark:text-slate-600">·</span>'}</span>
+            <span class="text-[10px] font-semibold leading-none ${earned ? 'text-amber-700 dark:text-amber-300' : 'text-slate-400'}">${count}字</span>
+          </button>
+        `);
+      }
+
+      grid.innerHTML = cells.join('');
+      document.getElementById('cal-badge-count').textContent = badgeCount;
+
+      const selCount = getDayWordCount(selectedCalendarDate);
+      const selEarned = selCount >= DAILY_BADGE_THRESHOLD;
+      document.getElementById('cal-selected-info').textContent = selEarned
+        ? `${selectedCalendarDate}：已練 ${selCount} 字，獲得可愛勳章 ${getBadgeForDate(selectedCalendarDate)}！`
+        : `${selectedCalendarDate}：已練 ${selCount} 字（還差 ${Math.max(0, DAILY_BADGE_THRESHOLD - selCount)} 字拿勳章）`;
+
+      const todayCount = getTodayCorrectList().length;
+      document.getElementById('cal-today-progress').textContent = todayCount >= DAILY_BADGE_THRESHOLD
+        ? `今日已達標 ${getBadgeForDate(todayKey)}`
+        : `今日進度 ${todayCount}/${DAILY_BADGE_THRESHOLD}`;
+    }
+
+    function selectCalendarDate(dateKey) {
+      selectedCalendarDate = dateKey;
+      renderMonthCalendar();
     }
 
     function setSync(state, text) {
@@ -567,6 +675,7 @@
       if (todayCorrect[uk][dk].includes(wKey)) return false;
       todayCorrect[uk][dk].push(wKey);
       saveLocal();
+      renderMonthCalendar();
       return true;
     }
 
@@ -732,6 +841,7 @@
       document.getElementById('stat-mastered').textContent = mastered;
       document.getElementById('stat-mistakes').textContent = mistakes;
       document.getElementById('quiz-range-hint').textContent = d.words.length ? `本單元共 ${d.words.length} 字` : '';
+      renderMonthCalendar();
       renderTable(); renderMistakes(); renderAdmin();
       lucide.createIcons();
     }
@@ -768,6 +878,7 @@
       document.getElementById('quiz-arena').classList.add('hidden');
       document.getElementById('match-arena').classList.add('hidden');
       document.getElementById('quiz-summary').classList.add('hidden');
+      renderMonthCalendar();
     }
 
     function getPracticePool(minCount = 1) {
@@ -1094,6 +1205,7 @@
       loadLocal();
       try { const s = localStorage.getItem(SESSION_KEY); if (s) currentUser = JSON.parse(s); } catch (e) {}
       applySession();
+      renderMonthCalendar();
       await syncSheetWords(false);
     });
   </script>
